@@ -468,7 +468,13 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
         }
         if (t.dataset.fbCopy) {
           const x = fbCache.find((f) => f.id === t.dataset.fbCopy)!;
-          await navigator.clipboard.writeText(await feedbackTask(x));
+          // Safari скасовує дозвіл на запис у буфер після мережевого await, тож передаємо проміс у ClipboardItem одразу після кліку.
+          const text = feedbackTask(x);
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((v) => new Blob([v], { type: 'text/plain' })) })]);
+          } catch {
+            await navigator.clipboard.writeText(await text);
+          }
           $('[data-fb-note]').textContent = FB().copied;
           return;
         }

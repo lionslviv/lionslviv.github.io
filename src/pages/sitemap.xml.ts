@@ -11,7 +11,7 @@ export const GET: APIRoute = ({ site }) => {
     ...news.map((p) => `/news/${p.slug}`),
     ...events.filter((e) => e.visibility === 'public').map((e) => `/events/${e.slug}`),
     ...albums.map((a) => `/gallery/${a.slug}`),
-    ...members.filter((m) => m.board && m.real).map((m) => `/members/${m.slug}`),
+    ...members.filter((m) => m.real).map((m) => `/members/${m.slug}`),
   ];
   const abs = (p: string) => new URL(`${base}${p}`, site).toString();
   const en = (p: string) => abs(p);

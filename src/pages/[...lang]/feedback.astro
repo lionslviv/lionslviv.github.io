@@ -89,7 +89,13 @@ const kinds = [
         const li = document.createElement('li'); li.className = 'flex flex-wrap items-center gap-3';
         const name = document.createElement('span'); name.textContent = `${file.name} (${fmtSize(file.size)})`;
         const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'link text-[14px]'; rm.textContent = L.remove;
-        rm.onclick = () => { picked.splice(i, 1); paintFiles(); };
+        rm.setAttribute('aria-label', `${L.remove}: ${file.name}`);
+        // Після видалення фокус переходить на сусідню кнопку «Прибрати» або на вибір файлів, а не губиться на <body>.
+        rm.onclick = () => {
+          picked.splice(i, 1); paintFiles();
+          const next = list.querySelectorAll<HTMLButtonElement>('button')[Math.min(i, picked.length - 1)];
+          (next ?? input).focus();
+        };
         li.append(name, rm); list.append(li);
       });
       rights.hidden = picked.length === 0;
