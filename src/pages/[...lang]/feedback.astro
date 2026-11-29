@@ -104,15 +104,7 @@ const kinds = [
       else st.textContent = '';
     });
 
-    const p = await getProfile().catch(() => null);
-    f.querySelector<HTMLElement>('[data-files-guest]')!.hidden = !!p;
-    f.querySelector<HTMLElement>('[data-files-user]')!.hidden = !p;
-    if (p) {
-      const nm = f.elements.namedItem('name') as HTMLInputElement; const em = f.elements.namedItem('email') as HTMLInputElement;
-      if (!nm.value) nm.value = p.full_name || '';
-      if (!em.value) em.value = p.email || '';
-    }
-
+    // Обробник надсилання ставимо до await getProfile(): інакше на повільному з’єднанні форма піде звичайним GET і текст опиниться в адресі.
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!f.checkValidity()) { say(L.invalid); f.reportValidity(); return; }
@@ -142,5 +134,14 @@ const kinds = [
       picked = []; paintFiles();
       say(email ? L.thanksReply : L.thanks, true);
     });
+    const p = await getProfile().catch(() => null);
+    f.querySelector<HTMLElement>('[data-files-guest]')!.hidden = !!p;
+    f.querySelector<HTMLElement>('[data-files-user]')!.hidden = !p;
+    if (p) {
+      const nm = f.elements.namedItem('name') as HTMLInputElement; const em = f.elements.namedItem('email') as HTMLInputElement;
+      if (!nm.value) nm.value = p.full_name || '';
+      if (!em.value) em.value = p.email || '';
+    }
+
   });
 </script>

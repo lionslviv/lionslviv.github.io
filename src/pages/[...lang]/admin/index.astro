@@ -187,7 +187,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
 <script>
   import * as A from '../../../scripts/api';
   import { ct, cprefix, cfmt, clang } from '../../../scripts/i18n';
-  import { fenced } from '../../../lib/safe';
+  import { fenced, isSlug } from '../../../lib/safe';
   const L = () => ct().a;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const fmtLong = (iso: string) => cfmt(iso, { dateStyle: 'medium', timeStyle: 'short' });
@@ -525,7 +525,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       const d = Object.fromEntries(new FormData(pf)) as Record<string, string>;
       const st = $('[data-post-status]');
       if (!d.title_en.trim() && !d.title_uk.trim()) { st.textContent = L().addTitle; return; }
-      const slug = A.slugify(d.slug.trim() || d.title_en || d.title_uk); // лише a-z, 0-9 і дефіс: slug стає адресою сторінки
+      const slug = isSlug(d.slug.trim()) ? d.slug.trim() : A.slugify(d.slug.trim() || d.title_en || d.title_uk); // лише a-z, 0-9 і дефіс: slug стає адресою сторінки; коректний slug не перерізаємо при повторному збереженні
       const existing = postsCache.find((p) => p.id === d.id);
       const published_at = d.date ? kyivIso(d.date, '12:00') : existing?.published_at || null;
       try {
@@ -545,7 +545,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       const st = $('[data-event-status]');
       if (!d.title_en.trim() && !d.title_uk.trim()) { st.textContent = L().addTitle; return; }
       if (!d.date) { ef.reportValidity(); return; }
-      const slug = d.slug.trim() ? A.slugify(d.slug) : A.slugify(d.title_en || d.title_uk) + '-' + d.date;
+      const slug = isSlug(d.slug.trim()) ? d.slug.trim() : d.slug.trim() ? A.slugify(d.slug) : A.slugify(d.title_en || d.title_uk) + '-' + d.date; // авто-slug буває довшим за 70 символів slugify: не перерізаємо його
       try {
         await A.saveEvent({ id: d.id || undefined, slug, title_en: d.title_en.trim(), title_uk: d.title_uk.trim(), description_en: d.description_en.trim() || null, description_uk: d.description_uk.trim() || null, location_en: d.location_en.trim() || null, location_uk: d.location_uk.trim() || null, starts_at: kyivIso(d.date, d.time || '18:00'), time_unknown: !d.time, visibility: d.visibility as 'public' | 'members', status: action });
         resetEventForm(ef);

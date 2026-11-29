@@ -20,7 +20,7 @@ const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
       <form class="relative mt-6 grid gap-5" data-review-form novalidate>
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-px w-px opacity-0" />
         <div class="field"><label for="rv-name">{s('Name or organisation', 'Ім’я або організація')}</label><input id="rv-name" name="author" class="input" required /></div>
-        <div class="field"><label for="rv-kind">{s('Your relation to the club', 'Хто ви для клубу')}</label>
+        <div class="field"><label for="rv-kind">{s('Your relationship to the club', 'Хто ви для клубу')}</label>
           <select id="rv-kind" name="kind" class="select">
             {(['partner', 'beneficiary', 'volunteer', 'guest'] as const).map((k) => <option value={k} selected={k === 'guest'}>{tr(lang, reviewKindLabel[k])}</option>)}
           </select></div>

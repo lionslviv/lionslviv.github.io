@@ -120,7 +120,7 @@ export async function setCommentStatus(id: string, status: Status) {
 
 // ---------- відгуки ----------
 export async function publicReviews() {
-  const { data } = await sb.from('reviews').select('id,author_name,author_kind,body,created_at').order('created_at', { ascending: false });
+  const { data } = await sb.from('reviews').select('id,author_name,author_kind,body,created_at').eq('status', 'approved').eq('consent_publish', true).order('created_at', { ascending: false });
   return (data ?? []) as Pick<DbReview, 'id' | 'author_name' | 'author_kind' | 'body' | 'created_at'>[];
 }
 export async function addReview(r: { author_name: string; author_kind: string; body: string; email?: string; consent_publish: boolean }) {
@@ -265,7 +265,10 @@ export { mediaUrl };
 const FEEDBACK_MAX_MB = 20;
 export const feedbackLimits = { files: 8, mb: FEEDBACK_MAX_MB };
 async function uploadFeedbackFile(uid: string, f: File): Promise<FeedbackFile> {
-  let body: Blob = f; let type = f.type || 'application/octet-stream'; let name = f.name;
+  // Без File.type (часто HEIC у Chrome/Firefox поза macOS) беремо тип з розширення, інакше бакет відхилить файл.
+  const byExt: Record<string, string> = { heic: 'image/heic', heif: 'image/heif', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf', txt: 'text/plain',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  let body: Blob = f; let type = f.type || byExt[(f.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || '').toLowerCase()] || 'application/octet-stream'; let name = f.name;
   if (f.type === 'image/jpeg') { // PNG і WebP лишаємо як є: там може бути прозорість (логотипи)
     try { body = await shrink(f, 2400, 0.9); type = 'image/jpeg'; name = f.name.replace(/\.[^.]+$/, '') + '.jpg'; } catch { /* лишаємо оригінал */ }
   }

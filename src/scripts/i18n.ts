@@ -92,8 +92,8 @@ const uk: D = {
     album: 'Альбом',
     fb: {
       kinds: { idea: 'ідея', bug: 'помилка', materials: 'матеріали', other: 'інше' },
-      st: { new: 'нове', in_progress: 'в роботі', done: 'виконано', declined: 'відхилено' },
-      filters: { new: 'Нові', in_progress: 'В роботі', done: 'Виконано', declined: 'Відхилено', all: 'Усі' },
+      st: { new: 'нове', in_progress: 'у роботі', done: 'виконано', declined: 'відхилено' },
+      filters: { new: 'Нові', in_progress: 'У роботі', done: 'Виконано', declined: 'Відхилено', all: 'Усі' },
       take: 'Взяти в роботу', done: 'Позначити виконаним', decline: 'Відхилити', reopen: 'Повернути в нові', note: 'Нотатка редактора', saveNote: 'Зберегти нотатку',
       copy: 'Скопіювати як завдання', copied: 'Скопійовано: вставте в завдання або в чат із Claude. Посилання на файли діють 7 днів.',
       page: 'Сторінка', files: 'Файли', consent: 'права і згоду підтверджено', handled: (who: string, when: string) => `Оновлено ${when}, ${who}`,
