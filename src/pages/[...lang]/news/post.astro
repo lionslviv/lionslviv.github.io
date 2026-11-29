@@ -22,7 +22,7 @@ const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
 </Base>
 <script>
   import { postBySlug, paragraphs, mediaUrl } from '../../../scripts/api';
-  import { ct, cfmt, clang, cprefix } from '../../../scripts/i18n';
+  import { ct, cfmt, clang } from '../../../scripts/i18n';
   document.addEventListener('astro:page-load', async () => {
     const root = document.querySelector<HTMLElement>('[data-local-post]');
     if (!root) return;
@@ -39,9 +39,8 @@ const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
     q('[data-title]').textContent = title;
     q('[data-excerpt]').textContent = pick(p.excerpt_en, p.excerpt_uk);
     q('[data-body]').innerHTML = paragraphs(pick(p.body_en, p.body_uk));
-    // Якщо сторінка вже зібрана статично, ведемо на неї (там коментарі й гарна адреса)
+    // Коментарі прив’язуємо до slug новини (до збірки вони показуються тут, після збірки на /news/<slug>)
     const c = document.querySelector<HTMLElement>('[data-comments]');
     if (c) { c.setAttribute('data-comments', p.slug); window.dispatchEvent(new CustomEvent('llp:change')); }
-    void cprefix;
   });
 </script>

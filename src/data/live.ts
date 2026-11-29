@@ -2,6 +2,7 @@
 // і зливаємо зі статичними (база має пріоритет за slug). Якщо база недоступна, лишаються статичні.
 // Сайт перезбирається автоматично (GitHub Actions за розкладом), тож зміни з адмінки потрапляють сюди.
 import { SUPABASE_URL, SUPABASE_KEY, mediaUrl } from '../lib/supabase-config';
+import { isSlug } from '../lib/safe';
 import { news as staticNews, events as staticEvents, albums as staticAlbums, type Post, type Event, type Album, type Art } from './content';
 
 async function get<T>(path: string): Promise<T[] | null> {
@@ -23,11 +24,23 @@ const both = (en: string | null, uk: string | null) => ({ en: en || uk || '', uk
 const paras = (t: string | null) => (t ?? '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
 const coverSrc = (u: string | null) => (!u ? undefined : /^https?:/.test(u) ? u : u.startsWith('/') ? u : mediaUrl(u));
 
-const [dbPosts, dbEvents, dbPhotos] = await Promise.all([
+const [rawPosts, rawEvents, rawPhotos] = await Promise.all([
   get<DbPost>('posts?select=*&status=eq.published&order=published_at.desc'),
   get<DbEvent>('events?select=*&status=eq.published&visibility=eq.public&order=starts_at'),
   get<DbPhoto>('photos?select=album_slug,storage_path,created_at&status=eq.approved&order=created_at'),
 ]);
+
+// slug стає адресою статичної сторінки: запис з некоректним slug пропускаємо, щоб він не зламав збірку
+// (база з міграції 20261129000000 теж перевіряє формат). Фото лише з альбомів (albums/...).
+const valid = <T extends { slug: string }>(list: T[] | null, what: string) => {
+  if (!list) return null;
+  const bad = list.filter((x) => !isSlug(x.slug));
+  if (bad.length) console.warn(`[live] ${what}: пропущено записи з некоректним slug: ${bad.map((x) => JSON.stringify(x.slug)).join(', ')}`);
+  return list.filter((x) => isSlug(x.slug));
+};
+const dbPosts = valid(rawPosts, 'новини');
+const dbEvents = valid(rawEvents, 'події');
+const dbPhotos = rawPhotos?.filter((p) => isSlug(p.album_slug) && p.storage_path.startsWith('albums/') && !p.storage_path.includes('..')) ?? null;
 
 // ---------- новини ----------
 function mapPost(p: DbPost): Post {
@@ -66,10 +79,11 @@ function mapEvent(e: DbEvent): Event {
 }
 // Події з бази замінюють статичні. Регулярні зустрічі з коду (regular) додаємо завжди;
 // подія з бази з тим самим slug має пріоритет, тож редактор може уточнити окрему зустріч в адмінці.
+// Події лише для членів клубу в статичний HTML не потрапляють: їх показує клієнтський скрипт після входу.
 const fromDb = dbEvents?.map(mapEvent);
-export const events: Event[] = (fromDb ? [...fromDb, ...staticEvents.filter((s) => s.regular && !fromDb.some((e) => e.slug === s.slug))] : staticEvents).sort((a, b) =>
-  a.start.localeCompare(b.start),
-);
+export const events: Event[] = (fromDb ? [...fromDb, ...staticEvents.filter((s) => s.regular && !fromDb.some((e) => e.slug === s.slug))] : staticEvents)
+  .filter((e) => e.visibility === 'public')
+  .sort((a, b) => a.start.localeCompare(b.start));
 
 // ---------- альбоми: статичні + схвалені фото з бази ----------
 const extra = (slug: string): Art[] => (dbPhotos ?? []).filter((p) => p.album_slug === slug).map((p) => ({ seed: p.storage_path, motif: 'event', src: mediaUrl(p.storage_path) }));

@@ -205,7 +205,11 @@ import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
     tabs.forEach((t) => t.addEventListener('click', () => { show(t.dataset.view!); history.replaceState(history.state, '', t.dataset.view === 'cal' ? '#calendar' : location.pathname); }));
     if (location.hash === '#calendar') show('cal');
     const sub = document.querySelector<HTMLDetailsElement>('[data-sub]');
-    if (sub) document.addEventListener('click', (e) => { if (sub.open && !sub.contains(e.target as Node)) sub.open = false; });
+    if (sub) {
+      const ac = new AbortController();
+      document.addEventListener('astro:before-swap', () => ac.abort(), { once: true });
+      document.addEventListener('click', (e) => { if (sub.open && !sub.contains(e.target as Node)) sub.open = false; }, { signal: ac.signal });
+    }
     // Нові події з адмінки (і закриті для членів клубу) показуємо одразу, до перезбирання сайту
     const box = document.querySelector<HTMLElement>('[data-local-events]');
     if (!box) return;

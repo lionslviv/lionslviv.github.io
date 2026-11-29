@@ -76,6 +76,7 @@ const targets = [
 <script>
   import { getProfile, updateProfile, signOut, can, displayName, uploadPhotos } from '../../scripts/api';
   import { ct, cprefix } from '../../scripts/i18n';
+  import { safeNext } from '../../lib/safe';
   async function paint() {
     const root = document.querySelector<HTMLElement>('[data-account]');
     if (!root) return;
@@ -108,8 +109,9 @@ const targets = [
     // Повернення після входу на сторінку, з якої людина пішла на /login/?next=... (наприклад, форма побажань)
     try {
       const v = JSON.parse(localStorage.getItem('llp.next') || 'null');
-      if (v && Date.now() - v.at < 3600_000 && /^\/(?!\/)/.test(v.to)) {
-        getProfile().then((p) => { if (p) { localStorage.removeItem('llp.next'); location.replace(v.to); } });
+      const to = v && Date.now() - v.at < 3600_000 ? safeNext(v.to, location.origin) : null;
+      if (to) {
+        getProfile().then((p) => { if (p) { localStorage.removeItem('llp.next'); location.replace(to); } });
       } else if (v) localStorage.removeItem('llp.next');
     } catch { /* */ }
     paint();

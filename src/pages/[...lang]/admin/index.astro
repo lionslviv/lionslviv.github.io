@@ -187,6 +187,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
 <script>
   import * as A from '../../../scripts/api';
   import { ct, cprefix, cfmt, clang } from '../../../scripts/i18n';
+  import { fenced } from '../../../lib/safe';
   const L = () => ct().a;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const fmtLong = (iso: string) => cfmt(iso, { dateStyle: 'medium', timeStyle: 'short' });
@@ -357,16 +358,19 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
   // Текст завдання для команди сайту або чату з Claude: усе звернення і посилання на файли на 7 днів
   async function feedbackTask(x: A.DbFeedback) {
     const urls = await A.feedbackFileUrls((x.files ?? []).map((f) => f.path), 7 * 24 * 3600).catch(() => ({} as Record<string, string>));
-    const page = fbPageUrl(x.page) || x.page;
+    // Усе, що написав відвідувач, в один рядок або в блок коду: текст звернення не може
+    // підмінити структуру завдання чи інструкції для Claude, куди цей текст часто вставляють.
+    const line = (v: string | null | undefined) => (v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 300);
+    const page = line(fbPageUrl(x.page) || x.page);
     const lines = [
       `## ${FB().taskTitle}: ${FB().kinds[x.kind] ?? x.kind} (${fmtLong(x.created_at)})`,
       page ? `- ${FB().page}: ${page}` : '',
-      `- ${FB().author}: ${[x.name, x.email].filter(Boolean).join(', ') || '-'} (${x.author_id ? FB().account : FB().anon})`,
+      `- ${FB().author}: ${[line(x.name), line(x.email)].filter(Boolean).join(', ') || '-'} (${x.author_id ? FB().account : FB().anon})`,
       `- ${FB().status}: ${FB().st[x.status]}`,
       x.files?.length ? `- ${FB().rights}: ${x.consent_publish ? FB().yes : FB().no}` : '',
-      '', x.message, '',
-      x.files?.length ? `${FB().files} (${FB().linksNote}):\n${x.files.map((f) => `- ${f.name}: ${urls[f.path] ?? f.path}`).join('\n')}` : '',
-      x.admin_note ? `\n${FB().note}: ${x.admin_note}` : '',
+      '', FB().untrusted, fenced(x.message), '',
+      x.files?.length ? `${FB().files} (${FB().linksNote}):\n${x.files.map((f) => `- ${line(f.name)}: ${urls[f.path] ?? line(f.path)}`).join('\n')}` : '',
+      x.admin_note ? `\n${FB().note}:\n${fenced(x.admin_note)}` : '',
     ];
     return lines.filter((l, i) => l !== '' || (i > 0 && lines[i - 1] !== '')).join('\n').trim();
   }
@@ -521,7 +525,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       const d = Object.fromEntries(new FormData(pf)) as Record<string, string>;
       const st = $('[data-post-status]');
       if (!d.title_en.trim() && !d.title_uk.trim()) { st.textContent = L().addTitle; return; }
-      const slug = d.slug.trim() || A.slugify(d.title_en || d.title_uk);
+      const slug = A.slugify(d.slug.trim() || d.title_en || d.title_uk); // лише a-z, 0-9 і дефіс: slug стає адресою сторінки
       const existing = postsCache.find((p) => p.id === d.id);
       const published_at = d.date ? kyivIso(d.date, '12:00') : existing?.published_at || null;
       try {
@@ -541,7 +545,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       const st = $('[data-event-status]');
       if (!d.title_en.trim() && !d.title_uk.trim()) { st.textContent = L().addTitle; return; }
       if (!d.date) { ef.reportValidity(); return; }
-      const slug = d.slug.trim() || A.slugify(d.title_en || d.title_uk) + '-' + d.date;
+      const slug = d.slug.trim() ? A.slugify(d.slug) : A.slugify(d.title_en || d.title_uk) + '-' + d.date;
       try {
         await A.saveEvent({ id: d.id || undefined, slug, title_en: d.title_en.trim(), title_uk: d.title_uk.trim(), description_en: d.description_en.trim() || null, description_uk: d.description_uk.trim() || null, location_en: d.location_en.trim() || null, location_uk: d.location_uk.trim() || null, starts_at: kyivIso(d.date, d.time || '18:00'), time_unknown: !d.time, visibility: d.visibility as 'public' | 'members', status: action });
         resetEventForm(ef);

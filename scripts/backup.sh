@@ -60,6 +60,8 @@ pg_dump "$SUPABASE_DB_URL" --data-only --no-owner --no-privileges \
 media_ok=0; media_fail=0
 while IFS= read -r path; do
   [ -z "$path" ] && continue
+  # Назви файлів задають користувачі: без абсолютних шляхів і "..", щоб не писати поза $dir/media
+  case "$path" in /*|*..*) echo "Пропущено небезпечний шлях: $path" >&2; media_fail=$((media_fail + 1)); continue ;; esac
   enc=$(python3 -c 'import sys, urllib.parse; print("/".join(urllib.parse.quote(p) for p in sys.argv[1].split("/")))' "$path")
   mkdir -p "$dir/media/$(dirname "$path")"
   if curl -fsS --retry 3 -o "$dir/media/$path" "$MEDIA_BASE/$MEDIA_BUCKET/$enc"; then

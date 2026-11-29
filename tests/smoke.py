@@ -40,6 +40,8 @@ async def main():
                 pg = await ctx.new_page()
                 errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
+                # порушення Content-Security-Policy браузер пише в консоль, а не як pageerror
+                pg.on('console', lambda m: errs.append(m.text) if 'Content Security Policy' in m.text or 'Content-Security-Policy' in m.text else None)
                 for path in PAGES:
                     url = B + lang + path
                     r = await pg.goto(url)
@@ -72,6 +74,19 @@ async def main():
         # вхід: форма є, без пароля
         await pg.goto(B + '/login/'); await pg.wait_for_timeout(500)
         check('вхід: форма email', await pg.is_visible('[data-login] input[type=email]') and await pg.locator('input[type=password]').count() == 0)
+        # повернення після входу: лише адреси цього сайту (захист від open redirect)
+        stored = {}
+        for nxt in ['/uk/feedback/', '/%5Cevil.com', '//evil.com', '/%09/evil.com', 'https://evil.com']:
+            await pg.evaluate("localStorage.removeItem('llp.next')")
+            await pg.goto(B + '/login/?next=' + nxt); await pg.wait_for_timeout(200)
+            stored[nxt] = await pg.evaluate("(JSON.parse(localStorage.getItem('llp.next') || 'null') || {}).to || null")
+        check('вхід: next лише на сторінки сайту', stored['/uk/feedback/'] == '/uk/feedback/' and all(v is None for k, v in stored.items() if k != '/uk/feedback/'), str(stored))
+        # (кабінет теж перевіряє next тією самою функцією safeNext: tests/unit.test.mjs)
+        # службові сторінки в чужому iframe не показуються (clickjacking): батьківську сторінку без CSP підставляємо через route
+        await pg.route(f'{B}/__framer', lambda r: r.fulfill(content_type='text/html', body=f'<iframe id="f" src="{B}/admin/" width="800" height="600"></iframe>'))
+        await pg.goto(f'{B}/__framer'); await pg.wait_for_timeout(1500)
+        fr = next((x for x in pg.frames if x.url.endswith('/admin/')), None)
+        check('адмінка в iframe прихована', fr is not None and await fr.evaluate('getComputedStyle(document.documentElement).display') == 'none', str([x.url for x in pg.frames]))
         # адмінка без входу: доступ закрито
         await pg.goto(B + '/admin/'); await pg.wait_for_timeout(1500)
         check('адмінка без входу закрита', await pg.is_hidden('[data-app]'))
@@ -82,6 +97,20 @@ async def main():
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
         check('hreflang en/uk/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'x-default']))
+        # безпека збірки: CSP на кожній сторінці без 'unsafe-inline' для скриптів; JSON-LD без "<"
+        all_html = glob.glob(ROOT + '/**/*.html', recursive=True)
+        no_csp = [os.path.relpath(f, ROOT) for f in all_html if not re.search(r'http-equiv="Content-Security-Policy" content="[^"]*script-src (?![^";]*unsafe-inline)', open(f, encoding='utf-8').read())]
+        check('CSP на всіх сторінках', not no_csp, str(no_csp[:3]))
+        bad_ld = []
+        for f in all_html:
+            for body in re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(f, encoding='utf-8').read(), flags=re.S):
+                try: json.loads(body)
+                except ValueError: bad_ld.append(os.path.relpath(f, ROOT))
+                if '<' in body: bad_ld.append(os.path.relpath(f, ROOT))
+        check('JSON-LD коректний і екранований', not bad_ld, str(bad_ld[:3]))
+        # події лише для членів клубу не потрапляють у статичний HTML
+        members_only = [os.path.relpath(f, ROOT) for f in glob.glob(ROOT + '/**/events/**/*.html', recursive=True) if 'data-visibility="members"' in open(f, encoding='utf-8').read()]
+        check('закриті події не в статичному HTML', not members_only, str(members_only[:3]))
         # без довгих тире у видимому тексті
         dashes = [f for f in glob.glob(ROOT + '/**/*.html', recursive=True) if re.search('[\\u2014\\u2013]', re.sub(r'<script.*?</script>', '', open(f, encoding='utf-8').read(), flags=re.S))]
         check('без довгих тире', not dashes, str(dashes[:3]))

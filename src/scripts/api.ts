@@ -127,7 +127,11 @@ export async function addReview(r: { author_name: string; author_kind: string; b
   const { error } = await sb.from('reviews').insert({ ...r, status: 'pending' });
   if (error) throw error;
 }
+// Email авторів бачать лише редактори: через функцію в базі (міграція 20261129000000_security_hardening.sql).
+// Поки міграцію не застосовано, читаємо таблицю напряму, як раніше.
 export async function allReviews() {
+  const r = await sb.rpc('reviews_for_editors', { p_limit: 200 });
+  if (!r.error) return (r.data ?? []) as DbReview[];
   const { data } = await sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(200);
   return (data ?? []) as DbReview[];
 }

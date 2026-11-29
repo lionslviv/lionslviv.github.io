@@ -99,3 +99,31 @@ test('анонім не може завантажити файл до побаж
   const r = await fetch(`${URL}/storage/v1/object/feedback-files/ci-test/x.jpg`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'image/jpeg' }, body: 'x' });
   assert.ok(r.status >= 400, `завантаження дозволено (${r.status})`);
 });
+
+// ---------- після міграції 20261129000000_security_hardening.sql ----------
+// Поки міграцію не застосовано, ці перевірки пропускаються з поясненням (функції reviews_for_editors ще немає).
+const hardened = async () => (await rest('rpc/reviews_for_editors', { method: 'POST', body: '{}' })).status !== 404;
+
+test('колонка email у відгуках закрита для аноніма', async (t) => {
+  if (!(await hardened())) return t.skip('міграцію 20261129000000_security_hardening.sql ще не застосовано');
+  const r = await rest('reviews?select=email&limit=1');
+  assert.ok(r.status >= 400, `email у відгуках читається (${r.status})`);
+  const pub = await rows('reviews?select=id,author_name,author_kind,body,created_at&limit=1');
+  assert.equal(pub.status, 200, 'публічні поля відгуків мають читатися');
+});
+
+test('анонім не викликає reviews_for_editors', async (t) => {
+  if (!(await hardened())) return t.skip('міграцію 20261129000000_security_hardening.sql ще не застосовано');
+  const r = await rest('rpc/reviews_for_editors', { method: 'POST', body: '{}' });
+  const data = r.ok ? await r.json() : null;
+  assert.ok(!r.ok || (Array.isArray(data) && data.length === 0), `функція віддала дані аноніму: ${r.status}`);
+});
+
+test('анонім не бачить переліку файлів у сховищі', async (t) => {
+  if (!(await hardened())) return t.skip('міграцію 20261129000000_security_hardening.sql ще не застосовано');
+  for (const prefix of ['', 'albums', 'posts']) {
+    const r = await fetch(`${URL}/storage/v1/object/list/public-media`, { method: 'POST', headers: { ...h, Authorization: `Bearer ${KEY}` }, body: JSON.stringify({ prefix, limit: 5 }) });
+    const data = r.ok ? await r.json() : [];
+    assert.ok(Array.isArray(data) && data.length === 0, `перелік файлів у "${prefix}": ${JSON.stringify(data).slice(0, 200)}`);
+  }
+});

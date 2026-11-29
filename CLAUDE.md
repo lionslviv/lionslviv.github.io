@@ -20,7 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Команди
 - `npm run dev` (localhost:4321), `npm run build` (у `dist/`), `npm run preview`.
 - `npm run check`: astro check (типи). CI (`ci.yml`) запускає check + build + `npm test` + `tests/smoke.py` на збірці з живими даними бази.
-- `npm test`: `tests/rls-anon.test.mjs`, RLS для аноніма через живий REST Supabase (потрібен інтернет, у базі нічого не створює). Один тест: `node --test --test-name-pattern "<назва>" tests/rls-anon.test.mjs`.
+- `npm test`: `tests/rls-anon.test.mjs` (RLS для аноніма через живий REST Supabase, потрібен інтернет, у базі нічого не створює) + `tests/unit.test.mjs` (функції безпеки, без мережі; окремо `npm run test:unit`). Node 22 з `--experimental-strip-types`, тож тести імпортують `.ts` напряму. Один тест: `node --experimental-strip-types --test --test-name-pattern "<назва>" tests/unit.test.mjs`.
 - `npm run test:ui`: `tests/smoke.py` (Python + Playwright) по зібраному `dist/`, тож спершу `npm run build`. Шлях до Chrome за замовчуванням `/usr/bin/google-chrome`; на Windows задати `PLAYWRIGHT_CHROME`. Перевіряє обидві мови, desktop/mobile, внутрішні посилання, відсутність довгих тире.
 - `npm run brand:import -- <папка>`: копіює офіційні файли бренду в `public/brand/` (розпізнає за назвою, див. `docs/brand/README.md`).
 - `tests/rls_roles.sql`: RLS для всіх ролей, запускається вручну в Supabase SQL Editor (весь файл, очікується `passed = total`).
@@ -50,6 +50,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `npm run test:ui` перевіряє типові огріхи автоматично (тест «без типових граматичних огріхів»).
 - Не вигадувати факти, імена, цифри, партнерів. Демо-контент позначати.
 - Усі внутрішні посилання через `u()` з `src/lib/url.ts` (підтримка BASE_PATH для GitHub Pages).
+- CSP: `scripts/csp.mjs` після збірки додає `<meta http-equiv="Content-Security-Policy">` у кожну сторінку (вбудовані скрипти за хешем, без `'unsafe-inline'`). Нові атрибути `on*=` у розмітці і `javascript:` посилання не працюватимуть; новий зовнішній скрипт чи API додавати в `policy()`. Smoke-тест ловить порушення CSP у консолі.
+- Текст з бази в HTML лише через `esc()`/`textContent`; JSON у `<script>` через `jsonForScript`; адреси повернення через `safeNext` (усе в `src/lib/safe.ts`).
 - Скрипти сторінок ініціалізувати в `astro:page-load` (ClientRouter).
 - Жовтий (#EBB700) не використовувати як колір тексту на білому.
 - Без cookies-аналітики, без секретів у репо (репо публічне).

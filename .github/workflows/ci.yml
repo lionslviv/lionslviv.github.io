@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Токен лише для читання: CI нічого не змінює в репозиторії
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,4 +46,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node --test "tests/*.test.mjs"
+      - run: npm test

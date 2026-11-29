@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import { club } from '../data/site';
 import { u } from '../lib/url';
 import { langFromUrl, switchPath, tr } from '../i18n';
+import { jsonForScript } from '../lib/safe';
 
 interface Props {
   title?: string;
@@ -60,7 +61,7 @@ const org = {
     <meta property="og:locale:alternate" content={lang === 'uk' ? 'en_GB' : 'uk_UA'} />
     <meta name="twitter:card" content="summary_large_image" />
     {noindex && <meta name="robots" content="noindex" />}
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? org)} />
+    <script type="application/ld+json" set:html={jsonForScript(jsonLd ?? org)} />
     <ClientRouter />
     {import.meta.env.PROD && analytics.endpoint && (
       <script is:inline async data-goatcounter={analytics.endpoint} data-goatcounter-settings='{"no_onload":true}' src="https://gc.zgo.at/count.js"></script>
@@ -76,6 +77,8 @@ const org = {
       // Перегляди сторінок для GoatCounter: без cookies, без особистих даних.
       // Рахуємо кожен перехід ClientRouter; службові сторінки не рахуємо.
       const PRIVATE = /\/(admin|account|login)\/?$/;
+      // Службові сторінки не показуємо у чужому iframe (захист від clickjacking: GitHub Pages не дає заголовка X-Frame-Options)
+      if (window.top !== window.self && PRIVATE.test(location.pathname)) document.documentElement.style.display = 'none';
       function countView(tries = 0) {
         const path = location.pathname + location.search;
         if (PRIVATE.test(location.pathname)) return;
