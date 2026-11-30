@@ -161,6 +161,11 @@ test('чат: історія обрізається і починається з
   assert.equal(r.page, '/');
   assert.ok(r.messages.length <= 8 && r.messages[0].role === 'user' && r.messages.at(-1).content === 'm12');
   assert.equal(typeof parseRequest({ messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }] }), 'string');
+  // Довга відповідь помічника в історії не блокує наступне запитання, а довге запитання відвідувача відхиляється
+  const long = parseRequest({ messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'x'.repeat(3000) }, { role: 'user', content: 'b' }] });
+  assert.equal(typeof long, 'object');
+  assert.equal(long.messages[1].content.length, 2000);
+  assert.equal(parseRequest({ messages: [{ role: 'user', content: 'x'.repeat(3000) }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }] }), 'message too long');
 });
 
 test('чат: текст сайту не закриває теги промпту', () => {

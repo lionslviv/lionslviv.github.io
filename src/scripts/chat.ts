@@ -9,6 +9,7 @@ type State = { messages: Msg[]; open: boolean };
 const KEY = 'llp.chat';
 const MAX_Q = 800;
 const SEND = 8; // скільки останніх повідомлень надсилаємо (сервер теж обрізає)
+const MAX_MSG = 2000; // ліміт довжини повідомлення в історії на сервері (LIMITS.message)
 
 const load = (): State => {
   try {
@@ -112,7 +113,7 @@ export function initChat() {
       const r = await fetch(root.dataset.endpoint!, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ lang: clang(), page: location.pathname, messages: state.messages.slice(-SEND) }),
+        body: JSON.stringify({ lang: clang(), page: location.pathname, messages: state.messages.slice(-SEND).map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MSG) })) }),
         signal: ctrl.signal,
       });
       const data = await r.json().catch(() => ({}));

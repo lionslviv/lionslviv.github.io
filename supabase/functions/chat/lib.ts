@@ -52,9 +52,14 @@ export function parseRequest(raw: unknown): ChatRequest | string {
     if (!m || typeof m !== 'object') return 'invalid message';
     const { role, content } = m as Record<string, unknown>;
     if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') return 'invalid message';
-    const text = clean(content);
+    let text = clean(content);
     if (!text) continue;
-    if (text.length > LIMITS.message) return 'message too long';
+    // Відповідь моделі (до maxTokens) буває довшою за ліміт: обрізаємо її в історії, а не відхиляємо запит,
+    // інакше після однієї довгої відповіді розмову не можна продовжити
+    if (text.length > LIMITS.message) {
+      if (role !== 'assistant') return 'message too long';
+      text = text.slice(0, LIMITS.message);
+    }
     // Підряд повідомлення однієї ролі зливаємо: API очікує чергування user/assistant
     const last = msgs[msgs.length - 1];
     if (last && last.role === role) last.content += `\n\n${text}`;
