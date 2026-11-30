@@ -38,6 +38,10 @@ export const club = {
   },
 };
 
+// Помічник сайту (чат на Claude API): віджет на публічних сторінках, відповідає лише за змістом сайту.
+// Вмикати після розгортання Edge Function `chat` і міграції 20261130000000_chat_assistant.sql (docs/chat-assistant.md).
+export const chat = { enabled: false };
+
 // Аналітика без cookies: GoatCounter (https://www.goatcounter.com). Порожній рядок вимикає лічильник.
 export const analytics = {
   goatcounter: 'lionslviv',

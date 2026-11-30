@@ -59,6 +59,11 @@ Open **/admin**. Tabs:
 - Files open via temporary links. Publish photos only if the sender confirmed rights and consent (“rights and consent confirmed”).
 - **Copy as task** copies the whole message with file links (valid for 7 days): paste it into a chat with Claude or a task list.
 
+### Website assistant
+
+- The “Ask a question” button answers visitors’ questions using only what is published on the website. Nothing to do for editors: new news and events reach the assistant automatically within about 40 minutes of publishing.
+- If the assistant gives a wrong answer, the website text is usually unclear or missing: fix the news, event or page, not the assistant.
+
 ### Giving access (admins)
 
 1. Members → **Give access by email**: email + role (club member, editor, admin).
@@ -132,6 +137,11 @@ Open **/admin**. Tabs:
 - Адмінка → **Побажання**. Кількість нових видно на вкладці. Натисни **Взяти в роботу**, а коли сайт оновлено, **Позначити виконаним**, або **Відхилити**. У нотатці запиши, що зроблено.
 - Файли відкриваються за тимчасовими посиланнями. Фото публікуй лише тоді, коли автор підтвердив права і згоду («права і згоду підтверджено»).
 - **Скопіювати як завдання** копіює звернення з посиланнями на файли (діють 7 днів): встав у чат із Claude або в список завдань.
+
+### Помічник сайту
+
+- Кнопка «Запитати» відповідає відвідувачам лише за тим, що опубліковано на сайті. Редакторам нічого робити не треба: нові новини й події потрапляють до помічника автоматично, приблизно за 40 хвилин після публікації.
+- Якщо помічник відповів неточно, зазвичай на сайті бракує інформації або вона сформульована нечітко: виправ новину, подію чи сторінку, а не помічника.
 
 ### Як надати доступ (адміни)
 

@@ -94,6 +94,31 @@ async def main():
         if time.strftime('%Y-%m-%d') < '2027-06-17':
             reg = glob.glob(ROOT + '/events/zustrich-20*') and glob.glob(ROOT + '/uk/events/zustrich-20*')
             check('події: регулярні зустрічі в розкладі', bool(reg) and 'zustrich-20' in open(os.path.join(ROOT, 'events', 'index.html'), encoding='utf-8').read())
+        # помічник сайту: база знань без службових сторінок; віджет (якщо увімкнено) працює і безпечно показує відповідь
+        kn_path = os.path.join(ROOT, 'chat-knowledge.json')
+        kn = json.load(open(kn_path, encoding='utf-8')) if os.path.isfile(kn_path) else {'pages': []}
+        kn_urls = [x['url'] for x in kn['pages']]
+        check('помічник: база знань зібрана', len(kn_urls) > 10 and {x['lang'] for x in kn['pages']} == {'en', 'uk'}, str(len(kn_urls)))
+        check('помічник: без службових сторінок і закритих подій', not [u for u in kn_urls if re.search(r'/(admin|account|login)/', u)]
+              and not any('data-visibility="members"' in x['text'] for x in kn['pages']))
+        if 'data-chat' in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read():
+            check('помічник: немає на службових сторінках', 'data-chat' not in open(os.path.join(ROOT, 'admin', 'index.html'), encoding='utf-8').read())
+            async def fake_chat(r):
+                await r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'content-type': 'application/json'},
+                                body=json.dumps({'answer': 'Деталі: [Події](/uk/events/) і [x](javascript:alert(1)) <img src=x onerror=alert(1)>\n- пункт'}))
+            await pg.route('**/functions/v1/chat', fake_chat)
+            await pg.goto(B + '/uk/about/'); await pg.click('[data-chat-open]'); await pg.wait_for_timeout(150)
+            check('помічник: вікно відкривається з фокусом у полі', await pg.is_visible('[data-chat-panel]') and await pg.evaluate('document.activeElement && document.activeElement.id') == 'chat-input')
+            await pg.click('[data-q]'); await pg.wait_for_timeout(500)
+            links = await pg.eval_on_selector_all('[data-chat-log] a', 'els => els.map(a => a.getAttribute("href"))')
+            check('помічник: відповідь без HTML, лише безпечні посилання', links == [B + '/uk/events/'] and await pg.locator('[data-chat-log] img').count() == 0
+                  and await pg.locator('[data-chat-log] li').count() == 1, str(links))
+            await pg.goto(B + '/uk/events/'); await pg.wait_for_timeout(400)
+            check('помічник: розмова зберігається між сторінками', await pg.is_visible('[data-chat-panel]') and await pg.locator('.chat-user').count() == 1)
+            await pg.focus('[data-chat-input]'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
+            check('помічник: Esc закриває вікно', await pg.is_hidden('[data-chat-panel]'))
+            await pg.evaluate("sessionStorage.removeItem('llp.chat')")
+            await pg.unroute('**/functions/v1/chat')
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
         check('hreflang en/uk/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'x-default']))

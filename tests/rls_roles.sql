@@ -10,6 +10,7 @@ delete from public.audit_log where action = 'rls test';
 delete from public.role_invites where email like 'rls-test-%@example.test';
 delete from public.reviews where author_name like 'RLS TEST%';
 delete from public.site_feedback where message like 'RLS TEST%';
+do $$ begin delete from public.chat_usage where ip_hash = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'; exception when undefined_table then null; end $$;
 delete from auth.users where email like 'rls-test-%@example.test';
 
 begin;
@@ -56,6 +57,11 @@ begin
   exception when others then perform set_config('t.user_cannot_upload_photo', 'PASS', false); end;
   begin update public.events set title_en = 'hacked' where true; get diagnostics n = row_count; perform set_config('t.user_cannot_edit_events', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
   exception when others then perform set_config('t.user_cannot_edit_events', 'PASS', false); end;
+  -- Ліміти помічника сайту: лише для Edge Function (service_role)
+  begin perform public.chat_allow('0000000000000000000000000000000000000000000000000000000000000000'); perform set_config('t.user_cannot_call_chat_allow', 'FAIL: callable', false);
+  exception when others then perform set_config('t.user_cannot_call_chat_allow', 'PASS', false); end;
+  begin select count(*) into n from public.chat_usage; perform set_config('t.user_cannot_read_chat_usage', 'FAIL: readable', false);
+  exception when others then perform set_config('t.user_cannot_read_chat_usage', 'PASS', false); end;
 end $$;
 reset role;
 
@@ -138,6 +144,10 @@ begin
   exception when others then perform set_config('t.anon_cannot_read_review_emails', 'PASS', false); end;
   begin perform public.reviews_for_editors(); perform set_config('t.anon_cannot_call_reviews_for_editors', 'FAIL: callable', false);
   exception when others then perform set_config('t.anon_cannot_call_reviews_for_editors', 'PASS', false); end;
+  begin perform public.chat_allow('0000000000000000000000000000000000000000000000000000000000000000'); perform set_config('t.anon_cannot_call_chat_allow', 'FAIL: callable', false);
+  exception when others then perform set_config('t.anon_cannot_call_chat_allow', 'PASS', false); end;
+  begin insert into public.chat_usage (ip_hash) values ('0000000000000000000000000000000000000000000000000000000000000000'); perform set_config('t.anon_cannot_write_chat_usage', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.anon_cannot_write_chat_usage', 'PASS', false); end;
 end $$;
 reset role;
 
@@ -265,6 +275,10 @@ select set_config('t.audit_actor_from_db', case when (select actor_name from pub
 select set_config('t.invite_applies_role', case when (select role from public.profiles where id = '00000000-0000-4000-8000-0000000000a1') = 'member' then 'PASS' else 'FAIL: ' || (select role from public.profiles where id = '00000000-0000-4000-8000-0000000000a1') end, false);
 select set_config('t.owner_cannot_set_own_link', case when (select member_slug from public.profiles where id = '00000000-0000-4000-8000-0000000000a2') = 'rls-test-member' then 'PASS' else 'FAIL: ' || coalesce((select member_slug from public.profiles where id = '00000000-0000-4000-8000-0000000000a2'), 'null') end, false);
 select set_config('t.feedback_content_locked_handler_from_db', case when (select handled_name || '/' || status || '/' || coalesce(admin_note, '') from public.site_feedback where message = 'RLS TEST user') = 'RLS Editor/in_progress/rls note' then 'PASS' else 'FAIL: ' || coalesce((select handled_name || '/' || status from public.site_feedback where message like 'RLS TEST user%' limit 1), 'row changed or missing') end, false);
+-- Ліміт помічника: третій запит з тієї самої адреси при ліміті 2 відхиляється (записи цього тесту видаляються нижче)
+do $$ begin
+  perform set_config('t.service_chat_limit_works', case when public.chat_allow('ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', 2, 5000) = 'ok' and public.chat_allow('ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', 2, 5000) = 'ok' and public.chat_allow('ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', 2, 5000) = 'ip' then 'PASS' else 'FAIL' end, false);
+exception when others then perform set_config('t.service_chat_limit_works', 'FAIL: ' || sqlerrm, false); end $$;
 select set_config('t.admin_role_change_applied', case when (select role from public.profiles where id = '00000000-0000-4000-8000-0000000000a2') = 'editor' then 'PASS' else 'FAIL' end, false);
 
 commit;
@@ -278,6 +292,7 @@ delete from public.audit_log where action = 'rls test';
 delete from public.role_invites where email like 'rls-test-%@example.test';
 delete from public.reviews where author_name like 'RLS TEST%';
 delete from public.site_feedback where message like 'RLS TEST%';
+do $$ begin delete from public.chat_usage where ip_hash = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'; exception when undefined_table then null; end $$;
 delete from auth.users where email like 'rls-test-%@example.test';
 with r as (select name as test, current_setting('t.' || name, true) as result
 from unnest(array[
@@ -292,7 +307,8 @@ from unnest(array[
   'user_cannot_attach_foreign_files', 'user_cannot_read_feedback', 'user_cannot_update_feedback', 'editor_reads_feedback', 'editor_takes_feedback', 'feedback_content_locked_handler_from_db',
   'unconfirmed_gets_no_invite_role', 'confirmed_email_applies_invite', 'member_photo_only_in_albums', 'member_photo_no_dotdot', 'member_cannot_see_draft_events',
   'member_cannot_read_review_emails', 'slug_format_enforced', 'editor_sees_draft_events', 'anon_cannot_read_review_emails', 'anon_cannot_call_reviews_for_editors',
-  'editor_reads_review_emails', 'feedback_path_no_dotdot'
+  'editor_reads_review_emails', 'feedback_path_no_dotdot',
+  'user_cannot_call_chat_allow', 'user_cannot_read_chat_usage', 'anon_cannot_call_chat_allow', 'anon_cannot_write_chat_usage', 'service_chat_limit_works'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,
   coalesce(string_agg(test || ': ' || coalesce(result, 'not run'), '; ') filter (where result is distinct from 'PASS'), 'none') as failures

@@ -26,6 +26,15 @@ const en = {
     tooBig: (n: string) => `Too large (over 20 MB): ${n}`, uploading: 'Uploading files…',
     thanks: 'Thank you! The website team has received your message.', thanksReply: 'Thank you! The website team has received your message and will reply by email.',
   },
+  chat: {
+    thinking: 'Looking for the answer on the website…', you: 'You', bot: 'Assistant', empty: 'Write a question first.',
+    tooLong: (n: number) => `Please keep the question under ${n} characters.`,
+    rateIp: 'Too many questions in a short time. Please try again in a few minutes.',
+    rateDay: 'The assistant has answered many questions today. Please try again tomorrow or contact us directly.',
+    busy: 'The service is busy right now. Please try again in a minute.',
+    error: 'Could not get an answer. Please try again or contact us:',
+    contacts: 'Contacts',
+  },
   kinds: { partner: 'Partner', beneficiary: 'Beneficiary', volunteer: 'Volunteer', guest: 'Guest' } as Record<string, string>,
   a: {
     signedInAs: 'Signed in as', pending: 'Pending moderation', posts: 'News', events: 'Upcoming events', requests: 'Requests',
@@ -76,6 +85,15 @@ const uk: D = {
     remove: 'Прибрати', invalid: 'Напишіть повідомлення і дайте згоду на обробку даних. Якщо є файли, підтвердьте права на них.',
     tooBig: (n: string) => `Завеликі файли (понад 20 МБ): ${n}`, uploading: 'Завантажуємо файли…',
     thanks: 'Дякуємо! Команда сайту отримала ваше звернення.', thanksReply: 'Дякуємо! Команда сайту отримала ваше звернення і відповість на email.',
+  },
+  chat: {
+    thinking: 'Шукаю відповідь на сайті…', you: 'Ви', bot: 'Помічник', empty: 'Спершу напишіть запитання.',
+    tooLong: (n: number) => `Скоротіть запитання до ${n} символів.`,
+    rateIp: 'Забагато запитань за короткий час. Спробуйте ще раз за кілька хвилин.',
+    rateDay: 'Сьогодні помічник уже відповів на багато запитань. Спробуйте завтра або напишіть нам напряму.',
+    busy: 'Сервіс зараз перевантажений. Спробуйте ще раз за хвилину.',
+    error: 'Не вдалося отримати відповідь. Спробуйте ще раз або напишіть нам:',
+    contacts: 'Контакти',
   },
   kinds: { partner: 'Партнер', beneficiary: 'Отримувач допомоги', volunteer: 'Волонтер', guest: 'Гість' },
   a: {

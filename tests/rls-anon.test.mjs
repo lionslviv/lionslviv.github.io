@@ -127,3 +127,13 @@ test('анонім не бачить переліку файлів у схови
     assert.ok(Array.isArray(data) && data.length === 0, `перелік файлів у "${prefix}": ${JSON.stringify(data).slice(0, 200)}`);
   }
 });
+
+// ---------- помічник сайту (міграція 20261130000000_chat_assistant.sql) ----------
+// Ліміти чату веде лише Edge Function з service_role: анонім не читає таблицю і не викликає функцію
+// (до застосування міграції таблиці й функції ще немає, і перевірка теж проходить).
+test('анонім не має доступу до лімітів помічника сайту', async () => {
+  const r = await rows('chat_usage?select=*&limit=1');
+  assert.ok(r.data === null || r.data.length === 0, `chat_usage: видно ${r.data?.length} рядків`);
+  const f = await rest('rpc/chat_allow', { method: 'POST', body: JSON.stringify({ p_ip_hash: 'a'.repeat(64) }) });
+  assert.ok(f.status >= 400, `chat_allow доступна аноніму (${f.status})`);
+});

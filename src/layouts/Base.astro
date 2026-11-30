@@ -1,9 +1,10 @@
 ---
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import { analytics } from '../data/site';
+import { analytics, chat } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ChatWidget from '../components/ChatWidget.astro';
 import { club } from '../data/site';
 import { u } from '../lib/url';
 import { langFromUrl, switchPath, tr } from '../i18n';
@@ -23,6 +24,8 @@ const defaults = {
 };
 const { title, description = defaults[lang], noindex = false, jsonLd, bare = false } = Astro.props;
 const tagline = { en: 'Lions in the city of the lion', uk: 'Lions у місті лева' };
+// Помічник сайту лише на публічних сторінках (не на вході, в кабінеті й адмінці)
+const showChat = chat.enabled && !bare && !/\/(admin|account|login)\/?$/.test(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${club.name}` : `${club.name}: ${tagline[lang]}`;
 const abs = (p: string) => new URL(p, Astro.site);
 const canonical = abs(Astro.url.pathname);
@@ -73,6 +76,7 @@ const org = {
       <slot />
     </main>
     {!bare && <Footer />}
+    {showChat && <ChatWidget />}
     <script>
       // Перегляди сторінок для GoatCounter: без cookies, без особистих даних.
       // Рахуємо кожен перехід ClientRouter; службові сторінки не рахуємо.
