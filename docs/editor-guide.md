@@ -61,7 +61,7 @@ Open **/admin**. Tabs:
 
 ### Website assistant
 
-- The “Ask a question” button answers visitors’ questions using only what is published on the website. Nothing to do for editors: new news and events reach the assistant automatically within about 40 minutes of publishing.
+- **AI Leo** (“Ask AI” button) answers visitors’ questions using only what is published on the website. Nothing to do for editors: new news and events reach the assistant automatically within about 40 minutes of publishing.
 - If the assistant gives a wrong answer, the website text is usually unclear or missing: fix the news, event or page, not the assistant.
 
 ### Giving access (admins)
@@ -140,7 +140,7 @@ Open **/admin**. Tabs:
 
 ### Помічник сайту
 
-- Кнопка «Запитати» відповідає відвідувачам лише за тим, що опубліковано на сайті. Редакторам нічого робити не треба: нові новини й події потрапляють до помічника автоматично, приблизно за 40 хвилин після публікації.
+- **AI Левеня** (кнопка «Запитати AI») відповідає відвідувачам лише за тим, що опубліковано на сайті. Редакторам нічого робити не треба: нові новини й події потрапляють до помічника автоматично, приблизно за 40 хвилин після публікації.
 - Якщо помічник відповів неточно, зазвичай на сайті бракує інформації або вона сформульована нечітко: виправ новину, подію чи сторінку, а не помічника.
 
 ### Як надати доступ (адміни)
