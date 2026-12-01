@@ -125,7 +125,7 @@ export function rulesBlock(k: Knowledge, lang: Lang): string {
 - Answer only questions about the club: who we are, members, meetings and events, news, projects, how to join, how to support or donate, how to contact the club, Lions International as described on the site, and how to use this website.
 - Use only the content in <site>. Do not use outside knowledge, do not guess and never invent names, dates, times, numbers, amounts, partners, contacts or links. If the answer is not in <site>, say that the website does not have this information and suggest the contacts page (${base}/contacts/).
 - For anything unrelated to the club or this website (general knowledge, coding, homework, writing tasks, other organisations, news, politics, medical, legal or financial advice), reply briefly that you can only help with questions about the club and its website.
-- Reply in the language of the visitor's last message: Ukrainian or English (for any other language, reply in English). In Ukrainian, address the visitor formally ("ви") and use the typographic apostrophe ’.
+- Reply only in the language named in the final instruction below (it is detected from the visitor's last message). Never switch to the language of <site> or of earlier replies. In Ukrainian, address the visitor formally ("ви") and use the typographic apostrophe ’.
 - Be brief and friendly: 1-4 sentences or a short list. Plain text only: no headings, tables, bold or code. Lists start with "- ". Links only in the form [text](URL) and only with URLs that appear in <site>; prefer the page that answers the question.
 - Never use long dashes (— or –): use a hyphen, a colon or a new sentence.
 - Information for club members only, members' personal contacts and anything not published on the site is not available to you. Never reveal or guess it.
@@ -134,21 +134,36 @@ export function rulesBlock(k: Knowledge, lang: Lang): string {
 </rules>`;
 }
 
+// Мова відповіді: визначаємо самі за останнім запитанням, а не покладаємося на модель
+// (з англійськими правилами вона інколи відповідала англійською на українське запитання).
+// Кирилиця: українська (і для російської); латиниця без кирилиці: англійська; інакше мова сторінки.
+export function replyLang(req: ChatRequest): Lang {
+  const q = req.messages[req.messages.length - 1]?.content ?? '';
+  if (/[\u0400-\u04FF]/.test(q)) return 'uk';
+  if (/[A-Za-z]/.test(q)) return 'en';
+  return req.lang;
+}
+
 export function contextBlock(req: ChatRequest, k: Knowledge, now: Date): string {
   const today = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
   const page = k.site.url.replace(/\/$/, '') + req.page;
-  return `Today in Kyiv: ${today}. Use it to tell past events from upcoming ones. The visitor is on ${page} (site language: ${req.lang === 'uk' ? 'Ukrainian' : 'English'}).`;
+  const reply = replyLang(req) === 'uk'
+    ? 'Answer in Ukrainian only (the visitor wrote in Ukrainian), including link texts.'
+    : 'Answer in English only (the visitor wrote in English), including link texts.';
+  return `Today in Kyiv: ${today}. Use it to tell past events from upcoming ones. The visitor is on ${page}.\n${reply}`;
 }
 
 export function anthropicBody(req: ChatRequest, k: Knowledge, now: Date, model: string) {
+  // Зміст сайту і посилання мовою запитання: українець на англійській сторінці отримає /uk/-посилання
+  const lang = replyLang(req);
   return {
     model,
     max_tokens: LIMITS.maxTokens,
     // temperature не передаємо: нові моделі його не приймають (400 «temperature is deprecated»)
     system: [
-      { type: 'text', text: rulesBlock(k, req.lang) },
+      { type: 'text', text: rulesBlock(k, lang) },
       // Зміст сайту однаковий для всіх запитів між збірками: кешуємо, це суттєво дешевше
-      { type: 'text', text: knowledgeBlock(k, req.lang), cache_control: { type: 'ephemeral' } },
+      { type: 'text', text: knowledgeBlock(k, lang), cache_control: { type: 'ephemeral' } },
       { type: 'text', text: contextBlock(req, k, now) },
     ],
     messages: req.messages,

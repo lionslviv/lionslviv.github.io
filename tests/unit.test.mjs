@@ -7,7 +7,7 @@ import { esc, fold, icsEvent } from '../src/lib/ics.ts';
 import { inlineHashes, policy } from '../scripts/csp.mjs';
 import { htmlToText, pageFromHtml } from '../scripts/chat-knowledge.mjs';
 import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
-import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey } from '../supabase/functions/chat/lib.ts';
+import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang } from '../supabase/functions/chat/lib.ts';
 
 const O = 'https://lionslviv.github.io';
 
@@ -241,4 +241,15 @@ test('відповідь чату: лише https-посилання, без HTM
   assert.equal(blocks[1].items[0][0].text, 'One');
   assert.equal(safeHref('data:text/html,x', 'https://lionslviv.github.io'), null);
   assert.equal(safeHref('http://evil.com', 'https://lionslviv.github.io'), null);
+});
+
+test('чат: мова відповіді за мовою запитання, а не сторінки', () => {
+  const req = (lang, q) => parseRequest({ lang, page: '/', messages: [{ role: 'user', content: q }] });
+  assert.equal(replyLang(req('en', 'Як приєднатися до клубу?')), 'uk');
+  assert.equal(replyLang(req('uk', 'How can I join the club?')), 'en');
+  assert.equal(replyLang(req('uk', '???')), 'uk');
+  const body = anthropicBody(req('en', 'Як приєднатися до клубу?'), KN, new Date('2026-12-01T12:00:00Z'), 'm');
+  assert.match(body.system[2].text, /Answer in Ukrainian only/);
+  assert.match(body.system[0].text, /final instruction/);
+  assert.match(body.system[1].text, /Третя зустріч/, 'зміст сайту мовою запитання');
 });
