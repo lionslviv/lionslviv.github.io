@@ -174,6 +174,8 @@ test('чат: текст сайту не закриває теги промпт�
   assert.equal(block.match(/<\/site>/g).length, 1);
   const body = anthropicBody(parseRequest(ask), KN, new Date('2026-11-30T12:00:00Z'), 'm');
   assert.match(body.system[2].text, /Monday,? 30 November 2026/);
+  assert.match(body.system[0].text, /Your name is AI Leo in English and AI Левеня in Ukrainian\./);
+  assert.ok(!/«|»/.test(body.system[0].text), 'зразки фраз у лапках модель копіює дослівно');
   assert.equal(tidy('a — b – c'), 'a - b - c');
 });
 
