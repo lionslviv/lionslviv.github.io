@@ -72,10 +72,28 @@ export function parseRequest(raw: unknown): ChatRequest | string {
   return { lang, page, messages: tail };
 }
 
-export function clientIp(headers: Headers): string {
-  const xff = headers.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim();
-  return headers.get('cf-connecting-ip') || headers.get('x-real-ip') || 'unknown';
+// IP для ліміту. Перший запис X-Forwarded-For задає сам клієнт (curl -H 'X-Forwarded-For: 1.2.3.4'),
+// тож з ним ліміт на одну адресу обходиться заміною заголовка, а один зловмисник вичерпує денний ліміт сайту.
+// Supabase стоїть за Cloudflare: CF-Connecting-IP ставить Cloudflare і перезаписує підробку,
+// тому беремо його першим, далі X-Real-IP від шлюзу Supabase і лише в останню чергу X-Forwarded-For.
+const IP_RE = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f:.]{2,45})$/i;
+export function clientIp(headers: Headers): { ip: string; trusted: boolean } {
+  for (const h of ['cf-connecting-ip', 'x-real-ip']) {
+    const v = headers.get(h)?.trim();
+    if (v && IP_RE.test(v)) return { ip: v.toLowerCase(), trusted: true };
+  }
+  const first = headers.get('x-forwarded-for')?.split(',')[0].trim();
+  return { ip: first && IP_RE.test(first) ? first.toLowerCase() : 'unknown', trusted: false };
+}
+// IPv6 клієнт легко міняє в межах своєї мережі /64: рахуємо ліміт на всю мережу.
+export function limitKey(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  if (ip.includes('.')) return ip.slice(ip.lastIndexOf(':') + 1); // ::ffff:1.2.3.4 = звичайна IPv4
+  const parts = ip.split('::');
+  const head = parts[0] ? parts[0].split(':') : [];
+  const tail = parts.length > 1 && parts[1] ? parts[1].split(':') : [];
+  const full = [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  return full.slice(0, 4).map((x) => (x || '0').replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
 
 // SHA-256 від IP, дати (Київ) і солі: адресу не зберігаємо, а записи різних днів не пов'язати.
@@ -142,6 +160,7 @@ export const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ' - ').replace(/
 
 // ---------- обробник ----------
 let cache: { at: number; data: Knowledge } | null = null;
+const warned = { ip: false, salt: false }; // попередження в лог один раз на екземпляр функції
 export const resetKnowledgeCache = () => { cache = null; };
 
 async function loadKnowledge(deps: Deps): Promise<Knowledge | null> {
@@ -204,6 +223,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method !== 'POST') return json(405, { error: 'method' });
   if (!originOk) return json(403, { error: 'origin' });
 
+  // Розмір перевіряємо ще до читання тіла, щоб величезний запит не займав пам'ять функції
+  if (Number(req.headers.get('content-length') || 0) > LIMITS.bodyBytes) return json(413, { error: 'too_large' });
   const raw = await req.text();
   if (raw.length > LIMITS.bodyBytes) return json(413, { error: 'too_large' });
   let body: unknown;
@@ -215,7 +236,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (!apiKey) { deps.log?.('chat: ANTHROPIC_API_KEY is not set'); return json(503, { error: 'unavailable' }); }
 
   const now = deps.now?.() ?? new Date();
-  const hash = await ipHash(clientIp(req.headers), kyivDay(now), deps.env('CHAT_SALT') || '');
+  const client = clientIp(req.headers);
+  if (!client.trusted && !warned.ip) { warned.ip = true; deps.log?.('chat: no CF-Connecting-IP or X-Real-IP header, per-IP limit uses X-Forwarded-For and can be bypassed'); }
+  if (!deps.env('CHAT_SALT') && !warned.salt) { warned.salt = true; deps.log?.('chat: CHAT_SALT is not set, IP hashes are easier to reverse'); }
+  const hash = await ipHash(limitKey(client.ip), kyivDay(now), deps.env('CHAT_SALT') || '');
   const verdict = await allow(deps, hash);
   // Без перевірки ліміту не відповідаємо: інакше зловживання могло б витратити весь баланс
   if (verdict === 'error') return json(503, { error: 'unavailable' });

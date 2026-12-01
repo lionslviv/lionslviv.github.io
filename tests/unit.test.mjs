@@ -7,7 +7,7 @@ import { esc, fold, icsEvent } from '../src/lib/ics.ts';
 import { inlineHashes, policy } from '../scripts/csp.mjs';
 import { htmlToText, pageFromHtml } from '../scripts/chat-knowledge.mjs';
 import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
-import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL } from '../supabase/functions/chat/lib.ts';
+import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey } from '../supabase/functions/chat/lib.ts';
 
 const O = 'https://lionslviv.github.io';
 
@@ -144,6 +144,41 @@ test('чат: ліміти і помилки бази не пропускают�
   }
   const { deps } = fakeDeps({ env: { ANTHROPIC_API_KEY: undefined } });
   assert.equal((await handle(chatReq(ask), deps)).status, 503);
+});
+
+test('чат: IP для ліміту не підробляється через X-Forwarded-For', async () => {
+  const h = (o) => new Headers(o);
+  // Cloudflare перезаписує CF-Connecting-IP, тож підроблений X-Forwarded-For не впливає
+  assert.deepEqual(clientIp(h({ 'x-forwarded-for': '6.6.6.6, 198.51.100.7', 'cf-connecting-ip': '198.51.100.7' })), { ip: '198.51.100.7', trusted: true });
+  assert.deepEqual(clientIp(h({ 'x-forwarded-for': '6.6.6.6', 'x-real-ip': '198.51.100.8' })), { ip: '198.51.100.8', trusted: true });
+  assert.equal(clientIp(h({ 'x-forwarded-for': '203.0.113.5, 10.0.0.1' })).trusted, false);
+  assert.equal(clientIp(h({ 'cf-connecting-ip': '<script>' })).ip, 'unknown');
+  // Різні X-Forwarded-For від однієї адреси дають той самий ключ ліміту
+  const hashes = [];
+  for (const fake of ['1.1.1.1', '2.2.2.2', '3.3.3.3']) {
+    resetKnowledgeCache();
+    const { deps, calls } = fakeDeps();
+    const req = new Request('https://x.supabase.co/functions/v1/chat', { method: 'POST', headers: { origin: 'https://lionslviv.github.io', 'content-type': 'application/json', 'x-forwarded-for': fake, 'cf-connecting-ip': '198.51.100.7' }, body: JSON.stringify(ask) });
+    await handle(req, deps);
+    hashes.push(JSON.parse(calls.find((c) => c.url.includes('/rpc/chat_allow')).init.body).p_ip_hash);
+  }
+  assert.equal(new Set(hashes).size, 1, 'підробка X-Forwarded-For змінює ключ ліміту');
+});
+
+test('чат: IPv6 рахується на мережу /64', () => {
+  assert.equal(limitKey('2001:db8:1:2:aaaa::1'), '2001:db8:1:2::/64');
+  assert.equal(limitKey('2001:db8:1:2:bbbb:cccc:dddd:eeee'), '2001:db8:1:2::/64');
+  assert.equal(limitKey('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(limitKey('198.51.100.7'), '198.51.100.7');
+  assert.equal(limitKey('::ffff:198.51.100.7'), '198.51.100.7');
+});
+
+test('чат: завеликий запит відхиляється до читання тіла і без запиту до Claude', async () => {
+  resetKnowledgeCache();
+  const { deps, calls } = fakeDeps();
+  const req = new Request('https://x.supabase.co/functions/v1/chat', { method: 'POST', headers: { origin: 'https://lionslviv.github.io', 'content-type': 'application/json', 'content-length': '999999' }, body: JSON.stringify(ask) });
+  assert.equal((await handle(req, deps)).status, 413);
+  assert.equal(calls.length, 0);
 });
 
 test('чат: секретний ключ sb_secret не йде в Authorization', async () => {
