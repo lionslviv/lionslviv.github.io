@@ -39,10 +39,10 @@ export const club = {
 };
 
 // Помічник сайту (чат на Claude API): віджет на публічних сторінках, відповідає лише за змістом сайту.
-// Вмикати після розгортання Edge Function `chat` і міграції 20261130000000_chat_assistant.sql (docs/chat-assistant.md).
+// Увімкнено 01.12.2026 після розгортання функції і міграції 20261130000000_chat_assistant.sql (docs/chat-assistant.md).
 // slug: адреса функції в Supabase (/functions/v1/<slug>). Функцію створено в панелі Supabase з адресою quick-api
 // (назва в панелі: chat); при розгортанні з терміналу вказувати саме цей slug.
-export const chat = { enabled: false, slug: 'quick-api' };
+export const chat = { enabled: true, slug: 'quick-api' };
 
 // Аналітика без cookies: GoatCounter (https://www.goatcounter.com). Порожній рядок вимикає лічильник.
 export const analytics = {
