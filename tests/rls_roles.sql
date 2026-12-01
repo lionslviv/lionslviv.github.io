@@ -281,6 +281,10 @@ do $$ begin
 exception when others then perform set_config('t.service_chat_limit_works', 'FAIL: ' || sqlerrm, false); end $$;
 select set_config('t.admin_role_change_applied', case when (select role from public.profiles where id = '00000000-0000-4000-8000-0000000000a2') = 'editor' then 'PASS' else 'FAIL' end, false);
 
+-- Видалення акаунта: його побажання лишається, але без посилання на видалений профіль (on delete set null)
+delete from auth.users where id = '00000000-0000-4000-8000-0000000000a5';
+select set_config('t.deleted_user_feedback_unlinked', case when (select count(*) from public.site_feedback where message = 'RLS TEST user' and author_id is null) = 1 then 'PASS' else 'FAIL: ' || coalesce((select author_id::text from public.site_feedback where message = 'RLS TEST user'), 'row missing') end, false);
+
 commit;
 
 -- Прибирання: усі тестові дані видаляємо (результати тестів лишаються в змінних сесії)
@@ -307,7 +311,7 @@ from unnest(array[
   'user_cannot_attach_foreign_files', 'user_cannot_read_feedback', 'user_cannot_update_feedback', 'editor_reads_feedback', 'editor_takes_feedback', 'feedback_content_locked_handler_from_db',
   'unconfirmed_gets_no_invite_role', 'confirmed_email_applies_invite', 'member_photo_only_in_albums', 'member_photo_no_dotdot', 'member_cannot_see_draft_events',
   'member_cannot_read_review_emails', 'slug_format_enforced', 'editor_sees_draft_events', 'anon_cannot_read_review_emails', 'anon_cannot_call_reviews_for_editors',
-  'editor_reads_review_emails', 'feedback_path_no_dotdot',
+  'editor_reads_review_emails', 'feedback_path_no_dotdot', 'deleted_user_feedback_unlinked',
   'user_cannot_call_chat_allow', 'user_cannot_read_chat_usage', 'anon_cannot_call_chat_allow', 'anon_cannot_write_chat_usage', 'service_chat_limit_works'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,

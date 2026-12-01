@@ -87,6 +87,14 @@ async def main():
         await pg.goto(f'{B}/__framer'); await pg.wait_for_timeout(1500)
         fr = next((x for x in pg.frames if x.url.endswith('/admin/')), None)
         check('адмінка в iframe прихована', fr is not None and await fr.evaluate('getComputedStyle(document.documentElement).display') == 'none', str([x.url for x in pg.frames]))
+        # те саме після переходу ClientRouter усередині iframe (без перезавантаження): /about/ → /login/
+        await pg.route(f'{B}/__framer2', lambda r: r.fulfill(content_type='text/html', body=f'<iframe src="{B}/about/" width="800" height="600"></iframe>'))
+        await pg.goto(f'{B}/__framer2'); await pg.wait_for_timeout(1200)
+        fr = next((x for x in pg.frames if x.url.endswith('/about/')), None)
+        shown = fr is not None and await fr.evaluate('getComputedStyle(document.documentElement).display') != 'none'
+        if fr: await fr.evaluate("document.querySelector('header [data-auth-chip]').click()"); await pg.wait_for_timeout(1200)
+        fr = next((x for x in pg.frames if x.url.endswith('/login/')), None)
+        check('вхід в iframe прихований і після переходу ClientRouter', shown and fr is not None and await fr.evaluate('getComputedStyle(document.documentElement).display') == 'none', str([x.url for x in pg.frames]))
         # адмінка без входу: доступ закрито
         await pg.goto(B + '/admin/'); await pg.wait_for_timeout(1500)
         check('адмінка без входу закрита', await pg.is_hidden('[data-app]'))

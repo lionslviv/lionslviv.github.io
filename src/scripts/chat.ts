@@ -103,7 +103,11 @@ export function initChat() {
     save(state);
     input.value = '';
     fit();
-    paint();
+    // Додаємо лише нове повідомлення, а не перемальовуємо журнал: інакше aria-live змушує
+    // екранний диктор перечитувати всю розмову після кожного запитання
+    const chips = log.querySelector<HTMLElement>('[data-chat-suggest]');
+    if (chips) chips.hidden = true;
+    log.append(bubble('user', q));
     const wait = bubble('wait', T.thinking);
     log.append(wait);
     scroll();

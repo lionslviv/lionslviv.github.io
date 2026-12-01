@@ -81,8 +81,13 @@ const org = {
       // Перегляди сторінок для GoatCounter: без cookies, без особистих даних.
       // Рахуємо кожен перехід ClientRouter; службові сторінки не рахуємо.
       const PRIVATE = /\/(admin|account|login)\/?$/;
-      // Службові сторінки не показуємо у чужому iframe (захист від clickjacking: GitHub Pages не дає заголовка X-Frame-Options)
-      if (window.top !== window.self && PRIVATE.test(location.pathname)) document.documentElement.style.display = 'none';
+      // Службові сторінки не показуємо у чужому iframe (захист від clickjacking: GitHub Pages не дає заголовка X-Frame-Options).
+      // Перевіряємо на кожному переході: ClientRouter може відкрити /admin/ без перезавантаження сторінки в iframe.
+      const guardFrame = () => {
+        if (window.top !== window.self) document.documentElement.style.display = PRIVATE.test(location.pathname) ? 'none' : '';
+      };
+      guardFrame();
+      document.addEventListener('astro:after-swap', guardFrame);
       function countView(tries = 0) {
         const path = location.pathname + location.search;
         if (PRIVATE.test(location.pathname)) return;
