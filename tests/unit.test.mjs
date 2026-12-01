@@ -112,6 +112,7 @@ test('чат: відповідає за змістом сайту, ключ ли
   const body = JSON.parse(api.init.body);
   assert.equal(body.model, DEFAULT_MODEL);
   assert.equal(body.system[1].cache_control.type, 'ephemeral');
+  assert.equal(body.temperature, undefined, 'нові моделі не приймають temperature');
   assert.match(body.system[1].text, /Third club meeting/);
   assert.ok(!body.system[1].text.includes('Третя'), 'зміст іншої мови в промпті');
   const rpc = calls.find((c) => c.url.includes('/rpc/chat_allow'));

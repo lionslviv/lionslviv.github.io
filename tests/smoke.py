@@ -106,7 +106,7 @@ async def main():
             async def fake_chat(r):
                 await r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'content-type': 'application/json'},
                                 body=json.dumps({'answer': 'Деталі: [Події](/uk/events/) і [x](javascript:alert(1)) <img src=x onerror=alert(1)>\n- пункт'}))
-            await pg.route('**/functions/v1/chat', fake_chat)
+            await pg.route('**/functions/v1/*', fake_chat)
             await pg.goto(B + '/uk/about/'); await pg.click('[data-chat-open]'); await pg.wait_for_timeout(150)
             check('помічник: вікно відкривається з фокусом у полі', await pg.is_visible('[data-chat-panel]') and await pg.evaluate('document.activeElement && document.activeElement.id') == 'chat-input')
             await pg.click('[data-q]'); await pg.wait_for_timeout(500)
@@ -118,7 +118,7 @@ async def main():
             await pg.focus('[data-chat-input]'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
             check('помічник: Esc закриває вікно', await pg.is_hidden('[data-chat-panel]'))
             await pg.evaluate("sessionStorage.removeItem('llp.chat')")
-            await pg.unroute('**/functions/v1/chat')
+            await pg.unroute('**/functions/v1/*')
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
         check('hreflang en/uk/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'x-default']))

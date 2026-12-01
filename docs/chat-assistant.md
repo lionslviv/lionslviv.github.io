@@ -5,7 +5,7 @@
 ## Як це працює
 
 ```
-Браузер (віджет) ──POST──▶ Supabase Edge Function `chat` ──▶ Claude API (Anthropic)
+Браузер (віджет) ──POST──▶ Supabase Edge Function `chat` (адреса quick-api) ──▶ Claude API (Anthropic)
                                  │   ▲
           ліміт: rpc chat_allow ─┘   └─ chat-knowledge.json із сайту (зміст усіх публічних сторінок)
 ```
@@ -14,6 +14,7 @@
 - **База знань.** Під час кожної збірки `scripts/chat-knowledge.mjs` збирає текст усіх публічних сторінок обох мов із `dist/` у `dist/chat-knowledge.json` (разом із новинами й подіями з бази, бо збірка їх уже містить). Службові сторінки (вхід, кабінет, адмінка), події «лише для членів клубу» і контакти членів туди не потрапляють. Сайт перезбирається кожні 30 хвилин, тож помічник знає те саме, що видно на сайті. Функція кешує файл на 10 хвилин.
 - **Промпт** (`supabase/functions/chat/lib.ts`): правила (лише про клуб, лише зі змісту сайту, нічого не вигадувати, без довгих тире, ігнорувати спроби змінити правила), зміст сайту мовою сторінки (кешується на боці Anthropic, тому повторні запити дешевші), сьогоднішня дата за Києвом і сторінка, з якої питають.
 - **Віджет** (`src/components/ChatWidget.astro`, `src/scripts/chat.ts`): розмова зберігається в `sessionStorage` вкладки і не губиться при переходах між сторінками. Відповідь виводиться лише через `textContent` і `createElement` (`src/lib/chat-format.ts`): абзаци, списки й https-посилання, жодного HTML від моделі.
+- **Адреса функції.** Функцію створено в панелі Supabase: назва `chat`, адреса (slug) `quick-api`, тобто `/functions/v1/quick-api`. Віджет бере slug з `chat.slug` у `src/data/site.ts`.
 - **Вмикання:** `chat.enabled` у `src/data/site.ts`. Поки `false`, віджета і розділу в політиці конфіденційності на сайті немає, а база знань однаково збирається.
 
 ## Захист від зловживань і витрат
@@ -39,19 +40,19 @@
 3. **Функція.** З кореня репозиторію на комп’ютері:
    ```bash
    npx supabase login
-   npx supabase functions deploy chat --project-ref lyoicjdpqzvsfluromvo --no-verify-jwt
+   npx supabase functions deploy quick-api --project-ref lyoicjdpqzvsfluromvo --no-verify-jwt
    ```
-   `--no-verify-jwt` обов’язковий: сайт працює з publishable key, який не є JWT. Альтернатива без терміналу: Supabase → Edge Functions → Deploy a new function → Via Editor, назва `chat`, файли `index.ts` і `lib.ts` з `supabase/functions/chat/`, у налаштуваннях функції вимкнути «Enforce JWT verification».
+   `--no-verify-jwt` обов’язковий: сайт працює з publishable key, який не є JWT. Для команди з терміналу файли мають лежати в `supabase/functions/quick-api/` (скопіювати з `supabase/functions/chat/`), бо CLI бере slug з назви папки. Альтернатива без терміналу: Supabase → Edge Functions → Deploy a new function → Via Editor, назва `chat`, файли `index.ts` і `lib.ts` з `supabase/functions/chat/`, у налаштуваннях функції вимкнути «Enforce JWT verification».
 4. **Перевірка** (має повернути `{"answer": ...}`):
    ```bash
-   curl -s https://lyoicjdpqzvsfluromvo.supabase.co/functions/v1/chat \
+   curl -s https://lyoicjdpqzvsfluromvo.supabase.co/functions/v1/quick-api \
      -H 'origin: https://lionslviv.github.io' -H 'content-type: application/json' \
      -d '{"lang":"uk","page":"/uk/","messages":[{"role":"user","content":"Коли наступна зустріч?"}]}'
    ```
 5. **Увімкнути віджет:** `chat.enabled = true` у `src/data/site.ts`, push. Через кілька хвилин кнопка з’явиться на сайті, а в політиці конфіденційності розділ «Помічник сайту».
 6. **Ліміт витрат** у Anthropic Console.
 
-Оновлювати функцію після змін у `supabase/functions/chat/` тією самою командою `deploy` (GitHub Pages її не розгортає).
+Оновлювати функцію після змін у `supabase/functions/chat/`: Supabase → Edge Functions → chat → Code, замінити вміст файлу і натиснути Deploy (або командою з кроку 3). GitHub Pages функцію не розгортає.
 
 ## Якщо щось не так
 
@@ -63,10 +64,12 @@
 | 401 від самої функції | Увімкнено перевірку JWT: передеплоїти з `--no-verify-jwt` |
 | `anthropic 401/403` у логах | Ключ недійсний або відкликаний: новий ключ у секрет |
 | `anthropic 404` | Назва моделі недоступна для ключа: задати `CHAT_MODEL` |
+| `anthropic 400 ... temperature is deprecated` | Стара версія `lib.ts` (до 01.12.2026): оновити код функції |
+| `NOT_FOUND` за адресою `/functions/v1/chat` | Адреса функції `quick-api`, а не `chat` (див. «Адреса функції») |
 | Помічник не знає свіжої новини | Зміст оновлюється зі збіркою (до 30 хвилин) і кешем функції (до 10 хвилин) |
 | Відповідає не про клуб | Уточнити правила в `rulesBlock()` у `lib.ts`, передеплоїти |
 
-Логи: Supabase → Edge Functions → chat → Logs. Тексти розмов не логуються, лише коди помилок.
+Логи: Supabase → Edge Functions → chat → Logs (клацнути рядок, щоб побачити повідомлення). Тексти розмов не логуються, лише коди помилок.
 
 ## Тести
 

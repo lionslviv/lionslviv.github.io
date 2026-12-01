@@ -60,7 +60,7 @@
 - **Свіжість:** сайт перезбирається на кожен push і за розкладом (`7,37 * * * *`). Новини й події, створені після останньої збірки, сторінки підтягують у браузері одразу.
 - **Клієнтський API:** `src/scripts/api.ts` (один клієнт Supabase): профіль і ролі, новини, події, RSVP, коментарі, відгуки, заявки, фото, люди і запрошення, контакти, журнал дій.
 - **Двомовність:** сторінки в `src/pages/[...lang]/` з `getStaticPaths = langPaths`; посилання через `lp(lang, path)`; тексти даних типу `L = { en, uk }`; словники `src/i18n/index.ts` і `src/scripts/i18n.ts`.
-- **Помічник сайту:** віджет чату → Supabase Edge Function `chat` (`supabase/functions/chat`) → Claude API; база знань `chat-knowledge.json` збирається з готових сторінок на кожній збірці. Докладно: [chat-assistant.md](chat-assistant.md).
+- **Помічник сайту:** віджет чату → Supabase Edge Function `chat` (адреса `quick-api`, код у `supabase/functions/chat`) → Claude API; база знань `chat-knowledge.json` збирається з готових сторінок на кожній збірці. Докладно: [chat-assistant.md](chat-assistant.md).
 - **Публічні параметри Supabase** (`src/lib/supabase-config.ts`): URL проєкту і publishable-ключ. Він безпечний для публічного коду; секретні ключі в репозиторій не додаються.
 
 ## 5. Дані
@@ -119,7 +119,7 @@
 - `.github/workflows/deploy-pages.yml`: збірка і публікація на GitHub Pages на кожен push у `main` і кожні 30 хвилин.
 - `.github/workflows/ci.yml`: перевірка типів, збірка, тести інтерфейсу на збірці з живими даними бази, тести доступу для аноніма і модульні тести. Токен CI лише для читання (`permissions: contents: read`).
 - Нова міграція бази застосовується вручну в Supabase SQL Editor (по черзі, за датою в назві файлу).
-- Edge Function `chat` розгортається окремо: `npx supabase functions deploy chat --project-ref lyoicjdpqzvsfluromvo --no-verify-jwt` (docs/chat-assistant.md).
+- Edge Function `chat` розгортається окремо: `npx supabase functions deploy quick-api --project-ref lyoicjdpqzvsfluromvo --no-verify-jwt` (docs/chat-assistant.md).
 - Власний домен: `public/CNAME` + змінні `BASE_PATH` і `SITE_URL` у GitHub, адреси в Supabase Auth.
 
 ## 9. Резервні копії

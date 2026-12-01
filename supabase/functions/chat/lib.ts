@@ -126,7 +126,7 @@ export function anthropicBody(req: ChatRequest, k: Knowledge, now: Date, model: 
   return {
     model,
     max_tokens: LIMITS.maxTokens,
-    temperature: 0.2,
+    // temperature не передаємо: нові моделі його не приймають (400 «temperature is deprecated»)
     system: [
       { type: 'text', text: rulesBlock(k, req.lang) },
       // Зміст сайту однаковий для всіх запитів між збірками: кешуємо, це суттєво дешевше

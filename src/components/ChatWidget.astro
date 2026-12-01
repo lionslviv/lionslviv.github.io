@@ -3,13 +3,14 @@
 // лише за змістом сайту. Розмова живе в sessionStorage вкладки, тож переходи між сторінками її не гублять.
 import { SUPABASE_URL } from '../lib/supabase-config';
 import { lp, langFromUrl } from '../i18n';
+import { chat } from '../data/site';
 const lang = langFromUrl(Astro.url);
 const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
 const suggestions = lang === 'uk'
   ? ['Коли наступна зустріч?', 'Як приєднатися до клубу?', 'Як підтримати клуб?']
   : ['When is the next meeting?', 'How can I join the club?', 'How can I support the club?'];
 ---
-<div class="chat" data-chat data-endpoint={`${SUPABASE_URL}/functions/v1/chat`} data-contacts={lp(lang, '/contacts')}>
+<div class="chat" data-chat data-endpoint={`${SUPABASE_URL}/functions/v1/${chat.slug}`} data-contacts={lp(lang, '/contacts')}>
   <button type="button" class="chat-fab" aria-expanded="false" aria-controls="chat-panel" data-chat-open>
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
     <span>{s('Ask a question', 'Запитати')}</span>
