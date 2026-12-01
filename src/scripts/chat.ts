@@ -107,7 +107,10 @@ export function initChat() {
     // екранний диктор перечитувати всю розмову після кожного запитання
     const chips = log.querySelector<HTMLElement>('[data-chat-suggest]');
     if (chips) chips.hidden = true;
-    log.append(bubble('user', q));
+    // Старі повідомлення про помилку вже неактуальні: прибираємо, щоб не накопичувались
+    log.querySelectorAll('.chat-err').forEach((el) => el.remove());
+    const mine = bubble('user', q);
+    log.append(mine);
     const wait = bubble('wait', T.thinking);
     log.append(wait);
     scroll();
@@ -130,6 +133,7 @@ export function initChat() {
         // Невдале запитання прибираємо з історії, щоб його можна було надіслати ще раз
         state.messages.pop();
         save(state);
+        mine.remove(); // запитання повертається в поле: без цього після повторної відправки воно в журналі двічі
         input.value = q;
         fit();
         log.append(errorBubble(String(data.error || '')));
@@ -138,6 +142,7 @@ export function initChat() {
       wait.remove();
       state.messages.pop();
       save(state);
+      mine.remove();
       input.value = q;
       fit();
       log.append(errorBubble(''));

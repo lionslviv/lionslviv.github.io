@@ -123,6 +123,16 @@ async def main():
                   and await pg.locator('[data-chat-log] li').count() == 1, str(links))
             await pg.goto(B + '/uk/events/'); await pg.wait_for_timeout(400)
             check('помічник: розмова зберігається між сторінками', await pg.is_visible('[data-chat-panel]') and await pg.locator('.chat-user').count() == 1)
+            # невдале запитання повертається в поле, а після повторної відправки в журналі лише один раз
+            async def fail_chat(r):
+                await r.fulfill(status=503, headers={'access-control-allow-origin': '*', 'content-type': 'application/json'}, body='{"error":"unavailable"}')
+            await pg.unroute('**/functions/v1/*'); await pg.route('**/functions/v1/*', fail_chat)
+            await pg.fill('[data-chat-input]', 'Повтор'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
+            failed = await pg.input_value('[data-chat-input]') == 'Повтор' and await pg.locator('.chat-err').count() == 1
+            await pg.unroute('**/functions/v1/*'); await pg.route('**/functions/v1/*', fake_chat)
+            await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
+            check('помічник: повтор після помилки без дубля запитання', failed and await pg.locator('.chat-user').count() == 2
+                  and await pg.locator('.chat-err').count() == 0 and await pg.locator('.chat-user', has_text='Повтор').count() == 1)
             await pg.focus('[data-chat-input]'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
             check('помічник: Esc закриває вікно', await pg.is_hidden('[data-chat-panel]'))
             await pg.evaluate("sessionStorage.removeItem('llp.chat')")
