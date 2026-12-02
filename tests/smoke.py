@@ -98,6 +98,15 @@ async def main():
         # адмінка без входу: доступ закрито
         await pg.goto(B + '/admin/'); await pg.wait_for_timeout(1500)
         check('адмінка без входу закрита', await pg.is_hidden('[data-app]'))
+        # шапка: напівпрозоре тло лише разом із розмиттям, інакше текст сторінки (вкладки адмінки, заголовки) проступає крізь меню під час прокручування.
+        # Мінімізатор CSS з пари backdrop-filter / -webkit-backdrop-filter в одному правилі лишає одну властивість, тож перевіряємо і зібраний CSS
+        # (префіксна потрібна Safari до 18, у Chrome її не видно).
+        hdr = await pg.evaluate("(() => { const cs = getComputedStyle(document.querySelector('.site-header')); return { blur: cs.backdropFilter || 'none', bg: cs.backgroundColor }; })()")
+        solid = '/' not in hdr['bg'] and not hdr['bg'].startswith('rgba')
+        check('шапка: напівпрозоре тло лише з розмиттям', 'blur(' in hdr['blur'] or solid, str(hdr))
+        css = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(ROOT + '/_astro/*.css'))
+        check('шапка: розмиття в зібраному CSS для всіх браузерів', bool(re.search(r'\.site-header\{[^}]*(?<!-webkit-)backdrop-filter:', css))
+              and bool(re.search(r'\.site-header\{[^}]*-webkit-backdrop-filter:', css)))
         # регулярні зустрічі з коду мають бути в розкладі і тоді, коли події беруться з бази
         if time.strftime('%Y-%m-%d') < '2027-06-17':
             reg = glob.glob(ROOT + '/events/zustrich-20*') and glob.glob(ROOT + '/uk/events/zustrich-20*')
