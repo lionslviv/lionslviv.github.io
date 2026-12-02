@@ -163,3 +163,11 @@ test('анонім не бачить прихованих альбомів і н
   const changed = upd.ok ? await upd.json() : [];
   assert.equal(changed.length, 0, 'аноніму вдалося змінити альбом');
 });
+
+// Аналітика помічника (міграція 20261204000000_chat_topics.sql): анонім не читає лічильники і не пише їх.
+test('анонім не читає і не накручує статистику помічника', async () => {
+  const r = await rows('chat_topics?select=topic');
+  assert.ok(r.status !== 200 || r.data.length === 0, 'аноніму видно статистику помічника');
+  const call = await rest('rpc/chat_stat', { method: 'POST', body: JSON.stringify({ p_lang: 'en', p_topic: 'events', p_answered: true, p_section: 'ci-test' }) });
+  assert.ok(!call.ok, `анонім викликав chat_stat: ${call.status}`);
+});

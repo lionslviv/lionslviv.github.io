@@ -7,6 +7,7 @@ delete from public.events where slug like 'rls-test-%';
 delete from public.photos where album_slug like 'rls-test%';
 delete from public.event_rsvps where event_slug like 'rls-test%';
 do $$ begin delete from public.albums where slug like 'rls-test%'; exception when undefined_table then null; end $$;
+do $$ begin delete from public.chat_topics where section = 'rls-test'; exception when undefined_table then null; end $$;
 delete from public.comments where target = 'rls-test';
 delete from public.audit_log where action = 'rls test';
 delete from public.role_invites where email like 'rls-test-%@example.test';
@@ -380,6 +381,62 @@ exception when others then
   perform set_config('t.auto_album_without_event', 'FAIL: ' || sqlerrm, false);
 end $$;
 
+-- ========== аналітика помічника (теми запитань) ==========
+set local role service_role;
+do $$
+declare n int;
+begin
+  perform public.chat_stat('uk', 'events', true, 'rls-test');
+  perform public.chat_stat('uk', 'events', true, 'rls-test');
+  perform public.chat_stat('en', 'hacked', null, 'rls-test');
+  select coalesce(sum(t.n), 0) into n from public.chat_topics t where t.section = 'rls-test' and t.topic = 'events' and t.lang = 'uk' and t.answered;
+  perform set_config('t.service_chat_stat_counts', case when n = 2 then 'PASS' else 'FAIL: ' || n end, false);
+  select count(*) into n from public.chat_topics t where t.section = 'rls-test' and t.topic = 'other' and t.answered is null;
+  perform set_config('t.chat_stat_unknown_topic_is_other', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
+exception when others then
+  perform set_config('t.service_chat_stat_counts', 'FAIL: ' || sqlerrm, false);
+  perform set_config('t.chat_stat_unknown_topic_is_other', 'FAIL: ' || sqlerrm, false);
+end $$;
+reset role;
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+declare n int;
+begin
+  begin perform public.chat_stat('en', 'events', true, 'rls-test'); perform set_config('t.anon_cannot_call_chat_stat', 'FAIL: callable', false);
+  exception when others then perform set_config('t.anon_cannot_call_chat_stat', 'PASS', false); end;
+  begin select count(*) into n from public.chat_topics; perform set_config('t.anon_cannot_read_chat_topics', 'FAIL: readable ' || n, false);
+  exception when others then perform set_config('t.anon_cannot_read_chat_topics', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  begin perform public.chat_stat('en', 'events', true, 'rls-test'); perform set_config('t.member_cannot_call_chat_stat', 'FAIL: callable', false);
+  exception when others then perform set_config('t.member_cannot_call_chat_stat', 'PASS', false); end;
+  begin select count(*) into n from public.chat_topics; perform set_config('t.member_cannot_read_chat_topics', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.member_cannot_read_chat_topics', 'FAIL: ' || sqlerrm, false); end;
+  begin insert into public.chat_topics (day, lang, topic, section, n) values (current_date, 'en', 'events', 'rls-test', 999); perform set_config('t.member_cannot_write_chat_topics', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.member_cannot_write_chat_topics', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  begin select coalesce(sum(t.n), 0) into n from public.chat_topics t where t.section = 'rls-test'; perform set_config('t.editor_reads_chat_topics', case when n = 3 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.editor_reads_chat_topics', 'FAIL: ' || sqlerrm, false); end;
+  begin update public.chat_topics set n = 0 where section = 'rls-test'; get diagnostics n = row_count; perform set_config('t.editor_cannot_change_chat_topics', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.editor_cannot_change_chat_topics', 'PASS', false); end;
+end $$;
+reset role;
+
 -- ========== перевірки станом бази ==========
 select set_config('t.user_cannot_escalate_role', case when (select role from public.profiles where id = '00000000-0000-4000-8000-0000000000a1') <> 'admin' then 'PASS' else 'FAIL' end, false);
 select set_config('t.user_cannot_change_email', case when (select email from public.profiles where id = '00000000-0000-4000-8000-0000000000a1') = 'rls-test-user@example.test' then 'PASS' else 'FAIL' end, false);
@@ -420,6 +477,7 @@ delete from public.events where slug like 'rls-test-%';
 delete from public.photos where album_slug like 'rls-test%';
 delete from public.event_rsvps where event_slug like 'rls-test%';
 do $$ begin delete from public.albums where slug like 'rls-test%'; exception when undefined_table then null; end $$;
+do $$ begin delete from public.chat_topics where section = 'rls-test'; exception when undefined_table then null; end $$;
 delete from public.comments where target = 'rls-test';
 delete from public.audit_log where action = 'rls test';
 delete from public.role_invites where email like 'rls-test-%@example.test';
@@ -449,7 +507,9 @@ from unnest(array[
   'member_uploads_to_event_album', 'member_cannot_set_caption', 'member_cannot_create_album', 'editor_reads_rsvps', 'editor_sets_caption', 'caption_len_enforced',
   'editor_creates_album', 'album_cover_format_enforced', 'album_cover_no_external', 'member_sees_only_own_rsvp', 'member_cannot_unhide_album',
   'anon_cannot_see_hidden_album_photos', 'anon_sees_public_album_photos', 'anon_sees_only_public_albums', 'anon_cannot_create_album',
-  'auto_album_from_event', 'auto_album_without_event'
+  'auto_album_from_event', 'auto_album_without_event',
+  'service_chat_stat_counts', 'chat_stat_unknown_topic_is_other', 'anon_cannot_call_chat_stat', 'anon_cannot_read_chat_topics',
+  'member_cannot_call_chat_stat', 'member_cannot_read_chat_topics', 'member_cannot_write_chat_topics', 'editor_reads_chat_topics', 'editor_cannot_change_chat_topics'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,
   coalesce(string_agg(test || ': ' || coalesce(result, 'not run'), '; ') filter (where result is distinct from 'PASS'), 'none') as failures

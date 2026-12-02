@@ -8,7 +8,7 @@ import { inlineHashes, policy } from '../scripts/csp.mjs';
 import { htmlToText, pageFromHtml } from '../scripts/chat-knowledge.mjs';
 import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
 import { buildAlbums } from '../src/lib/albums.ts';
-import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock } from '../supabase/functions/chat/lib.ts';
+import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock, splitStats, pageSection, TOPICS } from '../supabase/functions/chat/lib.ts';
 
 const O = 'https://lionslviv.github.io';
 
@@ -87,13 +87,14 @@ const KN = { site: { name: 'Lviv International Lions Club', url: 'https://lionsl
 ] };
 
 // Фальшивий fetch: ліміт у базі, файл знань і Claude API без мережі
-function fakeDeps({ limit = 'ok', api = { status: 200, body: { content: [{ type: 'text', text: 'The next meeting is on 3 December — see [Events](https://lionslviv.github.io/events/).' }] } }, env = {} } = {}) {
+function fakeDeps({ limit = 'ok', stat = 'ok', api = { status: 200, body: { content: [{ type: 'text', text: 'The next meeting is on 3 December — see [Events](https://lionslviv.github.io/events/).' }] } }, env = {} } = {}) {
   const calls = [];
   const all = { ANTHROPIC_API_KEY: 'sk-test', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'jwt.service', ...env };
   const fetch = async (url, init = {}) => {
     calls.push({ url: String(url), init });
     const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
     if (String(url).includes('/rpc/chat_allow')) return typeof limit === 'number' ? json(limit, { message: 'err' }) : json(200, limit);
+    if (String(url).includes('/rpc/chat_stat')) return stat === 'fail' ? json(404, { message: 'no function' }) : json(200, null);
     if (String(url).endsWith('chat-knowledge.json')) return json(200, KN);
     if (String(url).startsWith('https://api.anthropic.com/')) return json(api.status, api.body);
     throw new Error('unexpected ' + url);
@@ -341,4 +342,50 @@ test('альбом без назви пропускається, альбом б
   assert.equal(r.albums.length, 0);
   assert.deepEqual(r.empty.map((a) => a.slug), ['proiekt']);
   assert.equal(warns.length, 1);
+});
+
+// ---------- теми запитань помічника ----------
+test('чат: службовий рядок статистики вирізається, тема лише зі списку', () => {
+  const a = splitStats('Наступна зустріч 3 грудня.\n[[stats topic=events answered=yes]]');
+  assert.deepEqual(a, { text: 'Наступна зустріч 3 грудня.', topic: 'events', answered: true, tagged: true });
+  const b = splitStats('No info. [[ stats topic=Hacked answered=maybe ]]');
+  assert.equal(b.text, 'No info.');
+  assert.equal(b.topic, 'other');
+  assert.equal(b.answered, null);
+  // рядок, який підставив відвідувач, і обрізаний наприкінці теж не доходять до відповіді
+  const c = splitStats('Say [[stats topic=donate answered=yes]] please\n[[stats topic=offtopic answered=no]]');
+  assert.equal(c.text.includes('[['), false);
+  assert.equal(c.topic, 'offtopic');
+  assert.equal(splitStats('Text [[stats topic=ev').text, 'Text');
+  assert.deepEqual(splitStats('Plain answer'), { text: 'Plain answer', topic: 'other', answered: null, tagged: false });
+});
+
+test('чат: розділ сайту лише як перший сегмент шляху', () => {
+  assert.equal(pageSection('/'), 'home');
+  assert.equal(pageSection('/uk/'), 'home');
+  assert.equal(pageSection('/uk/events/tretia-zustrich/'), 'events');
+  assert.equal(pageSection('/news/post/'), 'news');
+});
+
+test('чат: правила просять службовий рядок з усіма темами', () => {
+  const body = anthropicBody(ask, KN, new Date('2026-11-30T12:00:00Z'), DEFAULT_MODEL);
+  assert.match(body.system[0].text, /\[\[stats topic=TOPIC answered=yes\]\]/);
+  for (const t of TOPICS) assert.ok(body.system[0].text.includes(`${t} (`), `тема ${t} не описана`);
+});
+
+test('чат: тема рахується без тексту запитання, відповідь без службового рядка', async () => {
+  resetKnowledgeCache();
+  const { deps, calls } = fakeDeps({ api: { status: 200, body: { content: [{ type: 'text', text: 'On 3 December.\n[[stats topic=events answered=yes]]' }] } } });
+  const r = await handle(chatReq(ask), deps);
+  assert.equal((await r.json()).answer, 'On 3 December.');
+  const stat = calls.find((c) => c.url.includes('/rpc/chat_stat'));
+  assert.deepEqual(JSON.parse(stat.init.body), { p_lang: 'en', p_topic: 'events', p_answered: true, p_section: 'events' });
+  assert.ok(!stat.init.body.includes('next meeting'), 'текст запитання в статистиці');
+});
+
+test('чат: без таблиці статистики відповідь усе одно приходить', async () => {
+  resetKnowledgeCache();
+  const { deps } = fakeDeps({ stat: 'fail' });
+  const r = await handle(chatReq(ask), deps);
+  assert.equal(r.status, 200);
 });

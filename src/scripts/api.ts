@@ -282,6 +282,14 @@ export async function saveAlbum(a: Omit<DbAlbum, 'updated_at'>, isNew: boolean) 
   await log(`${isNew ? 'created' : 'updated'} album "${a.title_en || a.title_uk || a.slug}"${a.hidden ? ' (hidden)' : ''}`);
 }
 
+// ---------- статистика помічника (редактори; міграція 20261204000000_chat_topics.sql) ----------
+export type ChatTopicRow = { day: string; lang: 'en' | 'uk'; topic: string; section: string; answered: boolean | null; n: number };
+export async function chatTopics(fromDay: string) {
+  const { data, error } = await sb.from('chat_topics').select('day,lang,topic,section,answered,n').gte('day', fromDay).limit(5000);
+  if (error) throw error;
+  return (data ?? []) as ChatTopicRow[];
+}
+
 // ---------- «хто буде» (редактори читають усі позначки, RLS «rsvp: editors read») ----------
 export async function allRsvps() {
   const { data, error } = await sb.from('event_rsvps').select('event_slug,user_id,going').eq('going', true);

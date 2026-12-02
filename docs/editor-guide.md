@@ -27,6 +27,7 @@ Open **/admin**. Tabs:
 | Events | See who is coming, add meetings and events, edit or delete them |
 | Moderation | Approve or reject photos (and add captions), comments and reviews |
 | Albums | Rename gallery albums, set the date and cover, hide an album, create an album for a project |
+| Assistant | What visitors ask AI Leo: topics, questions per day, what the website could not answer |
 | Requests | Read messages from the Join and Contact forms |
 | Feedback | Ideas, errors and materials for the website from the /feedback form: take them on, add a note, mark as done |
 | Members | Give access by email, change roles (admins), link accounts to website profiles |
@@ -65,6 +66,12 @@ Open **/admin**. Tabs:
 - **Edit** an album to change its title (both languages), date or linked event, or to pick the **Cover** from its published photos ("First photo" if none is chosen).
 - **Hide from the website** hides the album and all its photos. An album for an event visible to club members only is created hidden: publish it only if everyone in the photos agrees.
 - **New album** without an event (for example, a service project): fill in the title and date and save. Members can then choose it in My account → Add photos after the next website update (up to 30 minutes).
+
+### Assistant
+
+- Admin → **Assistant** shows what visitors ask AI Leo over 7, 30 or 90 days: questions per day, topics, and how many questions in each topic the website could not answer.
+- Only counts are stored: no question texts and nothing about visitors. The assistant itself picks the topic, so treat the figures as a guide.
+- A topic with many unanswered questions is a hint to add that information to the website (for example, membership fees on the Join page).
 
 ### Website feedback
 
@@ -121,6 +128,7 @@ Open **/admin**. Tabs:
 | Події | Бачити, хто буде, додавати зустрічі й події, редагувати чи видаляти |
 | Модерація | Схвалювати або відхиляти фото (і додавати підписи), коментарі й відгуки |
 | Альбоми | Змінювати назву альбому галереї, дату й обкладинку, приховувати альбом, створювати альбом для проєкту |
+| Помічник | Що питають AI Левеня: теми, запитань за день, на що сайт не мав відповіді |
 | Заявки | Читати повідомлення з форм «Приєднатися» і «Контакти» |
 | Побажання | Ідеї, помилки й матеріали для сайту з форми /feedback: взяти в роботу, додати нотатку, позначити виконаним |
 | Учасники | Надавати доступ за email, змінювати ролі (адміни), привʼязувати акаунти до профілів на сайті |
@@ -159,6 +167,12 @@ Open **/admin**. Tabs:
 - **Редагувати** альбом: назва (обома мовами), дата, повʼязана подія і **Обкладинка** з опублікованих фото («Перше фото», якщо не обрано).
 - **Приховати на сайті** ховає альбом і всі його фото. Альбом події «лише для членів клубу» створюється прихованим: публікуй його, лише якщо всі люди на фото згодні.
 - **Новий альбом** без події (наприклад, проєкт служіння): заповни назву й дату і збережи. Члени клубу зможуть обрати його в кабінеті → «Додати фото» після найближчого оновлення сайту (до 30 хвилин).
+
+### Помічник
+
+- Адмінка → **Помічник** показує, що питають AI Левеня за 7, 30 або 90 днів: запитань за день, теми і скільки запитань у кожній темі лишилися без відповіді на сайті.
+- Зберігаються лише лічильники: без текстів запитань і без даних про відвідувачів. Тему визначає сам помічник, тому цифри є орієнтиром.
+- Тема з великою кількістю запитань без відповіді підказує, що варто додати на сайт (наприклад, внески на сторінці «Приєднатися»).
 
 ### Побажання до сайту
 

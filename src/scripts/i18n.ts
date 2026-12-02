@@ -59,6 +59,12 @@ const en = {
       cover: 'Cover', coverAuto: 'First photo', coverNone: 'Published photos of this album will appear here.', empty: 'No albums yet.',
     },
     cap: { en: 'Caption, English', uk: 'Caption, Ukrainian', save: 'Save caption' },
+    cs: {
+      missing: 'Assistant statistics are not in the database yet: apply the migration 20261204000000_chat_topics.sql and redeploy the assistant function.',
+      empty: 'No questions in this period yet.', questions: 'questions', answered: 'answered from the website', noAnswer: 'the website had no answer', offtopic: 'not about the club',
+      topic: 'Topic', total: 'Questions', missed: 'No answer', max: (n: number) => `up to ${n} a day`, perDay: (d: string, n: number) => `${d}: ${n}`,
+      topics: { about: 'The club', lions: 'Lions International', members: 'Members', events: 'Meetings and events', news: 'News', projects: 'Projects', join: 'Joining, volunteering', donate: 'Support, donations', contacts: 'Contacts', website: 'Using the website', other: 'Other club questions', offtopic: 'Not about the club' } as Record<string, string>,
+    },
     rs: {
       empty: 'Nobody has marked “I’m going” yet.', going: (n: number) => `${n} going`, past: 'already took place', unknown: 'event not found',
       copy: 'Copy list', copied: 'List copied.', error: 'Could not load the list',
@@ -133,6 +139,12 @@ const uk: D = {
       cover: 'Обкладинка', coverAuto: 'Перше фото', coverNone: 'Тут з’являться опубліковані фото цього альбому.', empty: 'Альбомів ще немає.',
     },
     cap: { en: 'Підпис англійською', uk: 'Підпис українською', save: 'Зберегти підпис' },
+    cs: {
+      missing: 'Статистики помічника ще немає в базі: застосуйте міграцію 20261204000000_chat_topics.sql і передеплойте функцію помічника.',
+      empty: 'За цей період запитань ще не було.', questions: 'запитань', answered: 'з відповіддю із сайту', noAnswer: 'сайт не мав відповіді', offtopic: 'не про клуб',
+      topic: 'Тема', total: 'Запитань', missed: 'Без відповіді', max: (n: number) => `до ${n} на день`, perDay: (d: string, n: number) => `${d}: ${n}`,
+      topics: { about: 'Про клуб', lions: 'Lions International', members: 'Учасники', events: 'Зустрічі й події', news: 'Новини', projects: 'Проєкти', join: 'Вступ, волонтерство', donate: 'Підтримка, пожертви', contacts: 'Контакти', website: 'Користування сайтом', other: 'Інше про клуб', offtopic: 'Не про клуб' } as Record<string, string>,
+    },
     rs: {
       empty: 'Ще ніхто не позначив «Я буду».', going: (n: number) => `Буде ${n} ${ukPlural(n, 'людина', 'людини', 'людей')}`, past: 'уже відбулася', unknown: 'подію не знайдено',
       copy: 'Скопіювати список', copied: 'Список скопійовано.', error: 'Не вдалося завантажити список',
