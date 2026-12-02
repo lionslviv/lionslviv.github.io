@@ -117,6 +117,8 @@ async def main():
             await pg.route('**/functions/v1/*', fake_chat)
             await pg.goto(B + '/uk/about/'); await pg.click('[data-chat-open]'); await pg.wait_for_timeout(150)
             check('помічник: вікно відкривається з фокусом у полі', await pg.is_visible('[data-chat-panel]') and await pg.evaluate('document.activeElement && document.activeElement.id') == 'chat-input')
+            check('помічник: на комп’ютері вікно не модальне, сторінка активна', await pg.get_attribute('[data-chat-panel]', 'aria-modal') == 'false'
+                  and await pg.evaluate("document.querySelectorAll('[inert]').length") == 0 and await pg.is_hidden('[data-chat-backdrop]'))
             await pg.click('[data-q]'); await pg.wait_for_timeout(500)
             links = await pg.eval_on_selector_all('[data-chat-log] a', 'els => els.map(a => a.getAttribute("href"))')
             check('помічник: відповідь без HTML, лише безпечні посилання', links == [B + '/uk/events/'] and await pg.locator('[data-chat-log] img').count() == 0
@@ -137,6 +139,31 @@ async def main():
             check('помічник: Esc закриває вікно', await pg.is_hidden('[data-chat-panel]'))
             await pg.evaluate("sessionStorage.removeItem('llp.chat')")
             await pg.unroute('**/functions/v1/*')
+            # телефон: вікно модальне (фокус усередині, сторінка неактивна й не прокручується), закривається дотиком до затемнення
+            mctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+            mp = await mctx.new_page()
+            await mp.route('**/functions/v1/*', fake_chat)
+            await mp.goto(B + '/uk/about/'); await mp.click('[data-chat-open]'); await mp.wait_for_timeout(150)
+            state_js = "({modal: document.querySelector('[data-chat-panel]').getAttribute('aria-modal'), locked: document.documentElement.classList.contains('chat-locked'), mainInert: !!document.querySelector('main')?.closest('[inert]'), inerts: document.querySelectorAll('[inert]').length})"
+            st = await mp.evaluate(state_js)
+            check('помічник на телефоні: модальне вікно, сторінка неактивна і не прокручується', st['modal'] == 'true' and st['locked'] and st['mainInert'] and await mp.is_visible('[data-chat-backdrop]'), str(st))
+            inside = []
+            for _ in range(12):
+                await mp.keyboard.press('Tab'); inside.append(await mp.evaluate("document.querySelector('[data-chat-panel]').contains(document.activeElement)"))
+            await mp.focus('[data-chat-close]'); await mp.keyboard.press('Shift+Tab')
+            inside.append(await mp.evaluate("document.querySelector('[data-chat-panel]').contains(document.activeElement)"))
+            check('помічник на телефоні: Tab і Shift+Tab не виходять за вікно', all(inside), str(inside))
+            await mp.mouse.click(195, 40); await mp.wait_for_timeout(150)
+            st = await mp.evaluate(state_js)
+            check('помічник на телефоні: дотик до затемнення закриває вікно, фокус на кнопці', await mp.is_hidden('[data-chat-panel]') and not st['locked'] and st['inerts'] == 0
+                  and await mp.evaluate("document.activeElement && document.activeElement.hasAttribute('data-chat-open')"), str(st))
+            await mp.click('[data-chat-open]'); await mp.click('[data-q]'); await mp.wait_for_timeout(500)
+            await mp.click('[data-chat-log] a'); await mp.wait_for_timeout(800)
+            st = await mp.evaluate(state_js)
+            check('помічник на телефоні: після переходу за посиланням вікно закрите, сторінка активна, розмова збережена',
+                  '/uk/events/' in mp.url and await mp.is_hidden('[data-chat-panel]') and not st['locked'] and st['inerts'] == 0
+                  and await mp.evaluate("JSON.parse(sessionStorage.getItem('llp.chat')).messages.length") == 2, f'{mp.url} {st}')
+            await mctx.close()
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
         check('hreflang en/uk/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'x-default']))

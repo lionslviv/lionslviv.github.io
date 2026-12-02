@@ -11,6 +11,12 @@ const MAX_Q = 800;
 const SEND = 8; // скільки останніх повідомлень надсилаємо (сервер теж обрізає)
 const MAX_MSG = 2000; // ліміт довжини повідомлення в історії на сервері (LIMITS.message)
 
+// Телефон (вужче 640 px, як у стилях .chat-panel): вікно займає більшу частину екрана, тому працює як модальне.
+// Фокус лишається всередині, сторінка під ним неактивна (inert) і не прокручується. На ширшому екрані вікно
+// є бічною панеллю, з якою можна далі читати сторінку, тому там нічого не блокуємо.
+const NARROW = '(max-width: 639.98px)';
+const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const load = (): State => {
   try {
     const v = JSON.parse(sessionStorage.getItem(KEY) || 'null');
@@ -45,6 +51,8 @@ function bubble(role: Msg['role'] | 'wait' | 'err', content: string | Node): HTM
 }
 
 export function initChat() {
+  // Після переходу ClientRouter стара сторінка зникає разом зі своїми inert, а <html> лишається: знімаємо блокування прокрутки
+  document.documentElement.classList.remove('chat-locked');
   const found = document.querySelector<HTMLElement>('[data-chat]');
   if (!found || found.dataset.ready) return;
   const root: HTMLElement = found;
@@ -57,6 +65,10 @@ export function initChat() {
   const form = $<HTMLFormElement>('[data-chat-form]');
   const input = $<HTMLTextAreaElement>('[data-chat-input]');
   const sendBtn = $<HTMLButtonElement>('[data-chat-send]');
+  const backdrop = $<HTMLElement>('[data-chat-backdrop]');
+  const narrow = window.matchMedia(NARROW);
+  // Елементи сторінки, які ми зробили inert (уже неактивні до нас не чіпаємо)
+  let inerted: HTMLElement[] = [];
   // Привітання і підказки зі статичного шаблону: копіюємо вузли, щоб перемальовувати журнал без innerHTML
   const greeting = [...log.childNodes].map((n) => n.cloneNode(true));
   let state = load();
@@ -71,12 +83,31 @@ export function initChat() {
     for (const m of state.messages) log.append(bubble(m.role, m.content));
     scroll();
   };
+  // Модальний режим: вмикається, лише коли вікно відкрите на вузькому екрані; перемикається і при повороті екрана
+  const setModal = (on: boolean) => {
+    panel.setAttribute('aria-modal', String(on));
+    backdrop.hidden = !on;
+    document.documentElement.classList.toggle('chat-locked', on);
+    for (const el of inerted) el.inert = false;
+    inerted = [];
+    if (!on) return;
+    // Усе поза віджетом на кожному рівні від віджета до <body>
+    for (let n: HTMLElement = root; n.parentElement && n !== document.body; n = n.parentElement) {
+      for (const sib of n.parentElement.children) {
+        if (sib === n || !(sib instanceof HTMLElement) || sib.inert || /^(SCRIPT|STYLE|TEMPLATE|LINK|META)$/.test(sib.tagName)) continue;
+        sib.inert = true;
+        inerted.push(sib);
+      }
+    }
+  };
+  const isModal = () => !panel.hidden && narrow.matches;
   const setOpen = (open: boolean, focus = true) => {
     state.open = open;
     save(state);
     panel.hidden = !open;
     fab.setAttribute('aria-expanded', String(open));
-    if (open) { scroll(); if (focus) input.focus({ preventScroll: true }); }
+    setModal(open && narrow.matches);
+    if (open) { scroll(); if (focus || isModal()) input.focus({ preventScroll: true }); }
     else if (focus) fab.focus();
   };
 
@@ -156,7 +187,23 @@ export function initChat() {
 
   fab.addEventListener('click', () => setOpen(true));
   $<HTMLButtonElement>('[data-chat-close]').addEventListener('click', () => setOpen(false));
-  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { setOpen(false); return; }
+    // Модальне вікно: Tab і Shift+Tab ходять по колу всередині вікна
+    if (e.key !== 'Tab' || !isModal()) return;
+    const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.hidden && el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  backdrop.addEventListener('click', () => setOpen(false));
+  // Поворот екрана чи зміна ширини вікна при відкритому чаті
+  narrow.addEventListener('change', () => { if (!panel.hidden) setModal(narrow.matches); });
+  // Перехід за посиланням із відповіді на телефоні: закриваємо вікно, щоб нова сторінка не опинилась під ним
+  log.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a[href]') && narrow.matches) { state.open = false; save(state); setModal(false); }
+  });
   $<HTMLButtonElement>('[data-chat-reset]').addEventListener('click', () => { state = { messages: [], open: true }; save(state); paint(); input.focus(); });
   log.addEventListener('click', (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-q]');
@@ -168,6 +215,8 @@ export function initChat() {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
   });
   paint();
-  // Відкрите вікно лишається відкритим після переходу на іншу сторінку (без перехоплення фокусу)
-  if (state.open) setOpen(true, false);
+  // Відкрите вікно лишається відкритим після переходу на іншу сторінку (без перехоплення фокусу).
+  // На телефоні вікно закрило б щойно відкриту сторінку, тому там лише зберігаємо розмову, а вікно відкриє кнопка.
+  if (state.open && !narrow.matches) setOpen(true, false);
+  else if (state.open) { state.open = false; save(state); }
 }
