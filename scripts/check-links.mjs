@@ -3,7 +3,8 @@
 //   node scripts/check-links.mjs --internal лише внутрішні (без мережі)
 // Внутрішні: кожне href/src на сторінки сайту має вести на наявний файл, а якір #id на наявний id.
 // Зовнішні: кожна адреса відкривається (GET з переходами), 4xx/5xx і помилки мережі вважаються поламаними.
-// Деякі сайти (Facebook) не віддають сторінку роботам: для них помилка лише попередження, перевіряти вручну.
+// Деякі сайти не віддають сторінку роботам: Facebook (400) або захист від ботів (401, 403, 429, як у lionsclubs.org
+// для серверів GitHub). Для них це лише попередження «перевірити вручну». Поламаним вважаємо 404, 410, 5xx і помилки мережі.
 // Звіт у консоль і, в GitHub Actions, у підсумок запуску. Код виходу 1, якщо є поламані посилання.
 import { readFileSync, existsSync, statSync, appendFileSync } from 'node:fs';
 import { join, relative, posix } from 'node:path';
@@ -15,7 +16,9 @@ const internalOnly = process.argv.includes('--internal');
 // Сайти, що відповідають роботам помилкою чи сторінкою входу, хоча в браузері працюють
 const MANUAL = [/(^|\.)facebook\.com$/, /(^|\.)instagram\.com$/, /(^|\.)linkedin\.com$/];
 // Службові адреси, які не є посиланнями для відвідувача
-const SKIP = [/^https:\/\/gc\.zgo\.at\//, /^https:\/\/calendar\.google\.com\/calendar\/render\?/];
+// (лічильник GoatCounter; кнопки «Додати в Google Calendar» і підписки, які ведуть на вхід у Google)
+const SKIP = [/^https:\/\/gc\.zgo\.at\//, /^https:\/\/calendar\.google\.com\/calendar\//];
+const BOT_BLOCK = new Set([401, 403, 429, 999]);
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const pages = globSync('**/*.html', { cwd: DIST });
@@ -90,7 +93,7 @@ if (!internalOnly) {
   out('| --- | --- | --- | --- |');
   for (const r of results) {
     const host = new URL(r.url).hostname;
-    const manual = MANUAL.some((re) => re.test(host));
+    const manual = MANUAL.some((re) => re.test(host)) || BOT_BLOCK.has(r.status);
     const ok = r.status >= 200 && r.status < 400;
     const moved = ok && r.final && r.final.replace(/\/$/, '') !== r.url.replace(/\/$/, '') ? r.final : '';
     const state = ok ? (moved ? 'переадресація' : 'ok') : manual ? 'вручну' : 'ПОЛАМАНЕ';
@@ -105,6 +108,10 @@ if (broken.length) {
   out(`### Поламані посилання: ${broken.length}`);
   for (const b of broken) out(`- ${b.url} (${b.why}) на ${b.page}`);
 } else out('Поламаних посилань немає.');
-if (warn.length) out(`Перевірити вручну в браузері (сайт не відповідає роботам): ${warn.join(', ')}`);
+if (warn.length) {
+  out(`### Перевірити вручну в браузері: ${warn.length}`);
+  out('Ці сайти не віддають сторінку програмам (Facebook або захист від ботів), тож автоматично їх не перевірити.');
+  for (const w of warn) out(`- ${w}`);
+}
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
 process.exit(broken.length ? 1 : 0);
