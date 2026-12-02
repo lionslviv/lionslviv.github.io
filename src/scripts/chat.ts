@@ -200,9 +200,11 @@ export function initChat() {
   backdrop.addEventListener('click', () => setOpen(false));
   // Поворот екрана чи зміна ширини вікна при відкритому чаті
   narrow.addEventListener('change', () => { if (!panel.hidden) setModal(narrow.matches); });
-  // Перехід за посиланням із відповіді на телефоні: закриваємо вікно, щоб нова сторінка не опинилась під ним
+  // Перехід за посиланням із відповіді на телефоні: закриваємо вікно, щоб нова сторінка не опинилась під ним.
+  // Зовнішнє посилання відкривається в новій вкладці, а ця сторінка лишається з відкритим модальним вікном.
   log.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('a[href]') && narrow.matches) { state.open = false; save(state); setModal(false); }
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (a && a.target !== '_blank' && narrow.matches) { state.open = false; save(state); setModal(false); }
   });
   $<HTMLButtonElement>('[data-chat-reset]').addEventListener('click', () => { state = { messages: [], open: true }; save(state); paint(); input.focus(); });
   log.addEventListener('click', (e) => {

@@ -172,6 +172,17 @@ async def main():
             check('помічник на телефоні: після переходу за посиланням вікно закрите, сторінка активна, розмова збережена',
                   '/uk/events/' in mp.url and await mp.is_hidden('[data-chat-panel]') and not st['locked'] and st['inerts'] == 0
                   and await mp.evaluate("JSON.parse(sessionStorage.getItem('llp.chat')).messages.length") == 2, f'{mp.url} {st}')
+            # зовнішнє посилання відкривається в новій вкладці: на цій сторінці вікно лишається відкритим і модальним
+            async def ext_chat(r):
+                await r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'content-type': 'application/json'},
+                                body=json.dumps({'answer': 'Див. [Lions International](https://www.lionsclubs.org/)'}))
+            await mp.unroute('**/functions/v1/*'); await mp.route('**/functions/v1/*', ext_chat)
+            await mp.click('[data-chat-open]'); await mp.fill('[data-chat-input]', 'Lions'); await mp.keyboard.press('Enter'); await mp.wait_for_timeout(500)
+            await mp.evaluate("document.addEventListener('click', (e) => e.preventDefault(), { once: true })")
+            await mp.click('[data-chat-log] a[target="_blank"]'); await mp.wait_for_timeout(150)
+            st = await mp.evaluate(state_js)
+            check('помічник на телефоні: зовнішнє посилання не знімає модальний режим з відкритого вікна',
+                  await mp.is_visible('[data-chat-panel]') and st['modal'] == 'true' and st['locked'] and st['mainInert'], str(st))
             await mctx.close()
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
