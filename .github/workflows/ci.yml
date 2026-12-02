@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npx astro check
       - run: npm run build
+      # Внутрішні посилання (сторінки, файли, якорі) без мережі; зовнішні щотижня в links.yml
+      - run: npm run links:internal
 
   # Smoke-тести інтерфейсу на збірці з живими даними Supabase (як у продакшні).
   ui:

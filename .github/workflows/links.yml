@@ -1,0 +1,25 @@
+name: Links
+
+# Перевірка посилань сайту: внутрішні (сторінки, файли, якорі) і зовнішні (кожна адреса відкривається).
+# Щопонеділка о 06:20 за Києвом і вручну (Actions → Links → Run workflow). Звіт у підсумку запуску;
+# якщо є поламані посилання, запуск червоний, і GitHub надсилає лист. Скрипт: scripts/check-links.mjs.
+on:
+  schedule:
+    - cron: '20 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/check-links.mjs
