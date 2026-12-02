@@ -2,6 +2,7 @@
 // Доступ контролюють політики RLS: див. supabase/migrations/20261126000000_init.sql.
 import { createClient, type User } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_KEY, MEDIA_BUCKET, FEEDBACK_BUCKET, mediaUrl } from '../lib/supabase-config';
+import { esc, feedbackFiles, type FeedbackFile } from '../lib/safe';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -19,9 +20,9 @@ export type DbReview = { id: string; author_name: string; author_kind: string; b
 export type DbRequest = { id: string; kind: 'join' | 'contact'; name: string; email: string; message: string; created_at: string };
 export type FeedbackKind = 'idea' | 'bug' | 'materials' | 'other';
 export type FeedbackStatus = 'new' | 'in_progress' | 'done' | 'declined';
-export type FeedbackFile = { path: string; name: string; size: number; type: string };
+export type { FeedbackFile };
 export type DbFeedback = { id: string; kind: FeedbackKind; page: string | null; message: string; name: string | null; email: string | null; files: FeedbackFile[]; consent_publish: boolean;
-  author_id: string | null; status: FeedbackStatus; admin_note: string | null; handled_name: string | null; created_at: string; updated_at: string };
+  author_id: string | null; status: FeedbackStatus; admin_note: string | null; handled_name: string | null; handled_at?: string | null; created_at: string; updated_at: string };
 export type DbPhoto = { id: string; album_slug: string; storage_path: string; caption: string | null; status: Status; created_at: string; uploaded_by: string | null };
 
 const rank: Record<Role, number> = { user: 0, member: 1, editor: 2, admin: 3 };
@@ -296,7 +297,7 @@ export async function sendFeedback(r: { kind: FeedbackKind; page?: string; messa
 export async function allFeedback() {
   const { data, error } = await sb.from('site_feedback').select('*').order('created_at', { ascending: false }).limit(300);
   if (error) throw error;
-  return (data ?? []) as DbFeedback[];
+  return ((data ?? []) as DbFeedback[]).map((x) => ({ ...x, files: feedbackFiles(x.files) }));
 }
 export async function updateFeedback(id: string, patch: { status?: FeedbackStatus; admin_note?: string | null }) {
   const { error } = await sb.from('site_feedback').update(patch).eq('id', id);
@@ -355,7 +356,7 @@ export async function deleteInvite(email: string) {
 }
 
 // ---------- утиліти ----------
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+export { esc };
 export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/[а-яіїєґ]/g, (c) => ({ а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia' } as Record<string, string>)[c] ?? '')

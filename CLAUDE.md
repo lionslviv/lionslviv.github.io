@@ -26,6 +26,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run brand:import -- <папка>`: копіює офіційні файли бренду в `public/brand/` (розпізнає за назвою, див. `docs/brand/README.md`).
 - `tests/rls_roles.sql`: RLS для всіх ролей, запускається вручну в Supabase SQL Editor (весь файл, очікується `passed = total`).
 - Міграції з `supabase/migrations/` застосовуються вручну в SQL Editor за датою в назві; CLI/автодеплою бази немає. Змінюючи RLS, додавай перевірки в `tests/rls_roles.sql` (і в `rls-anon.test.mjs`, якщо стосується аноніма).
+- `sudo -u postgres bash tests/local-db/run.sh`: усі міграції і `tests/rls_roles.sql` на порожньому PostgreSQL 16 із заглушкою Supabase (той самий скрипт у CI, job `sql`). Нову міграцію спершу проганяй так: `run.sh <дата міграції>` пропускає її і показує, що нові тести без неї падають.
+- Деплой (`deploy-pages.yml`) збирає з `REQUIRE_LIVE_DATA=1`: якщо Supabase недоступний, збірка падає і на сайті лишається попередня версія. Локально і в CI без цієї змінної беруться статичні дані.
 
 ## Архітектура (що не видно з одного файлу)
 - Два шари даних: збірка рендерить статичний HTML з `src/data/live.ts` (top-level await до REST Supabase, злиття зі статичними даними за slug, база має пріоритет), а в браузері `src/scripts/api.ts` підтягує свіже і все, що потребує входу (коментарі, кабінет, адмінка, RSVP). Новина, створена після останньої збірки, відкривається через `/news/post/?slug=...` (`src/pages/[...lang]/news/post.astro`), а не через `[slug].astro`.
@@ -37,7 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Типові зміни, що зачіпають кілька файлів
 - Нова сторінка: файл у `src/pages/[...lang]/`, ключ у `nav` (`src/data/site.ts`) і словнику `src/i18n/index.ts`, адреса в `src/pages/sitemap.xml.ts` і в `PAGES` у `tests/smoke.py`.
-- Перейменування клубу: `name`, `shortName`, `heroWord` у `src/data/site.ts`.
+- Перейменування клубу: `name`, `shortName`, `heroWord` у `src/data/site.ts`; назва також є в текстах і описах сторінок (`grep -rn "Lviv International" src`). Суфікс UID у `src/lib/ics.ts` не міняти.
 - Зміна бази: новий файл міграції з датою в назві + тести в `tests/rls_roles.sql` + за потреби функції в `api.ts`.
 - Більше типових змін і обмежень: `docs/site.md` розділи 11-12.
 
@@ -52,6 +54,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Не вигадувати факти, імена, цифри, партнерів. Демо-контент позначати.
 - Усі внутрішні посилання через `u()` з `src/lib/url.ts` (підтримка BASE_PATH для GitHub Pages).
 - CSP: `scripts/csp.mjs` після збірки додає `<meta http-equiv="Content-Security-Policy">` у кожну сторінку (вбудовані скрипти за хешем, без `'unsafe-inline'`). Нові атрибути `on*=` у розмітці і `javascript:` посилання не працюватимуть; новий зовнішній скрипт чи API додавати в `policy()`. Smoke-тест ловить порушення CSP у консолі.
+- Дату створення і автора записів задає база (тригери `stamp_created_at`, `set_comment_author`, `set_audit_actor`): ліміти рахуються за `created_at`, тож нова таблиця з лімітом теж має отримати тригер `a_stamp_created_at`. Значення з jsonb (наприклад, `site_feedback.files`) перед виводом приводити до типів (`feedbackFiles` у `src/lib/safe.ts`).
 - Текст з бази в HTML лише через `esc()`/`textContent`; JSON у `<script>` через `jsonForScript`; адреси повернення через `safeNext` (усе в `src/lib/safe.ts`).
 - Скрипти сторінок ініціалізувати в `astro:page-load` (ClientRouter).
 - Жовтий (#EBB700) не використовувати як колір тексту на білому.

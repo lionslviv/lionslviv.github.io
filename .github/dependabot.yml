@@ -1,0 +1,12 @@
+# Оновлення GitHub Actions, закріплених за SHA у .github/workflows: раз на місяць одним pull request.
+# CI запускається на pull request автоматично; зливає людина після зеленого CI.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    open-pull-requests-limit: 2

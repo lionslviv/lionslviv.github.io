@@ -19,8 +19,8 @@ interface Props {
 }
 const lang = langFromUrl(Astro.url);
 const defaults = {
-  en: 'Lviv International Lions Club: an English-speaking Lions club in Lviv, Ukraine. Healthcare, humanitarian aid and service to the community.',
-  uk: 'Lviv International Lions Club: англомовний клуб Lions у Львові. Охорона здоров’я, гуманітарна допомога і служіння громаді.',
+  en: `${club.name}: an English-speaking Lions club in Lviv, Ukraine. Healthcare, humanitarian aid and service to the community.`,
+  uk: `${club.name}: англомовний клуб Lions у Львові. Охорона здоров’я, гуманітарна допомога і служіння громаді.`,
 };
 const { title, description = defaults[lang], noindex = false, jsonLd, bare = false } = Astro.props;
 const tagline = { en: 'Lions in the city of the lion', uk: 'Lions у місті лева' };

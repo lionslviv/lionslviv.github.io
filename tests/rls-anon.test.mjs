@@ -137,3 +137,17 @@ test('анонім не має доступу до лімітів помічни
   const f = await rest('rpc/chat_allow', { method: 'POST', body: JSON.stringify({ p_ip_hash: 'a'.repeat(64) }) });
   assert.ok(f.status >= 400, `chat_allow доступна аноніму (${f.status})`);
 });
+
+// ---------- ліміти форм (міграція 20261202000000_forms_hardening.sql) ----------
+// Хеші адрес і сіль бачить лише база: анонім не читає таблиці і не викликає службові функції
+// (до застосування міграції їх ще немає, і перевірка теж проходить).
+test('анонім не має доступу до лімітів форм', async () => {
+  for (const table of ['form_usage', 'form_salt']) {
+    const r = await rows(`${table}?select=*&limit=1`);
+    assert.ok(r.data === null || r.data.length === 0, `${table}: видно ${r.data?.length} рядків`);
+  }
+  for (const [fn, body] of [['form_ip_limit', { p_form: 'rls-test' }], ['form_ip_hash', { p_ip: '203.0.113.1' }], ['request_ip', {}]]) {
+    const f = await rest(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(body) });
+    assert.ok(f.status >= 400, `${fn} доступна аноніму (${f.status})`);
+  }
+});

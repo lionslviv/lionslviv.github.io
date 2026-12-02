@@ -33,7 +33,9 @@ const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
     const uk = clang() === 'uk';
     const pick = (en: string | null, ukv: string | null) => (uk ? ukv || en : en || ukv) || '';
     const title = pick(p.title_en, p.title_uk);
-    document.title = `${title} | Lviv International Lions Club`;
+    // Назву клубу беремо з готового заголовка сторінки (його формує Base.astro з club.name)
+    const siteName = document.title.split(' | ').slice(1).join(' | ');
+    document.title = siteName ? `${title} | ${siteName}` : title;
     if (p.cover_url) { const img = q('[data-cover]') as HTMLImageElement; const u = p.cover_url; img.src = /^https?:/.test(u) ? u : u.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${u}` : mediaUrl(u); img.classList.remove('hidden'); }
     q('[data-date]').textContent = p.published_at ? cfmt(p.published_at) : '';
     q('[data-title]').textContent = title;

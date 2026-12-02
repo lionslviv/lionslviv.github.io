@@ -5,15 +5,30 @@ import { SUPABASE_URL, SUPABASE_KEY, mediaUrl } from '../lib/supabase-config';
 import { isSlug } from '../lib/safe';
 import { news as staticNews, events as staticEvents, albums as staticAlbums, type Post, type Event, type Album, type Art } from './content';
 
+// Деплой (REQUIRE_LIVE_DATA=1 у deploy-pages.yml) не публікує сайт на запасних даних: якщо база недоступна,
+// збірка падає, а на GitHub Pages лишається попередня версія з актуальними новинами й подіями.
+// Без цієї змінної (локальна розробка, CI) беремо статичні дані з коду.
+const REQUIRE_LIVE = process.env.REQUIRE_LIVE_DATA === '1';
+
 async function get<T>(path: string): Promise<T[] | null> {
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`${r.status}`);
-    return (await r.json()) as T[];
-  } catch (e) {
-    console.warn(`[live] Supabase недоступний для ${path.split('?')[0]}: ${(e as Error).message}. Беремо статичні дані.`);
-    return null;
+  const table = path.split('?')[0];
+  const tries = REQUIRE_LIVE ? 3 : 1;
+  let last = '';
+  for (let i = 1; i <= tries; i++) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error(`${r.status}`);
+      const data: unknown = await r.json();
+      if (!Array.isArray(data)) throw new Error('unexpected response');
+      return data as T[];
+    } catch (e) {
+      last = (e as Error).message;
+      if (i < tries) await new Promise((res) => setTimeout(res, 2000 * i));
+    }
   }
+  if (REQUIRE_LIVE) throw new Error(`[live] Supabase недоступний для ${table} (${last}). Деплой зупинено, щоб не замінити дані з бази запасними; на сайті лишається попередня версія.`);
+  console.warn(`[live] Supabase недоступний для ${table}: ${last}. Беремо статичні дані.`);
+  return null;
 }
 
 type DbPost = { slug: string; title_en: string; title_uk: string; excerpt_en: string | null; excerpt_uk: string | null; body_en: string | null; body_uk: string | null; cover_url: string | null; published_at: string };

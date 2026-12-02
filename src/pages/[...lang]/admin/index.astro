@@ -255,7 +255,10 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
   }
 
   async function renderModeration() {
-    const [cs, rs, ps] = await Promise.all([A.allComments(), A.allReviews(), A.allPhotos()]);
+    // Профілі потрібні, щоб показати модератору справжній email автора коментаря: ім'я в профілі
+    // кожен задає сам, тож підписатися чужим іменем легко, а email береться з акаунта.
+    const [cs, rs, ps, people] = await Promise.all([A.allComments(), A.allReviews(), A.allPhotos(), A.profiles().catch(() => [] as A.Profile[])]);
+    const emailOf = new Map(people.map((p) => [p.id, p.email || '']));
     photosCache = ps;
     $('[data-mod-photos]').innerHTML = ps.map((p) => `
       <li class="overflow-hidden rounded-2xl border border-[var(--line)]">
@@ -271,7 +274,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       </li>`).join('') || empty(L().photosEmpty);
     $('[data-mod-comments]').innerHTML = cs.map((c) => `
       <li class="rounded-2xl border border-[var(--line)] p-4 sm:p-5">
-        <div class="flex flex-wrap items-center gap-2">${badge(c.status)}<span class="t-small">${A.esc(c.author_name)}, ${fmtLong(c.created_at)}, ${L().to} «${A.esc(c.target)}»</span></div>
+        <div class="flex flex-wrap items-center gap-2">${badge(c.status)}<span class="t-small">${A.esc(c.author_name)}${emailOf.get(c.author_id) ? ` (${A.esc(emailOf.get(c.author_id))})` : ''}, ${fmtLong(c.created_at)}, ${L().to} «${A.esc(c.target)}»</span></div>
         <p class="mt-2 whitespace-pre-line">${A.esc(c.body)}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           ${c.status !== 'approved' ? `<button type="button" class="btn btn-blue btn-sm" data-c="${c.id}" data-s="approved">${L().publish}</button>` : ''}
@@ -341,7 +344,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
             return `<li class="self-center text-[15px]">${href ? `<a class="link" href="${A.esc(href)}" target="_blank" rel="noopener">${A.esc(f.name)}</a>` : A.esc(f.name)} <span class="t-small">${fbSize(f.size)}</span></li>`;
           }).join('')}</ul></div>` : ''}
         <div class="field mt-4"><label for="fbn-${x.id}">${FB().note}</label><textarea id="fbn-${x.id}" class="textarea min-h-[70px]" maxlength="2000" data-fb-note-for="${x.id}">${A.esc(x.admin_note || '')}</textarea></div>
-        ${x.handled_name ? `<p class="t-small mt-2">${A.esc(FB().handled(x.handled_name, fmtLong(x.updated_at)))}</p>` : ''}
+        ${x.handled_name ? `<p class="t-small mt-2">${A.esc(FB().handled(x.handled_name, fmtLong(x.handled_at || x.updated_at)))}</p>` : ''}
         <div class="mt-3 flex flex-wrap gap-2">
           ${x.status === 'new' ? btn('in_progress', FB().take, 'btn-blue') : ''}
           ${x.status === 'in_progress' ? btn('done', FB().done, 'btn-blue') : ''}

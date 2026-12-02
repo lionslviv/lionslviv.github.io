@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { events } from '../../data/live';
 import { icsCalendar, type IcsEvent } from '../../lib/ics';
 import { birthdayMembers } from '../../lib/birthdays';
+import { club } from '../../data/site';
 import { langPaths, langOf, tr } from '../../i18n';
 export const getStaticPaths = langPaths;
 
@@ -23,6 +24,7 @@ export const GET: APIRoute = ({ site, params }) => {
         url: new URL(`${pre}/members/${m.slug}`, site).toString(),
       })),
     ),
+    club.name,
   );
   return new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
 };

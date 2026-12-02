@@ -37,3 +37,28 @@ export function fenced(text: string): string {
   const fence = '`'.repeat(Math.max(3, longest + 1));
   return `${fence}text\n${text}\n${fence}`;
 }
+
+// Екранування тексту для HTML. Приймає будь-що: значення з jsonb (наприклад, опис файлу в побажанні)
+// може виявитися не рядком, а помилка тут зупиняла б вивід усього списку в адмінці.
+export const esc = (s: unknown): string =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+// Опис файлів у побажанні автор звернення надсилає сам (jsonb): приводимо до очікуваних типів
+// і відкидаємо зайве, щоб один некоректний запис не зламав вкладку «Побажання».
+export type FeedbackFile = { path: string; name: string; size: number; type: string };
+export function feedbackFiles(raw: unknown): FeedbackFile[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((f): f is Record<string, unknown> => !!f && typeof f === 'object' && typeof (f as Record<string, unknown>).path === 'string')
+    .slice(0, 8)
+    .map((f) => {
+      const path = String(f.path).slice(0, 300);
+      const size = Number(f.size);
+      return {
+        path,
+        name: (typeof f.name === 'string' && f.name.trim() ? f.name : path.split('/').pop() || 'file').slice(0, 200),
+        size: Number.isFinite(size) && size > 0 ? size : 0,
+        type: typeof f.type === 'string' ? f.type.slice(0, 120) : '',
+      };
+    });
+}

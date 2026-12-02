@@ -17,7 +17,7 @@ const title = tr(lang, e.title);
 const location = tr(lang, e.location);
 const description = tr(lang, e.description);
 const ev = { uid: e.slug, title, start: e.start, end: e.end, location, description, allDay: e.timeUnknown };
-const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsCalendar([ev]))}`;
+const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsCalendar([ev], club.name))}`;
 const album = albums.find((a) => a.eventSlug === e.slug);
 const isPast = new Date(e.start) < new Date();
 const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, startDate: e.start, endDate: e.end, inLanguage: lang, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: location, address: s('Lviv, Ukraine', 'Львів, Україна') }, organizer: { '@type': 'NGO', name: club.name }, description };

@@ -35,6 +35,8 @@ const safeUrl = (u: string) => (/^https?:\/\/[^\s]+$/.test(u) ? u : '');
 export function icsEvent(e: IcsEvent): string {
   return [
     'BEGIN:VEVENT',
+    // Суфікс UID не міняти навіть після перейменування клубу: за UID календарі впізнають подію,
+    // тож інший суфікс продублював би всі події в тих, хто вже підписався.
     `UID:${e.uid.replace(/[^\w.-]/g, '-')}@lviv-international-lions`,
     `DTSTAMP:${stamp(new Date().toISOString())}`,
     e.allDay ? `DTSTART;VALUE=DATE:${day(e.start)}` : `DTSTART:${stamp(e.start)}`,
@@ -48,11 +50,12 @@ export function icsEvent(e: IcsEvent): string {
   ].filter(Boolean).map(fold).join('\r\n');
 }
 
-export function icsCalendar(events: IcsEvent[], name = 'Lviv International Lions Club'): string {
+// name: назва календаря (club.name). Модуль не імпортує дані сайту, щоб його можна було тестувати окремо.
+export function icsCalendar(events: IcsEvent[], name: string): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Lviv International Lions Club//UK',
+    `PRODID:-//${name.replace(/[^\p{L}\p{N} .-]/gu, '').trim() || 'Lions club'}//UK`,
     'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:${esc(name)}`,
     'X-WR-TIMEZONE:Europe/Kyiv',

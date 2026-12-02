@@ -37,8 +37,15 @@ export function inlineHashes(html) {
 export function policy(hashes, h = hosts()) {
   const gc = h.goatcounter ? [`https://${h.goatcounter}`] : [];
   return [
+    // Усе, що не назване нижче (шрифти, медіа, воркери, маніфест, prefetch), лише з самого сайту
+    "default-src 'self'",
     `script-src 'self' https://gc.zgo.at ${[...hashes].sort().join(' ')}`.trim(),
     `connect-src 'self' https://${h.supabase} wss://${h.supabase} ${gc.join(' ')}`.trim(),
+    // Фото зі сховища Supabase, обкладинки новин за зовнішнім посиланням, попередній перегляд файлів (blob:)
+    "img-src 'self' data: blob: https:",
+    // Вбудовані стилі потрібні Astro (атрибути style, анімації переходів); скриптів це не стосується
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

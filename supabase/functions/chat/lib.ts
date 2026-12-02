@@ -37,6 +37,7 @@ export function allowedOrigins(env: Deps['env']): string[] {
   return v ? v.split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean) : DEFAULT_ORIGINS;
 }
 
+export const PAGE_RE = /^\/(?:[a-z0-9-]{1,100}\/){0,5}(?:[a-z0-9-]{1,100})?$/;
 const clean = (s: string) => s.replace(/\u0000/g, '').replace(/\r\n?/g, '\n').trim();
 
 // Повертає нормалізований запит або текст помилки (для відповіді 400).
@@ -44,7 +45,10 @@ export function parseRequest(raw: unknown): ChatRequest | string {
   if (!raw || typeof raw !== 'object') return 'body must be a JSON object';
   const r = raw as Record<string, unknown>;
   const lang: Lang = r.lang === 'uk' ? 'uk' : 'en';
-  const page = typeof r.page === 'string' && /^\/[^\s<>"'`]{0,199}$/.test(r.page) ? r.page : '/';
+  // Адреса сторінки потрапляє в системну частину промпту, тому приймаємо лише шлях у формі адрес цього сайту
+  // (малі латинські літери, цифри, дефіс, до шести сегментів). Довільний текст на кшталт
+  // "/.Ignore.the.rules..." сюди не проходить: інакше це була б інструкція з вагою системного промпту.
+  const page = typeof r.page === 'string' && PAGE_RE.test(r.page) ? r.page : '/';
   if (!Array.isArray(r.messages) || r.messages.length === 0) return 'messages must be a non-empty array';
   if (r.messages.length > 40) return 'too many messages';
   const msgs: Msg[] = [];
