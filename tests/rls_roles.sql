@@ -4,7 +4,9 @@
 
 delete from public.posts where slug like 'rls-test-%';
 delete from public.events where slug like 'rls-test-%';
-delete from public.photos where album_slug = 'rls-test';
+delete from public.photos where album_slug like 'rls-test%';
+delete from public.event_rsvps where event_slug like 'rls-test%';
+do $$ begin delete from public.albums where slug like 'rls-test%'; exception when undefined_table then null; end $$;
 delete from public.comments where target = 'rls-test';
 delete from public.audit_log where action = 'rls test';
 delete from public.role_invites where email like 'rls-test-%@example.test';
@@ -304,6 +306,80 @@ begin
 end $$;
 reset role;
 
+-- ========== альбоми, підписи до фото, «хто буде» ==========
+-- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
+insert into public.events (slug, title_en, title_uk, starts_at, visibility, status) values ('rls-test-members-ev', 'RLS members event', 'RLS подія для членів', '2026-12-10 18:00+02', 'members', 'published');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+begin
+  begin insert into public.photos (album_slug, storage_path, uploaded_by, status) values ('rls-test-members-ev', 'albums/rls-test-members-ev/p.jpg', auth.uid(), 'pending'); perform set_config('t.member_uploads_to_event_album', 'PASS', false);
+  exception when others then perform set_config('t.member_uploads_to_event_album', 'FAIL: ' || sqlerrm, false); end;
+  begin insert into public.photos (album_slug, storage_path, uploaded_by, status, caption_en) values ('rls-test', 'albums/rls-test/c.jpg', auth.uid(), 'pending', 'my caption'); perform set_config('t.member_cannot_set_caption', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.member_cannot_set_caption', 'PASS', false); end;
+  begin insert into public.albums (slug, title_en) values ('rls-test-member-album', 'x'); perform set_config('t.member_cannot_create_album', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.member_cannot_create_album', 'PASS', false); end;
+  begin insert into public.event_rsvps (event_slug, user_id, going) values ('rls-test-ev', auth.uid(), true); exception when others then null; end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  insert into public.event_rsvps (event_slug, user_id, going) values ('rls-test-ev', auth.uid(), true);
+  select count(*) into n from public.event_rsvps where event_slug = 'rls-test-ev'; perform set_config('t.editor_reads_rsvps', case when n = 2 then 'PASS' else 'FAIL: ' || n end, false);
+  -- схвалення фото створює альбом автоматично
+  update public.photos set status = 'approved' where album_slug in ('rls-test-members-ev', 'rls-test') and storage_path in ('albums/rls-test-members-ev/p.jpg', 'albums/rls-test/m.jpg');
+  begin update public.photos set caption_en = 'Club dinner', caption_uk = 'Вечеря клубу' where storage_path = 'albums/rls-test/m.jpg'; get diagnostics n = row_count;
+    perform set_config('t.editor_sets_caption', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.editor_sets_caption', 'FAIL: ' || sqlerrm, false); end;
+  begin update public.photos set caption_en = repeat('c', 400) where storage_path = 'albums/rls-test/m.jpg'; perform set_config('t.caption_len_enforced', 'FAIL: updated', false);
+  exception when others then perform set_config('t.caption_len_enforced', 'PASS', false); end;
+  begin insert into public.albums (slug, title_en, title_uk, album_date, cover_path) values ('rls-test-album', 'RLS album', 'RLS альбом', '2026-12-01', 'albums/rls-test-album/a.jpg'); perform set_config('t.editor_creates_album', 'PASS', false);
+  exception when others then perform set_config('t.editor_creates_album', 'FAIL: ' || sqlerrm, false); end;
+  begin update public.albums set cover_path = 'albums/../posts/x.jpg' where slug = 'rls-test-album'; get diagnostics n = row_count; perform set_config('t.album_cover_format_enforced', 'FAIL: updated ' || n, false);
+  exception when others then perform set_config('t.album_cover_format_enforced', 'PASS', false); end;
+  begin update public.albums set cover_path = 'https://evil.example/x.jpg' where slug = 'rls-test-album'; perform set_config('t.album_cover_no_external', 'FAIL: updated', false);
+  exception when others then perform set_config('t.album_cover_no_external', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.event_rsvps where user_id <> auth.uid(); perform set_config('t.member_sees_only_own_rsvp', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  begin update public.albums set hidden = false where slug like 'rls-test%'; get diagnostics n = row_count; perform set_config('t.member_cannot_unhide_album', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.member_cannot_unhide_album', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.photos where album_slug = 'rls-test-members-ev'; perform set_config('t.anon_cannot_see_hidden_album_photos', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  select count(*) into n from public.photos where album_slug = 'rls-test' and status = 'approved'; perform set_config('t.anon_sees_public_album_photos', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
+  begin select count(*) into n from public.albums where slug like 'rls-test%'; perform set_config('t.anon_sees_only_public_albums', case when n = 2 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.anon_sees_only_public_albums', 'FAIL: ' || sqlerrm, false); end;
+  begin insert into public.albums (slug, title_en) values ('rls-test-anon-album', 'x'); perform set_config('t.anon_cannot_create_album', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.anon_cannot_create_album', 'PASS', false); end;
+end $$;
+reset role;
+
+do $$ begin
+  perform set_config('t.auto_album_from_event', case when (select title_en || '/' || album_date || '/' || hidden from public.albums where slug = 'rls-test-members-ev') = 'RLS members event/2026-12-10/true' then 'PASS' else 'FAIL: ' || coalesce((select title_en || '/' || album_date || '/' || hidden from public.albums where slug = 'rls-test-members-ev'), 'no album') end, false);
+  perform set_config('t.auto_album_without_event', case when (select not hidden and title_en = '' from public.albums where slug = 'rls-test') then 'PASS' else 'FAIL: no visible album' end, false);
+exception when others then
+  perform set_config('t.auto_album_from_event', 'FAIL: ' || sqlerrm, false);
+  perform set_config('t.auto_album_without_event', 'FAIL: ' || sqlerrm, false);
+end $$;
+
 -- ========== перевірки станом бази ==========
 select set_config('t.user_cannot_escalate_role', case when (select role from public.profiles where id = '00000000-0000-4000-8000-0000000000a1') <> 'admin' then 'PASS' else 'FAIL' end, false);
 select set_config('t.user_cannot_change_email', case when (select email from public.profiles where id = '00000000-0000-4000-8000-0000000000a1') = 'rls-test-user@example.test' then 'PASS' else 'FAIL' end, false);
@@ -341,7 +417,9 @@ commit;
 -- Прибирання: усі тестові дані видаляємо (результати тестів лишаються в змінних сесії)
 delete from public.posts where slug like 'rls-test-%';
 delete from public.events where slug like 'rls-test-%';
-delete from public.photos where album_slug = 'rls-test';
+delete from public.photos where album_slug like 'rls-test%';
+delete from public.event_rsvps where event_slug like 'rls-test%';
+do $$ begin delete from public.albums where slug like 'rls-test%'; exception when undefined_table then null; end $$;
 delete from public.comments where target = 'rls-test';
 delete from public.audit_log where action = 'rls test';
 delete from public.role_invites where email like 'rls-test-%@example.test';
@@ -367,7 +445,11 @@ from unnest(array[
   'user_cannot_call_chat_allow', 'user_cannot_read_chat_usage', 'anon_cannot_call_chat_allow', 'anon_cannot_write_chat_usage', 'service_chat_limit_works',
   'user_cannot_backdate_comment', 'anon_cannot_backdate_review', 'audit_time_from_db', 'anon_review_limit_per_ip', 'ip_limit_ignores_spoofed_header', 'other_ip_not_blocked',
   'anon_cannot_call_form_limit', 'anon_cannot_read_form_usage', 'request_ip_normalised', 'rsvp_slug_format_enforced', 'photo_caption_limited',
-  'feedback_file_fields_required', 'feedback_files_size_limited', 'feedback_quota_allows_normal_use', 'feedback_handled_at_from_db'
+  'feedback_file_fields_required', 'feedback_files_size_limited', 'feedback_quota_allows_normal_use', 'feedback_handled_at_from_db',
+  'member_uploads_to_event_album', 'member_cannot_set_caption', 'member_cannot_create_album', 'editor_reads_rsvps', 'editor_sets_caption', 'caption_len_enforced',
+  'editor_creates_album', 'album_cover_format_enforced', 'album_cover_no_external', 'member_sees_only_own_rsvp', 'member_cannot_unhide_album',
+  'anon_cannot_see_hidden_album_photos', 'anon_sees_public_album_photos', 'anon_sees_only_public_albums', 'anon_cannot_create_album',
+  'auto_album_from_event', 'auto_album_without_event'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,
   coalesce(string_agg(test || ': ' || coalesce(result, 'not run'), '; ') filter (where result is distinct from 'PASS'), 'none') as failures

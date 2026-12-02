@@ -3,20 +3,23 @@
 // Сайт перезбирається автоматично (GitHub Actions за розкладом), тож зміни з адмінки потрапляють сюди.
 import { SUPABASE_URL, SUPABASE_KEY, mediaUrl } from '../lib/supabase-config';
 import { isSlug } from '../lib/safe';
-import { news as staticNews, events as staticEvents, albums as staticAlbums, type Post, type Event, type Album, type Art } from './content';
+import { news as staticNews, events as staticEvents, albums as staticAlbums, type Post, type Event, type Album } from './content';
+import { buildAlbums, type DbAlbumRow, type DbPhotoRow } from '../lib/albums';
 
 // Деплой (REQUIRE_LIVE_DATA=1 у deploy-pages.yml) не публікує сайт на запасних даних: якщо база недоступна,
 // збірка падає, а на GitHub Pages лишається попередня версія з актуальними новинами й подіями.
 // Без цієї змінної (локальна розробка, CI) беремо статичні дані з коду.
 const REQUIRE_LIVE = process.env.REQUIRE_LIVE_DATA === '1';
 
-async function get<T>(path: string): Promise<T[] | null> {
+// optional: таблиця, якої може ще не бути в базі (міграцію застосовують вручну). Без неї (404) збірка не падає.
+async function get<T>(path: string, optional = false): Promise<T[] | null> {
   const table = path.split('?')[0];
   const tries = REQUIRE_LIVE ? 3 : 1;
   let last = '';
   for (let i = 1; i <= tries; i++) {
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) });
+      if (optional && r.status === 404) return null;
       if (!r.ok) throw new Error(`${r.status}`);
       const data: unknown = await r.json();
       if (!Array.isArray(data)) throw new Error('unexpected response');
@@ -33,16 +36,20 @@ async function get<T>(path: string): Promise<T[] | null> {
 
 type DbPost = { slug: string; title_en: string; title_uk: string; excerpt_en: string | null; excerpt_uk: string | null; body_en: string | null; body_uk: string | null; cover_url: string | null; published_at: string };
 type DbEvent = { slug: string; title_en: string; title_uk: string; description_en: string | null; description_uk: string | null; starts_at: string; time_unknown: boolean; location_en: string | null; location_uk: string | null; visibility: 'public' | 'members' };
-type DbPhoto = { album_slug: string; storage_path: string; created_at: string };
+type DbPhoto = DbPhotoRow & { created_at: string };
+type DbAlbum = DbAlbumRow;
 
 const both = (en: string | null, uk: string | null) => ({ en: en || uk || '', uk: uk || en || '' });
 const paras = (t: string | null) => (t ?? '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
 const coverSrc = (u: string | null) => (!u ? undefined : /^https?:/.test(u) ? u : u.startsWith('/') ? u : mediaUrl(u));
 
-const [rawPosts, rawEvents, rawPhotos] = await Promise.all([
+// Фото беремо через select=*, щоб збірка працювала і до міграції 20261203000000 (колонок підписів ще немає).
+// Альбоми прихованих подій і їхні фото анонім не бачить (RLS), тож вони в статичний HTML не потрапляють.
+const [rawPosts, rawEvents, rawPhotos, rawAlbums] = await Promise.all([
   get<DbPost>('posts?select=*&status=eq.published&order=published_at.desc'),
   get<DbEvent>('events?select=*&status=eq.published&visibility=eq.public&order=starts_at'),
-  get<DbPhoto>('photos?select=album_slug,storage_path,created_at&status=eq.approved&order=created_at'),
+  get<DbPhoto>('photos?select=*&status=eq.approved&order=created_at'),
+  get<DbAlbum>('albums?select=*', true),
 ]);
 
 // slug стає адресою статичної сторінки: запис з некоректним slug пропускаємо, щоб він не зламав збірку
@@ -56,6 +63,7 @@ const valid = <T extends { slug: string }>(list: T[] | null, what: string) => {
 const dbPosts = valid(rawPosts, 'новини');
 const dbEvents = valid(rawEvents, 'події');
 const dbPhotos = rawPhotos?.filter((p) => isSlug(p.album_slug) && p.storage_path.startsWith('albums/') && !p.storage_path.includes('..')) ?? null;
+const dbAlbums = valid(rawAlbums, 'альбоми');
 
 // ---------- новини ----------
 function mapPost(p: DbPost): Post {
@@ -100,14 +108,9 @@ export const events: Event[] = (fromDb ? [...fromDb, ...staticEvents.filter((s) 
   .filter((e) => e.visibility === 'public')
   .sort((a, b) => a.start.localeCompare(b.start));
 
-// ---------- альбоми: статичні + схвалені фото з бази ----------
-const extra = (slug: string): Art[] => (dbPhotos ?? []).filter((p) => p.album_slug === slug).map((p) => ({ seed: p.storage_path, motif: 'event', src: mediaUrl(p.storage_path) }));
-const albumList: Album[] = staticAlbums.map((a) => ({ ...a, photos: [...a.photos, ...extra(a.slug)] }));
-// Фото до події без статичного альбому створюють новий альбом
-for (const slug of new Set((dbPhotos ?? []).map((p) => p.album_slug))) {
-  if (albumList.some((a) => a.slug === slug)) continue;
-  const ev = events.find((e) => e.slug === slug);
-  if (!ev) continue;
-  albumList.push({ slug, title: ev.title, date: ev.start.slice(0, 10), eventSlug: slug, photos: extra(slug) });
-}
-export const albums: Album[] = albumList.sort((a, b) => b.date.localeCompare(a.date));
+// ---------- альбоми: код + таблиця albums + схвалені фото з бази (логіка в src/lib/albums.ts) ----------
+// Альбом показується, якщо в ньому є фото і відома назва (з бази, з коду або з події з тим самим slug).
+const built = buildAlbums({ code: staticAlbums, rows: dbAlbums, photos: dbPhotos, events, mediaUrl, warn: (m) => console.warn(`[live] ${m}`) });
+export const albums: Album[] = built.albums;
+// Альбоми з адмінки без фото: на сайті їх не видно, але члени клубу можуть завантажити в них фото в кабінеті.
+export const emptyAlbums = built.empty;

@@ -23,7 +23,9 @@ export type FeedbackStatus = 'new' | 'in_progress' | 'done' | 'declined';
 export type { FeedbackFile };
 export type DbFeedback = { id: string; kind: FeedbackKind; page: string | null; message: string; name: string | null; email: string | null; files: FeedbackFile[]; consent_publish: boolean;
   author_id: string | null; status: FeedbackStatus; admin_note: string | null; handled_name: string | null; handled_at?: string | null; created_at: string; updated_at: string };
-export type DbPhoto = { id: string; album_slug: string; storage_path: string; caption: string | null; status: Status; created_at: string; uploaded_by: string | null };
+export type DbPhoto = { id: string; album_slug: string; storage_path: string; caption: string | null; caption_en?: string | null; caption_uk?: string | null; status: Status; created_at: string; uploaded_by: string | null };
+export type DbAlbum = { slug: string; title_en: string; title_uk: string; album_date: string | null; event_slug: string | null; cover_path: string | null; hidden: boolean; updated_at?: string };
+export type Rsvp = { event_slug: string; user_id: string; going: boolean };
 
 const rank: Record<Role, number> = { user: 0, member: 1, editor: 2, admin: 3 };
 export const can = {
@@ -252,6 +254,12 @@ export async function setPhotoStatus(id: string, status: Status) {
   if (error) throw error;
   await log(`photo ${id.slice(0, 8)}: ${status}`);
 }
+// Підпис до фото двома мовами (міграція 20261203000000_albums_captions.sql). Порожній рядок = без підпису.
+export async function setPhotoCaption(id: string, en: string, uk: string) {
+  const { error } = await sb.from('photos').update({ caption_en: en.trim() || null, caption_uk: uk.trim() || null }).eq('id', id);
+  if (error) throw error;
+  await log(`photo ${id.slice(0, 8)}: caption`);
+}
 export async function deletePhoto(ph: DbPhoto) {
   await sb.storage.from(MEDIA_BUCKET).remove([ph.storage_path]);
   const { error } = await sb.from('photos').delete().eq('id', ph.id);
@@ -259,6 +267,27 @@ export async function deletePhoto(ph: DbPhoto) {
   await log(`deleted photo ${ph.id.slice(0, 8)}`);
 }
 export { mediaUrl };
+
+// ---------- альбоми (редактори) ----------
+// Кидає помилку з кодом PGRST205, якщо таблиці ще немає (міграція не застосована): адмінка показує підказку.
+export async function allAlbums() {
+  const { data, error } = await sb.from('albums').select('*').order('album_date', { ascending: false, nullsFirst: true });
+  if (error) throw error;
+  return (data ?? []) as DbAlbum[];
+}
+export async function saveAlbum(a: Omit<DbAlbum, 'updated_at'>, isNew: boolean) {
+  const q = isNew ? sb.from('albums').insert(a) : sb.from('albums').update(a).eq('slug', a.slug);
+  const { error } = await q;
+  if (error) throw error;
+  await log(`${isNew ? 'created' : 'updated'} album "${a.title_en || a.title_uk || a.slug}"${a.hidden ? ' (hidden)' : ''}`);
+}
+
+// ---------- «хто буде» (редактори читають усі позначки, RLS «rsvp: editors read») ----------
+export async function allRsvps() {
+  const { data, error } = await sb.from('event_rsvps').select('event_slug,user_id,going').eq('going', true);
+  if (error) throw error;
+  return (data ?? []) as Rsvp[];
+}
 
 // ---------- побажання до сайту ----------
 // Надіслати може будь-хто; файли лише після входу: вони лягають у приватний бакет у папку акаунта (<uid>/...).

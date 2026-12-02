@@ -151,3 +151,15 @@ test('анонім не має доступу до лімітів форм', asy
     assert.ok(f.status >= 400, `${fn} доступна аноніму (${f.status})`);
   }
 });
+
+// Альбоми (міграція 20261203000000_albums_captions.sql): анонім бачить лише неприховані і нічого не змінює.
+// До міграції таблиці немає (404): тест перевіряє лише запис.
+test('анонім не бачить прихованих альбомів і не змінює альбоми', async () => {
+  const r = await rows('albums?select=slug,hidden');
+  if (r.status === 200) assert.ok(r.data.every((a) => a.hidden === false), 'аноніму видно прихований альбом');
+  const ins = await rest('albums', { method: 'POST', body: JSON.stringify({ slug: 'ci-test', title_en: 'x' }) });
+  assert.ok(!ins.ok, `альбом створено: ${ins.status}`);
+  const upd = await rest('albums?slug=neq.__none__', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ hidden: false }) });
+  const changed = upd.ok ? await upd.json() : [];
+  assert.equal(changed.length, 0, 'аноніму вдалося змінити альбом');
+});

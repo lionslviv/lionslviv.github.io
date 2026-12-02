@@ -24,9 +24,12 @@ const ratios = ['4 / 3', '3 / 4', '1 / 1', '4 / 3', '3 / 2', '4 / 5'];
     {a.note && <p class="panel mb-6 max-w-[70ch] p-5 text-[15px]">{tr(lang, a.note)}</p>}
     <div class="columns-2 gap-3 md:columns-3 [&>*]:mb-3" data-gallery>
       {a.photos.map((p, i) => (
-        <button type="button" class="block w-full overflow-hidden rounded-2xl focus-visible:outline-offset-2" data-index={i} aria-label={s(`Open photo ${i + 1} of ${a.photos.length}`, `Відкрити фото ${i + 1} з ${a.photos.length}`)}>
-          <Photo art={p} alt={`${title}, ${s('photo', 'фото')} ${i + 1}`} ratio={p.w && p.h ? `${p.w} / ${p.h}` : ratios[i % ratios.length]} class="transition-transform duration-500 hover:scale-[1.02]" />
-        </button>
+        <figure class="break-inside-avoid">
+          <button type="button" class="block w-full overflow-hidden rounded-2xl focus-visible:outline-offset-2" data-index={i} data-caption={p.caption ? tr(lang, p.caption) : undefined} aria-label={s(`Open photo ${i + 1} of ${a.photos.length}`, `Відкрити фото ${i + 1} з ${a.photos.length}`)}>
+            <Photo art={p} alt={p.caption ? tr(lang, p.caption) : `${title}, ${s('photo', 'фото')} ${i + 1}`} ratio={p.w && p.h ? `${p.w} / ${p.h}` : ratios[i % ratios.length]} class="transition-transform duration-500 hover:scale-[1.02]" />
+          </button>
+          {p.caption && <figcaption class="t-small mt-2 px-1">{tr(lang, p.caption)}</figcaption>}
+        </figure>
       ))}
     </div>
     <p class="t-small mt-6">{s('Photos are published with the consent of the people in them. Want a photo of yourself removed? Write to us via the Contact page.', 'Фото публікуються зі згоди людей у кадрі. Хочете прибрати фото, на якому ви є? Напишіть нам через сторінку «Контакти».')}</p>
@@ -69,7 +72,8 @@ const ratios = ['4 / 3', '3 / 4', '1 / 1', '4 / 3', '3 / 2', '4 / 5'];
         ph.style.aspectRatio = '3 / 2'; ph.classList.remove('hover:scale-[1.02]');
         stage.replaceChildren(ph);
       }
-      caption.textContent = ct().photoOf(idx + 1, items.length);
+      const text = items[idx].dataset.caption;
+      caption.textContent = text ? `${text} · ${ct().photoOf(idx + 1, items.length)}` : ct().photoOf(idx + 1, items.length);
     };
     const open = (i: number) => { opener = document.activeElement as HTMLElement; show(i); lb.dataset.open = 'true'; document.body.style.overflow = 'hidden'; lb.querySelector<HTMLElement>('[data-lb-close]')!.focus(); };
     const close = () => { lb.dataset.open = 'false'; document.body.style.overflow = ''; opener?.focus(); };

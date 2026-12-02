@@ -1,4 +1,5 @@
 // Рядки для клієнтських скриптів. Мова береться з <html lang>.
+import { ukPlural } from '../i18n';
 export type CLang = 'en' | 'uk';
 export const clang = (): CLang => (document.documentElement.lang === 'uk' ? 'uk' : 'en');
 export const cprefix = () => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${clang() === 'uk' ? '/uk' : ''}`;
@@ -48,6 +49,20 @@ const en = {
     newPost: 'New post', editing: 'Editing', newEvent: 'New event', editingEvent: 'Editing event', roleOf: 'Role', you: 'you', saved: 'Saved.', error: 'Error',
     liveNote: 'Changes appear on news and events lists right away; full pages update within 30 minutes.',
     album: 'Album',
+    al: {
+      missing: 'The albums table is not in the database yet: apply the migration 20261203000000_albums_captions.sql. Until then albums are built from events.',
+      newAlbum: 'New album', editing: 'Editing album', needTitle: 'Add a title in at least one language and a date.',
+      saved: 'Album saved. The gallery on the website updates within 30 minutes.', badSlug: 'Web address: Latin letters, digits and hyphens only.',
+      exists: 'An album with this web address already exists: open it from the list.',
+      hidden: 'hidden', auto: 'created automatically', code: 'from the website code', noRow: 'not saved yet', noPhotos: 'no photos yet', noTitle: 'title needed',
+      photos: (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`, pending: (n: number) => `${n} awaiting moderation`,
+      cover: 'Cover', coverAuto: 'First photo', coverNone: 'Published photos of this album will appear here.', empty: 'No albums yet.',
+    },
+    cap: { en: 'Caption, English', uk: 'Caption, Ukrainian', save: 'Save caption' },
+    rs: {
+      empty: 'Nobody has marked “I’m going” yet.', going: (n: number) => `${n} going`, past: 'already took place', unknown: 'event not found',
+      copy: 'Copy list', copied: 'List copied.', error: 'Could not load the list',
+    },
     fb: {
       kinds: { idea: 'idea', bug: 'error', materials: 'materials', other: 'other' } as Record<string, string>,
       st: { new: 'new', in_progress: 'in progress', done: 'done', declined: 'declined' } as Record<string, string>,
@@ -108,6 +123,20 @@ const uk: D = {
     newPost: 'Нова публікація', editing: 'Редагування', newEvent: 'Нова подія', editingEvent: 'Редагування події', roleOf: 'Роль', you: 'ви', saved: 'Збережено.', error: 'Помилка',
     liveNote: 'Зміни одразу видно в списках новин і подій; повні сторінки оновлюються протягом 30 хвилин.',
     album: 'Альбом',
+    al: {
+      missing: 'Таблиці альбомів ще немає в базі: застосуйте міграцію 20261203000000_albums_captions.sql. Доти альбоми будуються з подій.',
+      newAlbum: 'Новий альбом', editing: 'Редагування альбому', needTitle: 'Додайте назву хоча б однією мовою і дату.',
+      saved: 'Альбом збережено. Галерея на сайті оновиться протягом 30 хвилин.', badSlug: 'Адреса: лише латинські літери, цифри й дефіс.',
+      exists: 'Альбом із такою адресою вже є: відкрийте його зі списку.',
+      hidden: 'приховано', auto: 'створено автоматично', code: 'з коду сайту', noRow: 'ще не збережено', noPhotos: 'фото ще немає', noTitle: 'потрібна назва',
+      photos: (n: number) => `${n} фото`, pending: (n: number) => `${n} фото чекає перевірки`,
+      cover: 'Обкладинка', coverAuto: 'Перше фото', coverNone: 'Тут з’являться опубліковані фото цього альбому.', empty: 'Альбомів ще немає.',
+    },
+    cap: { en: 'Підпис англійською', uk: 'Підпис українською', save: 'Зберегти підпис' },
+    rs: {
+      empty: 'Ще ніхто не позначив «Я буду».', going: (n: number) => `Буде ${n} ${ukPlural(n, 'людина', 'людини', 'людей')}`, past: 'уже відбулася', unknown: 'подію не знайдено',
+      copy: 'Скопіювати список', copied: 'Список скопійовано.', error: 'Не вдалося завантажити список',
+    },
     fb: {
       kinds: { idea: 'ідея', bug: 'помилка', materials: 'матеріали', other: 'інше' },
       st: { new: 'нове', in_progress: 'у роботі', done: 'виконано', declined: 'відхилено' },

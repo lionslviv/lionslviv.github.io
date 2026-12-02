@@ -7,6 +7,7 @@ import { esc, fold, icsEvent } from '../src/lib/ics.ts';
 import { inlineHashes, policy } from '../scripts/csp.mjs';
 import { htmlToText, pageFromHtml } from '../scripts/chat-knowledge.mjs';
 import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
+import { buildAlbums } from '../src/lib/albums.ts';
 import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock } from '../supabase/functions/chat/lib.ts';
 
 const O = 'https://lionslviv.github.io';
@@ -294,4 +295,50 @@ test('чат: мова відповіді за мовою запитання, а
   assert.match(body.system[2].text, /Answer in Ukrainian only/);
   assert.match(body.system[0].text, /final instruction/);
   assert.match(body.system[1].text, /Третя зустріч/, 'зміст сайту мовою запитання');
+});
+
+// ---------- альбоми галереї ----------
+const media = (p) => `https://cdn.test/${p}`;
+const codeAlbum = { slug: 'persha-zustrich', title: { en: 'First meeting', uk: 'Перша зустріч' }, date: '2026-11-05', eventSlug: 'persha-zustrich', photos: [{ seed: 'p-01', src: '/gallery/persha-zustrich/01.jpg' }, { seed: 'p-02', src: '/gallery/persha-zustrich/02.jpg' }] };
+const meeting = { slug: 'zustrich-2026-12-17', title: { en: 'Club meeting', uk: 'Зустріч клубу' }, start: '2026-12-17T18:00:00+02:00' };
+
+test('альбом події створюється з фото, назва й дата з події', () => {
+  const { albums } = buildAlbums({ code: [], rows: null, photos: [{ album_slug: meeting.slug, storage_path: 'albums/zustrich-2026-12-17/a.jpg' }], events: [meeting], mediaUrl: media });
+  assert.equal(albums.length, 1);
+  assert.deepEqual(albums[0].title, meeting.title);
+  assert.equal(albums[0].date, '2026-12-17');
+  assert.equal(albums[0].eventSlug, meeting.slug);
+  assert.equal(albums[0].photos[0].src, 'https://cdn.test/albums/zustrich-2026-12-17/a.jpg');
+});
+
+test('назва, дата й обкладинка з бази мають пріоритет над кодом', () => {
+  const { albums } = buildAlbums({ code: [codeAlbum], rows: [{ slug: 'persha-zustrich', title_en: 'Our first meeting', title_uk: '', album_date: '2026-11-06', event_slug: null, cover_path: '/gallery/persha-zustrich/02.jpg' }], photos: [], events: [], mediaUrl: media });
+  assert.deepEqual(albums[0].title, { en: 'Our first meeting', uk: 'Our first meeting' });
+  assert.equal(albums[0].date, '2026-11-06');
+  assert.equal(albums[0].cover?.seed, 'p-02');
+});
+
+test('обкладинка, якої немає серед фото альбому, не використовується', () => {
+  const { albums } = buildAlbums({ code: [codeAlbum], rows: [{ slug: 'persha-zustrich', title_en: '', title_uk: '', album_date: null, event_slug: null, cover_path: 'albums/persha-zustrich/deleted.jpg' }], photos: [], events: [], mediaUrl: media });
+  assert.equal(albums[0].cover, undefined);
+  assert.deepEqual(albums[0].title, codeAlbum.title);
+});
+
+test('підписи до фото: обидві мови, порожній підпис не створюється', () => {
+  const { albums } = buildAlbums({ code: [], rows: null, events: [meeting], mediaUrl: media, photos: [
+    { album_slug: meeting.slug, storage_path: 'albums/m/a.jpg', caption_en: ' Dinner ', caption_uk: null },
+    { album_slug: meeting.slug, storage_path: 'albums/m/b.jpg', caption_en: '  ', caption_uk: '' },
+  ] });
+  assert.deepEqual(albums[0].photos[0].caption, { en: 'Dinner', uk: 'Dinner' });
+  assert.equal(albums[0].photos[1].caption, undefined);
+});
+
+test('альбом без назви пропускається, альбом без фото йде в порожні', () => {
+  const warns = [];
+  const r = buildAlbums({ code: [], events: [], mediaUrl: media, warn: (m) => warns.push(m),
+    rows: [{ slug: 'proiekt', title_en: 'Project', title_uk: 'Проєкт', album_date: '2027-01-10', event_slug: null, cover_path: null }],
+    photos: [{ album_slug: 'bez-nazvy', storage_path: 'albums/bez-nazvy/a.jpg' }] });
+  assert.equal(r.albums.length, 0);
+  assert.deepEqual(r.empty.map((a) => a.slug), ['proiekt']);
+  assert.equal(warns.length, 1);
 });

@@ -1,19 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { events, albums } from '../../data/live';
+import { events, albums, emptyAlbums } from '../../data/live';
 import { langPaths, langOf, lp, tr, t } from '../../i18n';
 import { dateLong } from '../../lib/format';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
 const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
-// Куди можна додати фото: альбоми і події, що вже відбулися (майбутні з'являться після чергової збірки).
+// Куди можна додати фото: альбоми (також створені в адмінці, поки без фото) і події, що вже відбулися (майбутні з'являться після чергової збірки).
 // Дата в назві потрібна, бо регулярні зустрічі мають однакову назву.
 const now = Date.now();
 const targets = [
-  ...albums.map((a) => ({ slug: a.slug, title: `${tr(lang, a.title)}, ${dateLong(a.date, lang)}` })),
+  ...[...albums, ...emptyAlbums].sort((a, b) => b.date.localeCompare(a.date)).map((a) => ({ slug: a.slug, title: `${tr(lang, a.title)}, ${dateLong(a.date, lang)}` })),
   ...events
-    .filter((e) => !albums.some((a) => a.slug === e.slug) && new Date(e.start).getTime() <= now)
+    .filter((e) => !albums.some((a) => a.slug === e.slug) && !emptyAlbums.some((a) => a.slug === e.slug) && new Date(e.start).getTime() <= now)
     .sort((a, b) => b.start.localeCompare(a.start))
     .map((e) => ({ slug: e.slug, title: `${tr(lang, e.title)}, ${dateLong(e.start, lang)}` })),
 ];

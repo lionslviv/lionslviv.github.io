@@ -10,6 +10,7 @@ const tabs = [
   ['posts', T.nav.news],
   ['events', T.nav.events],
   ['moderation', s('Moderation', 'Модерація')],
+  ['albums', s('Albums', 'Альбоми')],
   ['requests', s('Requests', 'Заявки')],
   ['feedback', s('Feedback', 'Побажання')],
   ['members', T.nav.members],
@@ -17,8 +18,13 @@ const tabs = [
 ];
 const inp = 'input';
 import { analytics } from '../../../data/site';
-import { members } from '../../../data/content';
+import { members, albums as codeAlbums } from '../../../data/content';
+import { events as siteEvents } from '../../../data/live';
 const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, name: lang === 'uk' ? m.name.uk : m.name.en }));
+// Для вкладки «Альбоми» і списку «Хто буде»: альбоми з коду (з їхніми фото) і події сайту, зокрема регулярні зустрічі з коду,
+// яких немає в таблиці events. Події лише для членів клубу адмінка бере з бази.
+const codeAlbumData = codeAlbums.map((a) => ({ slug: a.slug, title_en: a.title.en, title_uk: a.title.uk, date: a.date, event_slug: a.eventSlug ?? null, photos: a.photos.filter((p) => p.src).map((p) => p.src) }));
+const siteEventData = siteEvents.map((e) => ({ slug: e.slug, title_en: e.title.en, title_uk: e.title.uk, starts_at: e.start }));
 ---
 <Base title={T.admin} noindex>
   <section class="wrap pb-24 pt-10" data-admin>
@@ -103,6 +109,12 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
 
       <!-- Події -->
       <div class="mt-10 grid gap-10 xl:grid-cols-[1.4fr_1fr]" data-pane="events" hidden>
+        <div class="xl:col-span-2" data-site-events={JSON.stringify(siteEventData)}>
+          <h2 class="t-h3">{s('Who is coming', 'Хто буде')}</h2>
+          <p class="mt-2 max-w-[70ch] text-soft">{s('Club members mark “I’m going” on the event page. Here are upcoming events and those of the last 30 days.', 'Члени клубу позначають «Я буду» на сторінці події. Тут майбутні події і ті, що відбулися за останні 30 днів.')}</p>
+          <p class="t-small mt-2" role="status" data-rs-note></p>
+          <ul class="mt-5 grid gap-4 md:grid-cols-2" data-rsvps></ul>
+        </div>
         <form class="panel grid gap-5 p-5 sm:p-8" data-event-form novalidate>
           <input type="hidden" name="id" />
           <h2 class="t-h3" data-event-title>{s('New event', 'Нова подія')}</h2>
@@ -136,9 +148,37 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
 
       <!-- Модерація -->
       <div class="mt-10 grid gap-12" data-pane="moderation" hidden>
-        <div><h2 class="t-h3">{s('Photos', 'Фото')}</h2><ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-mod-photos></ul></div>
+        <div><h2 class="t-h3">{s('Photos', 'Фото')}</h2><ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-mod-photos></ul></div>
         <div><h2 class="t-h3">{T.comments.title}</h2><ul class="mt-5 grid gap-3" data-mod-comments></ul></div>
         <div><h2 class="t-h3">{T.nav.reviews}</h2><ul class="mt-5 grid gap-3" data-mod-reviews></ul></div>
+      </div>
+
+      <!-- Альбоми -->
+      <div class="mt-10 grid gap-10 xl:grid-cols-[1.2fr_1fr]" data-pane="albums" hidden data-code-albums={JSON.stringify(codeAlbumData)}>
+        <form class="panel grid gap-5 p-5 sm:p-8" data-album-form novalidate>
+          <input type="hidden" name="is_new" value="1" />
+          <h2 class="t-h3" data-album-title>{s('New album', 'Новий альбом')}</h2>
+          <p class="t-small">{s('An album for an event is created automatically when you publish its first photo. Here you can name it, set the date and cover, hide it, or create an album for a project without an event.', 'Альбом події створюється автоматично, коли ви публікуєте перше фото з неї. Тут можна змінити назву, дату й обкладинку, приховати альбом або створити альбом для проєкту без події.')}</p>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div class="field"><label for="al-ten">{s('Title, English', 'Назва англійською')}</label><input id="al-ten" name="title_en" class={inp} maxlength="160" /></div>
+            <div class="field"><label for="al-tuk">{s('Title, Ukrainian', 'Назва українською')}</label><input id="al-tuk" name="title_uk" class={inp} maxlength="160" /></div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-3">
+            <div class="field"><label for="al-date">{s('Date', 'Дата')}</label><input id="al-date" name="album_date" type="date" class={inp} /></div>
+            <div class="field"><label for="al-ev">{s('Event', 'Подія')}</label><select id="al-ev" name="event_slug" class="select" data-album-events></select></div>
+            <div class="field"><label for="al-slug">{s('Web address (slug)', 'Адреса сторінки (slug)')}</label><input id="al-slug" name="slug" class={inp} pattern="[a-z0-9-]+" placeholder="auto" /></div>
+          </div>
+          <label class="flex items-center gap-3 text-[15px]"><input type="checkbox" name="hidden" class="h-5 w-5" /> {s('Hide from the website (the album and its photos)', 'Приховати на сайті (альбом і його фото)')}</label>
+          <fieldset class="grid gap-3"><legend class="mb-2 text-[15px] font-[640]">{s('Cover', 'Обкладинка')}</legend>
+            <ul class="flex flex-wrap gap-3" data-album-covers></ul>
+          </fieldset>
+          <div class="flex flex-wrap gap-3">
+            <button class="btn btn-blue" type="submit">{s('Save album', 'Зберегти альбом')}</button>
+            <button class="btn btn-ghost" type="reset">{s('Clear', 'Очистити')}</button>
+          </div>
+          <p class="text-[15px]" role="status" data-album-status></p>
+        </form>
+        <div><h2 class="t-h3">{s('Albums', 'Альбоми')}</h2><p class="t-small mt-2" role="status" data-al-note></p><ul class="mt-5 grid gap-3" data-album-list></ul></div>
       </div>
 
       <!-- Заявки -->
@@ -252,6 +292,133 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
           <button type="button" class="btn btn-ghost btn-sm" data-del-event="${e.id}">${L().del}</button>
         </div>
       </li>`).join('') || empty(L().eventsEmpty);
+    await renderRsvps();
+  }
+
+  // ---------- події сайту, альбоми з коду ----------
+  type CodeAlbum = { slug: string; title_en: string; title_uk: string; date: string; event_slug: string | null; photos: string[] };
+  type SiteEvent = { slug: string; title_en: string; title_uk: string; starts_at: string };
+  const dataOf = <T,>(sel: string, key: string): T[] => { try { return JSON.parse(document.querySelector<HTMLElement>(sel)?.dataset[key] || '[]') as T[]; } catch { return []; } };
+  const assetUrl = (src: string) => (/^https?:/.test(src) ? src : src.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${src}` : A.mediaUrl(src));
+  // Усі відомі події: з сайту (зокрема регулярні зустрічі з коду) і з бази (зокрема чернетки й події для членів клубу)
+  function eventIndex() {
+    const m = new Map<string, { title: string; starts_at: string }>();
+    for (const e of dataOf<SiteEvent>('[data-site-events]', 'siteEvents')) m.set(e.slug, { title: pick(e as never, 'title'), starts_at: e.starts_at });
+    for (const e of eventsCache) m.set(e.slug, { title: pick(e as never, 'title'), starts_at: e.starts_at });
+    return m;
+  }
+
+  // ---------- хто буде ----------
+  const rsvpTexts = new Map<string, string>();
+  async function renderRsvps() {
+    const note = $('[data-rs-note]'); note.textContent = '';
+    let rs: A.Rsvp[] = []; let people: A.Profile[] = [];
+    try { [rs, people] = await Promise.all([A.allRsvps(), A.profiles()]); }
+    catch (err) { note.textContent = `${L().rs.error}: ${(err as Error).message}`; return; }
+    const ev = eventIndex(); const byId = new Map(people.map((p) => [p.id, p]));
+    const from = Date.now() - 30 * 86400_000;
+    const groups = new Map<string, A.Profile[]>();
+    for (const r of rs) { const p = byId.get(r.user_id); if (p) groups.set(r.event_slug, [...(groups.get(r.event_slug) ?? []), p]); }
+    const items = [...groups].map(([slug, list]) => ({ slug, e: ev.get(slug), list: list.sort((a, b) => A.displayName(a).localeCompare(A.displayName(b))) }))
+      .filter((x) => !x.e || new Date(x.e.starts_at).getTime() >= from)
+      .sort((a, b) => (a.e?.starts_at ?? '9').localeCompare(b.e?.starts_at ?? '9'));
+    rsvpTexts.clear();
+    $('[data-rsvps]').innerHTML = items.map((x) => {
+      const when = x.e ? cfmt(x.e.starts_at, { dateStyle: 'medium' }) : '';
+      const past = x.e && new Date(x.e.starts_at).getTime() < Date.now();
+      rsvpTexts.set(x.slug, [`${x.e?.title || x.slug}${when ? `, ${when}` : ''}: ${L().rs.going(x.list.length)}`, ...x.list.map((p, i) => `${i + 1}. ${A.displayName(p)}${p.email ? ` (${p.email})` : ''}`)].join('\n'));
+      return `<li class="panel p-5">
+        <div class="flex flex-wrap items-center gap-2"><span class="badge badge-blue">${A.esc(L().rs.going(x.list.length))}</span>${past ? `<span class="badge">${L().rs.past}</span>` : ''}<span class="t-small">${A.esc(when)}</span></div>
+        <p class="mt-2 text-[17px] font-[640]">${A.esc(x.e?.title || `${x.slug} (${L().rs.unknown})`)}</p>
+        <ol class="mt-3 grid gap-1 text-[15px]">${x.list.map((p) => `<li>${A.esc(A.displayName(p))}${p.email ? ` <span class="t-small">${A.esc(p.email)}</span>` : ''}</li>`).join('')}</ol>
+        <button type="button" class="btn btn-ghost btn-sm mt-4" data-rs-copy="${A.esc(x.slug)}">${L().rs.copy}</button>
+      </li>`;
+    }).join('') || empty(L().rs.empty);
+  }
+
+  // ---------- альбоми ----------
+  type AlbumView = { slug: string; row?: A.DbAlbum; code?: CodeAlbum; photos: { path: string; url: string }[]; pending: number; title: string; date: string | null; eventSlug: string };
+  let albumRows: A.DbAlbum[] = [];
+  let albumsReady = true;
+  let albumViewsCache: AlbumView[] = [];
+  function albumViews(): AlbumView[] {
+    const code = dataOf<CodeAlbum>('[data-pane="albums"]', 'codeAlbums'); const ev = eventIndex();
+    const slugs = new Set([...albumRows.map((a) => a.slug), ...code.map((a) => a.slug), ...photosCache.map((p) => p.album_slug)]);
+    return [...slugs].map((slug) => {
+      const row = albumRows.find((a) => a.slug === slug); const c = code.find((a) => a.slug === slug);
+      const published = photosCache.filter((p) => p.album_slug === slug && p.status === 'approved').map((p) => ({ path: p.storage_path, url: A.mediaUrl(p.storage_path) }));
+      const photos = [...(c?.photos ?? []).map((src) => ({ path: src, url: assetUrl(src) })), ...published];
+      const eventSlug = row?.event_slug || c?.event_slug || (ev.has(slug) ? slug : '');
+      const e = ev.get(eventSlug);
+      const title = (row ? pick(row as never, 'title') : '') || (c ? pick(c as never, 'title') : '') || e?.title || '';
+      const date = row?.album_date || c?.date || (e ? kyivParts(e.starts_at).date : null);
+      return { slug, row, code: c, photos, pending: photosCache.filter((p) => p.album_slug === slug && p.status === 'pending').length, title, date, eventSlug };
+    }).sort((a, b) => (b.date ?? '9999').localeCompare(a.date ?? '9999'));
+  }
+
+  async function renderAlbums() {
+    const note = $('[data-al-note]'); note.textContent = '';
+    const [rows, ps] = await Promise.all([
+      A.allAlbums().then((r) => { albumsReady = true; return r; }).catch((err) => {
+        albumsReady = false; const code = (err as { code?: string }).code;
+        note.textContent = code === 'PGRST205' || code === '42P01' ? L().al.missing : `${L().error}: ${(err as Error).message}`;
+        return [] as A.DbAlbum[];
+      }),
+      A.allPhotos(),
+    ]);
+    albumRows = rows; photosCache = ps;
+    albumViewsCache = albumViews();
+    $<HTMLFormElement>('[data-album-form]').querySelectorAll<HTMLButtonElement>('button[type="submit"]').forEach((b) => (b.disabled = !albumsReady));
+    // Форма нового альбому: оновлюємо списки подій і фото, не стираючи введене
+    if (!$<HTMLInputElement>('[data-album-form] [name="slug"]').readOnly) { fillAlbumEvents($<HTMLSelectElement>('[data-album-events]').value); fillAlbumCovers(null); }
+    $('[data-album-list]').innerHTML = albumViewsCache.map((v) => {
+      const cover = v.photos.find((p) => p.path === v.row?.cover_path) ?? v.photos[0];
+      const badges = [
+        v.row?.hidden ? `<span class="badge badge-gold">${L().al.hidden}</span>` : '',
+        !v.title ? `<span class="badge badge-gold">${L().al.noTitle}</span>` : '',
+        v.code ? `<span class="badge">${L().al.code}</span>` : !v.row ? `<span class="badge">${L().al.noRow}</span>` : '',
+      ].join('');
+      return `<li class="flex gap-4 rounded-2xl border border-[var(--line)] p-3 sm:p-4">
+        ${cover ? `<img src="${A.esc(cover.url)}" alt="" loading="lazy" class="h-20 w-24 shrink-0 rounded-xl object-cover" />` : '<div class="h-20 w-24 shrink-0 rounded-xl bg-[var(--bg-alt)]"></div>'}
+        <div class="min-w-0">
+          <p class="text-[17px] font-[640]">${A.esc(v.title || v.slug)}</p>
+          <p class="t-small">${v.date ? cfmt(`${v.date}T12:00:00Z`) : ''}${v.date ? ', ' : ''}${v.photos.length ? L().al.photos(v.photos.length) : L().al.noPhotos}${v.pending ? `, ${L().al.pending(v.pending)}` : ''}</p>
+          <div class="mt-1 flex flex-wrap gap-1.5">${badges}</div>
+          <button type="button" class="btn btn-quiet btn-sm mt-2" data-edit-album="${A.esc(v.slug)}" ${albumsReady ? '' : 'disabled'}>${L().edit}</button>
+        </div>
+      </li>`;
+    }).join('') || empty(L().al.empty);
+  }
+
+  function fillAlbumEvents(selected: string) {
+    const ev = [...eventIndex()].sort((a, b) => b[1].starts_at.localeCompare(a[1].starts_at));
+    $('[data-album-events]').innerHTML = `<option value="">${clang() === 'uk' ? 'без події' : 'no event'}</option>` +
+      ev.map(([slug, e]) => `<option value="${A.esc(slug)}" ${slug === selected ? 'selected' : ''}>${A.esc(e.title)}, ${cfmt(e.starts_at, { dateStyle: 'medium' })}</option>`).join('');
+  }
+  function fillAlbumCovers(v: AlbumView | null) {
+    const cur = v?.row?.cover_path ?? '';
+    const photos = v?.photos ?? [];
+    $('[data-album-covers]').innerHTML = photos.length ? [
+      `<li><label class="flex h-24 w-28 cursor-pointer items-center justify-center rounded-xl border border-[var(--line)] p-2 text-center text-[14px]"><input type="radio" name="cover_path" value="" class="mr-2" ${cur && photos.some((p) => p.path === cur) ? '' : 'checked'} />${L().al.coverAuto}</label></li>`,
+      ...photos.map((p, i) => `<li><label class="block cursor-pointer"><input type="radio" name="cover_path" value="${A.esc(p.path)}" class="peer sr-only" ${p.path === cur ? 'checked' : ''} /><img src="${A.esc(p.url)}" alt="${A.esc(`${L().al.cover} ${i + 1}`)}" loading="lazy" class="h-24 w-28 rounded-xl object-cover outline outline-2 outline-offset-2 outline-transparent peer-checked:outline-[var(--accent)] peer-focus-visible:outline-[var(--accent)]" /></label></li>`),
+    ].join('') : `<li class="t-small">${L().al.coverNone}</li>`;
+  }
+  function fillAlbumForm(v: AlbumView | null) {
+    const f = $<HTMLFormElement>('[data-album-form]');
+    resetQuietly(f);
+    const set = (k: string, val: string) => ((f.elements.namedItem(k) as HTMLInputElement).value = val);
+    set('is_new', v?.row ? '' : '1');
+    set('slug', v?.slug ?? ''); (f.elements.namedItem('slug') as HTMLInputElement).readOnly = !!v;
+    // Назви: з бази, інакше з коду, інакше з події: редактор бачить, що буде на сайті, і може змінити
+    const evSrc = v ? eventsCache.find((x) => x.slug === v.eventSlug) ?? dataOf<SiteEvent>('[data-site-events]', 'siteEvents').find((x) => x.slug === v.eventSlug) : undefined;
+    set('title_en', v?.row?.title_en || v?.code?.title_en || evSrc?.title_en || '');
+    set('title_uk', v?.row?.title_uk || v?.code?.title_uk || evSrc?.title_uk || '');
+    set('album_date', v?.date ?? '');
+    (f.elements.namedItem('hidden') as HTMLInputElement).checked = !!v?.row?.hidden;
+    fillAlbumEvents(v?.eventSlug ?? '');
+    fillAlbumCovers(v);
+    $('[data-album-title]').textContent = v ? L().al.editing : L().al.newAlbum;
+    $('[data-album-status]').textContent = '';
   }
 
   async function renderModeration() {
@@ -262,9 +429,14 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
     photosCache = ps;
     $('[data-mod-photos]').innerHTML = ps.map((p) => `
       <li class="overflow-hidden rounded-2xl border border-[var(--line)]">
-        <img src="${A.esc(A.mediaUrl(p.storage_path))}" alt="" loading="lazy" class="aspect-square w-full object-cover" />
+        <img src="${A.esc(A.mediaUrl(p.storage_path))}" alt="" loading="lazy" class="aspect-[4/3] w-full object-cover" />
         <div class="grid gap-2 p-3">
           <p class="t-small">${badge(p.status)} ${A.esc(p.album_slug)}</p>
+          ${'caption_en' in p ? `<div class="grid gap-2">
+            <div class="field"><label class="!text-[14px]" for="cen-${p.id}">${L().cap.en}</label><input id="cen-${p.id}" class="input !py-2" maxlength="300" data-cap-en="${p.id}" value="${A.esc(p.caption_en || '')}" /></div>
+            <div class="field"><label class="!text-[14px]" for="cuk-${p.id}">${L().cap.uk}</label><input id="cuk-${p.id}" class="input !py-2" maxlength="300" data-cap-uk="${p.id}" value="${A.esc(p.caption_uk || '')}" /></div>
+            <div><button type="button" class="btn btn-quiet btn-sm" data-cap-save="${p.id}">${L().cap.save}</button></div>
+          </div>` : ''}
           <div class="flex flex-wrap gap-1.5">
             ${p.status !== 'approved' ? `<button type="button" class="btn btn-blue btn-sm" data-photo="${p.id}" data-s="approved">${L().publish}</button>` : ''}
             ${p.status !== 'hidden' ? `<button type="button" class="btn btn-quiet btn-sm" data-photo="${p.id}" data-s="hidden">${L().hide}</button>` : ''}
@@ -409,7 +581,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
     $('[data-audit]').innerHTML = log.map((a) => `<li class="border-b border-[var(--line)] py-2"><span class="text-soft">${fmtLong(a.at)}</span> ${A.esc(a.actor_name || '')}: ${A.esc(a.action)}</li>`).join('') || empty(L().auditEmpty);
   }
 
-  const renderers: Record<string, () => Promise<void>> = { overview: renderOverview, posts: renderPosts, events: renderEvents, moderation: renderModeration, requests: renderRequests, feedback: renderFeedback, members: renderMembers, audit: renderAudit };
+  const renderers: Record<string, () => Promise<void>> = { overview: renderOverview, posts: renderPosts, events: renderEvents, moderation: renderModeration, albums: renderAlbums, requests: renderRequests, feedback: renderFeedback, members: renderMembers, audit: renderAudit };
   async function showTab(k: string) {
     if (!renderers[k]) k = 'overview';
     document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((t) => { const on = t.dataset.tab === k; t.setAttribute('aria-selected', String(on)); t.classList.toggle('bg-[var(--surface)]', on); t.classList.toggle('shadow-sm', on); });
@@ -425,12 +597,16 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
     return false;
   }
 
+  // form.reset() теж запускає подію reset. Без цього прапорця обробник кнопки «Очистити» знову викликав reset,
+  // і форма очищувалася безкінечно: після «Очистити» в неї не можна було нічого ввести до перезавантаження сторінки.
+  let quietReset = false;
+  const resetQuietly = (f: HTMLFormElement) => { quietReset = true; try { f.reset(); } finally { quietReset = false; } };
   function resetPostForm(f: HTMLFormElement) {
-    f.reset(); (f.elements.namedItem('id') as HTMLInputElement).value = ''; (f.elements.namedItem('cover_url') as HTMLInputElement).value = '';
+    resetQuietly(f); (f.elements.namedItem('id') as HTMLInputElement).value = ''; (f.elements.namedItem('cover_url') as HTMLInputElement).value = '';
     const img = $<HTMLImageElement>('[data-cover-preview]'); img.classList.add('hidden'); img.removeAttribute('src');
     $('[data-cover-note]').textContent = ''; $('[data-post-title]').textContent = L().newPost;
   }
-  function resetEventForm(f: HTMLFormElement) { f.reset(); (f.elements.namedItem('id') as HTMLInputElement).value = ''; $('[data-event-title]').textContent = L().newEvent; }
+  function resetEventForm(f: HTMLFormElement) { resetQuietly(f); (f.elements.namedItem('id') as HTMLInputElement).value = ''; $('[data-event-title]').textContent = L().newEvent; }
   const coverPreview = (url: string) => { const img = $<HTMLImageElement>('[data-cover-preview]'); if (!url) { img.classList.add('hidden'); return; } img.src = /^https?:/.test(url) ? url : url.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${url}` : A.mediaUrl(url); img.classList.remove('hidden'); };
 
   document.addEventListener('astro:page-load', async () => {
@@ -454,6 +630,17 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
         if (t.dataset.c) { await A.setCommentStatus(t.dataset.c, t.dataset.s as A.Status); return void renderModeration(); }
         if (t.dataset.r) { await A.setReviewStatus(t.dataset.r, t.dataset.s as A.Status); return void renderModeration(); }
         if (t.dataset.photo) { await A.setPhotoStatus(t.dataset.photo, t.dataset.s as A.Status); return void renderModeration(); }
+        if (t.dataset.capSave) {
+          const id = t.dataset.capSave;
+          await A.setPhotoCaption(id, document.querySelector<HTMLInputElement>(`[data-cap-en="${id}"]`)!.value, document.querySelector<HTMLInputElement>(`[data-cap-uk="${id}"]`)!.value);
+          t.insertAdjacentHTML('afterend', `<span class="t-small ml-2">${L().saved}</span>`); setTimeout(() => t.nextElementSibling?.remove(), 2500);
+          return;
+        }
+        if (t.dataset.rsCopy) {
+          await navigator.clipboard.writeText(rsvpTexts.get(t.dataset.rsCopy) ?? '');
+          $('[data-rs-note]').textContent = L().rs.copied;
+          return;
+        }
         if (t.dataset.delPhoto) { if (confirmInline(t)) { await A.deletePhoto(photosCache.find((p) => p.id === t.dataset.delPhoto)!); renderModeration(); } return; }
         const fbFilterBtn = t.closest<HTMLElement>('[data-fb-filter]');
         if (fbFilterBtn) { fbFilter = fbFilterBtn.dataset.fbFilter!; return void renderFeedback(); }
@@ -494,6 +681,10 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
         coverPreview(p.cover_url ?? ''); $('[data-post-title]').textContent = L().editing; $('[data-post-status]').textContent = '';
         f.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+      if (t.dataset.editAlbum) {
+        fillAlbumForm(albumViewsCache.find((v) => v.slug === t.dataset.editAlbum) ?? null);
+        $('[data-album-form]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       if (t.dataset.editEvent) {
         const ev = eventsCache.find((x) => x.id === t.dataset.editEvent)!; const f = $<HTMLFormElement>('[data-event-form]');
         for (const k of ['id', 'slug', 'title_en', 'title_uk', 'description_en', 'description_uk', 'location_en', 'location_uk', 'visibility'] as const) (f.elements.namedItem(k) as HTMLInputElement).value = (ev as unknown as Record<string, string | null>)[k] ?? '';
@@ -508,6 +699,18 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
 
     root.addEventListener('change', async (e) => {
       const t = e.target as HTMLSelectElement;
+      // Новий альбом: обрана подія підказує назву і дату, якщо їх ще не заповнено
+      if (t.matches('[data-album-events]')) {
+        const f = $<HTMLFormElement>('[data-album-form]'); const get = (k: string) => f.elements.namedItem(k) as HTMLInputElement;
+        const db = eventsCache.find((x) => x.slug === t.value); const site = dataOf<SiteEvent>('[data-site-events]', 'siteEvents').find((x) => x.slug === t.value);
+        const src = db ?? site;
+        if (src) {
+          if (!get('title_en').value) get('title_en').value = src.title_en;
+          if (!get('title_uk').value) get('title_uk').value = src.title_uk;
+          if (!get('album_date').value) get('album_date').value = kyivParts(src.starts_at).date;
+          if (!get('slug').readOnly && !get('slug').value) get('slug').placeholder = t.value;
+        }
+      }
       if (t.dataset.roleFor) {
         try { await A.setRole(t.dataset.roleFor, t.value as A.Role, t.dataset.who || ''); t.insertAdjacentHTML('afterend', `<span class="t-small ml-2">${L().saved}</span>`); }
         catch (err) { alertInline(t, err); }
@@ -527,7 +730,7 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       catch (err) { note.textContent = `${ct().uploadError} (${(err as Error).message})`; }
       input.value = '';
     };
-    pf.addEventListener('reset', () => setTimeout(() => resetPostForm(pf)));
+    pf.addEventListener('reset', () => { if (!quietReset) setTimeout(() => resetPostForm(pf)); });
     pf.onsubmit = async (e) => {
       e.preventDefault();
       const action = ((e as SubmitEvent).submitter as HTMLButtonElement)?.value as 'draft' | 'published';
@@ -545,8 +748,31 @@ const siteProfiles = members.filter((m) => m.real).map((m) => ({ slug: m.slug, n
       } catch (err) { st.textContent = `${L().error}: ${(err as Error).message}`; }
     };
 
+    const af = $<HTMLFormElement>('[data-album-form]');
+    af.addEventListener('reset', () => { if (!quietReset) setTimeout(() => fillAlbumForm(null)); });
+    af.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(af)) as Record<string, string>;
+      const st = $('[data-album-status]');
+      const title_en = d.title_en.trim(); const title_uk = d.title_uk.trim();
+      if ((!title_en && !title_uk) || !d.album_date) { st.textContent = L().al.needTitle; return; }
+      const isNew = d.is_new === '1';
+      const editing = $<HTMLInputElement>('[data-album-form] [name="slug"]').readOnly;
+      // Адреса нового альбому: введена вручну, або slug обраної події, або з назви й дати
+      const raw = d.slug.trim();
+      const slug = editing ? raw : raw ? raw : d.event_slug || A.slugify(title_en || title_uk) + '-' + d.album_date;
+      if (!isSlug(slug)) { st.textContent = L().al.badSlug; return; }
+      if (!editing && albumViewsCache.some((v) => v.slug === slug && v.row)) { st.textContent = L().al.exists; return; }
+      try {
+        await A.saveAlbum({ slug, title_en, title_uk, album_date: d.album_date, event_slug: d.event_slug || null, cover_path: d.cover_path || null, hidden: d.hidden === 'on' }, isNew);
+        fillAlbumForm(null);
+        st.textContent = L().al.saved;
+        await renderAlbums();
+      } catch (err) { st.textContent = `${L().error}: ${(err as Error).message}`; }
+    };
+
     const ef = $<HTMLFormElement>('[data-event-form]');
-    ef.addEventListener('reset', () => setTimeout(() => resetEventForm(ef)));
+    ef.addEventListener('reset', () => { if (!quietReset) setTimeout(() => resetEventForm(ef)); });
     ef.onsubmit = async (e) => {
       e.preventDefault();
       const action = ((e as SubmitEvent).submitter as HTMLButtonElement)?.value as 'draft' | 'published';

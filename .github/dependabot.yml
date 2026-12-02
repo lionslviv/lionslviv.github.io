@@ -1,7 +1,8 @@
-# Оновлення GitHub Actions, закріплених за SHA у .github/workflows: раз на місяць одним pull request.
-# CI запускається на pull request автоматично; зливає людина після зеленого CI.
+# Автооновлення залежностей. CI (типи, збірка, тести, перевірка сторінок) запускається на кожен pull request;
+# зливає людина після зеленого CI і перевіряє один деплой.
 version: 2
 updates:
+  # GitHub Actions, закріплені за SHA у .github/workflows: раз на місяць одним pull request.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -10,3 +11,20 @@ updates:
       actions:
         patterns: ['*']
     open-pull-requests-limit: 2
+
+  # npm (Astro, Supabase, Tailwind, TypeScript): раз на тиждень. Дрібні оновлення (minor, patch) одним PR,
+  # мажорні версії окремими PR, бо можуть ламати збірку і потребують перевірки сайту.
+  # Оновлення безпеки Dependabot створює одразу, поза розкладом (потрібні Dependabot alerts у Settings → Security).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Kyiv
+    groups:
+      npm-minor:
+        update-types: ['minor', 'patch']
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'deps'

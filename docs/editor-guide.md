@@ -24,8 +24,9 @@ Open **/admin**. Tabs:
 | --- | --- |
 | Overview | Numbers, quick actions, latest changes, link to visitor statistics |
 | News | Write, edit, publish or unpublish news |
-| Events | Add meetings and events, edit or delete them |
-| Moderation | Approve or reject photos, comments and reviews |
+| Events | See who is coming, add meetings and events, edit or delete them |
+| Moderation | Approve or reject photos (and add captions), comments and reviews |
+| Albums | Rename gallery albums, set the date and cover, hide an album, create an album for a project |
 | Requests | Read messages from the Join and Contact forms |
 | Feedback | Ideas, errors and materials for the website from the /feedback form: take them on, add a note, mark as done |
 | Members | Give access by email, change roles (admins), link accounts to website profiles |
@@ -46,11 +47,24 @@ Open **/admin**. Tabs:
 3. **Visible to:** everyone, or club members only.
 4. **Save and publish.** The event appears in the list, the calendar and the calendar subscription.
 
+### Who is coming
+
+- Events → **Who is coming** at the top: for upcoming events and those of the last 30 days you see how many members pressed "I'm going" and who they are.
+- **Copy list** copies the names and emails, for example for the venue or the meeting agenda.
+
 ### Moderation
 
-- **Photos** uploaded by members wait for approval. Approved photos appear in the album of their event.
+- **Photos** uploaded by members wait for approval. Approved photos appear in the album of their event within 30 minutes. The album is created automatically with the first approved photo.
+- **Caption:** under each photo there are two fields, English and Ukrainian. Write who or what is in the photo and press **Save caption**. Captions are shown under the photo in the album and help to find photos. Members cannot add captions themselves.
 - **Comments** from users who are not yet members wait for approval; members' comments are published straight away. Next to the author's name you see the email of their account: check it before you approve, because anyone can type any name in their profile.
 - **Reviews** from guests are published only after approval. Critical reviews can stay unpublished and be discussed by the board.
+
+### Albums
+
+- Admin → **Albums**: all gallery albums with their cover, date and number of photos, including photos waiting for moderation.
+- **Edit** an album to change its title (both languages), date or linked event, or to pick the **Cover** from its published photos ("First photo" if none is chosen).
+- **Hide from the website** hides the album and all its photos. An album for an event visible to club members only is created hidden: publish it only if everyone in the photos agrees.
+- **New album** without an event (for example, a service project): fill in the title and date and save. Members can then choose it in My account → Add photos after the next website update (up to 30 minutes).
 
 ### Website feedback
 
@@ -104,8 +118,9 @@ Open **/admin**. Tabs:
 | --- | --- |
 | Огляд | Цифри, швидкі дії, останні зміни, посилання на статистику відвідувань |
 | Новини | Писати, редагувати, публікувати або ховати новини |
-| Події | Додавати зустрічі й події, редагувати чи видаляти |
-| Модерація | Схвалювати або відхиляти фото, коментарі й відгуки |
+| Події | Бачити, хто буде, додавати зустрічі й події, редагувати чи видаляти |
+| Модерація | Схвалювати або відхиляти фото (і додавати підписи), коментарі й відгуки |
+| Альбоми | Змінювати назву альбому галереї, дату й обкладинку, приховувати альбом, створювати альбом для проєкту |
 | Заявки | Читати повідомлення з форм «Приєднатися» і «Контакти» |
 | Побажання | Ідеї, помилки й матеріали для сайту з форми /feedback: взяти в роботу, додати нотатку, позначити виконаним |
 | Учасники | Надавати доступ за email, змінювати ролі (адміни), привʼязувати акаунти до профілів на сайті |
@@ -126,11 +141,24 @@ Open **/admin**. Tabs:
 3. **Хто бачить:** усі або лише члени клубу.
 4. **Зберегти й опублікувати.** Подія зʼявиться у списку, календарі і календарній підписці.
 
+### Хто буде
+
+- Події → блок **Хто буде** вгорі: для майбутніх подій і тих, що відбулися за останні 30 днів, видно, скільки членів клубу натиснули «Я буду» і хто саме.
+- **Скопіювати список** копіює імена й email, наприклад для готелю чи порядку денного зустрічі.
+
 ### Модерація
 
-- **Фото**, які завантажили члени клубу, чекають схвалення. Схвалені зʼявляються в альбомі своєї події.
+- **Фото**, які завантажили члени клубу, чекають схвалення. Схвалені зʼявляються в альбомі своєї події протягом 30 хвилин. Альбом створюється автоматично з першим схваленим фото.
+- **Підпис:** під кожним фото два поля, англійською і українською. Напиши, хто чи що на фото, і натисни **Зберегти підпис**. Підпис видно під фото в альбомі, він допомагає шукати фото. Члени клубу самі підписів не додають.
 - **Коментарі** від користувачів, які ще не члени клубу, чекають схвалення; коментарі членів публікуються одразу. Поруч з іменем автора видно email його акаунта: звір його перед схваленням, бо ім’я в профілі кожен задає собі сам.
 - **Відгуки** гостей публікуються лише після схвалення. Критичні можна не публікувати і обговорити на правлінні.
+
+### Альбоми
+
+- Адмінка → **Альбоми**: усі альбоми галереї з обкладинкою, датою і кількістю фото, зокрема тих, що чекають модерації.
+- **Редагувати** альбом: назва (обома мовами), дата, повʼязана подія і **Обкладинка** з опублікованих фото («Перше фото», якщо не обрано).
+- **Приховати на сайті** ховає альбом і всі його фото. Альбом події «лише для членів клубу» створюється прихованим: публікуй його, лише якщо всі люди на фото згодні.
+- **Новий альбом** без події (наприклад, проєкт служіння): заповни назву й дату і збережи. Члени клубу зможуть обрати його в кабінеті → «Додати фото» після найближчого оновлення сайту (до 30 хвилин).
 
 ### Побажання до сайту
 

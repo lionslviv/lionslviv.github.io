@@ -3,7 +3,8 @@
 import type { L } from '../i18n';
 
 // src = справжнє фото з public/ (без EXIF), w/h = його розміри; без src показується плейсхолдер
-export type Art = { seed: string; motif?: 'city' | 'people' | 'event' | 'nature' | 'care'; src?: string; w?: number; h?: number };
+// caption: підпис до фото (задає редактор у модерації), показується під фото і в перегляді
+export type Art = { seed: string; motif?: 'city' | 'people' | 'event' | 'nature' | 'care'; src?: string; w?: number; h?: number; caption?: L };
 export type LList = { en: string[]; uk: string[] };
 
 export type Post = {
@@ -172,7 +173,8 @@ export const kindLabel: Record<Event['kind'], L> = {
   gala: { en: 'Celebration', uk: 'Свято' },
 };
 
-export type Album = { slug: string; title: L; date: string; eventSlug?: string; photos: Art[]; note?: L };
+// cover: обкладинка, обрана в адмінці (Альбоми); без неї перше фото
+export type Album = { slug: string; title: L; date: string; eventSlug?: string; photos: Art[]; note?: L; cover?: Art };
 
 const real = (dir: string, files: [string, number, number][]): Art[] =>
   files.map(([f, w, h]) => ({ seed: `${dir}-${f}`, motif: 'event', src: `/gallery/${dir}/${f}`, w, h }));
