@@ -25,6 +25,11 @@ updates:
     groups:
       npm-minor:
         update-types: ['minor', 'patch']
+    # Типи Node мають відповідати версії Node, на якій ідуть збірка і CI (node-version у .github/workflows, зараз 22).
+    # Мажорну версію @types/node оновлюємо вручну разом із node-version, тому Dependabot її не пропонує.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'deps'
