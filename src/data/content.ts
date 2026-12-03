@@ -33,7 +33,8 @@ export const news: Post[] = [
     title: { en: 'St Nicholas gifts from children in Germany for children in Ukraine', uk: 'Подарунки до Дня святого Миколая від дітей з Німеччини для дітей в Україні' },
     excerpt: { en: 'Together with Rotary Club Lviv International, we sorted and prepared a truckload of St Nicholas Day gifts from children in Germany for children across Ukraine.', uk: 'Разом із Rotary Club Lviv International ми розсортували і підготували цілу вантажівку подарунків до Дня святого Миколая від дітей з Німеччини для дітей по всій Україні.' },
     date: '2026-12-02',
-    cover: { seed: 'st-nicholas-gifts', motif: 'care' },
+    // Обкладинка: перше фото допису, завантажене через адмінку у сховище Supabase (public-media)
+    cover: { seed: 'st-nicholas-gifts', motif: 'care', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/4defa835-f920-447e-b52c-f7f79a55a04a.jpg', w: 1600, h: 1200 },
     tags: ['club'],
     source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
     body: {
