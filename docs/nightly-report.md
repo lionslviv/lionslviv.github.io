@@ -43,3 +43,8 @@
 ## Стан GitHub Actions
 
 До push цього звіту (коміт `8eec2fd`): CI успішно, Deploy to GitHub Pages успішно (push і запуск за розкладом о 23:16 UTC).
+
+Після push звіту (коміт [6f57bb0](https://github.com/lionslviv/lionslviv.github.io/commit/6f57bb0)), перевірено через API GitHub:
+
+- CI: успішно, усі 4 jobs зелені: `build` (типи і збірка), `rls` (`npm test` з живою базою Supabase), `ui` (UI-тести на збірці з живими даними), `sql` (SQL-тести на заглушці).
+- Deploy to GitHub Pages: успішно.
