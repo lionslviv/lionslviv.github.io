@@ -56,6 +56,9 @@ const heroSize = `clamp(4.2rem, ${Math.min(22, 17.5 * 8 / club.heroWord.length).
       <Skyline layer="far" class="hero-skyline-far absolute inset-x-0 bottom-0 z-[1] h-[78%] w-full text-[var(--color-lions)]" />
       <p class="hero-word pointer-events-none absolute inset-x-0 bottom-[6%] z-[2] select-none text-center" style={`font-size:${heroSize}`} aria-hidden="true">{club.heroWord}</p>
       <Skyline layer="near" class="hero-skyline-near absolute inset-x-0 -bottom-px z-[3] h-[26%] w-full" fill="var(--bg)" />
+      {/* Під час прокручування ближній шар піднімається (drift-near у global.css): смуга одразу під hero рухається разом із ним
+          і закриває тло, інакше між силуетом і наступним розділом видно темну смугу. Без анімації її не видно (hero обрізає). */}
+      <div class="hero-skyline-base absolute inset-x-0 top-full z-[3] h-12 bg-[var(--bg)]" aria-hidden="true"></div>
     </div>
   </section>
 

@@ -15,7 +15,14 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  vite: { plugins: [tailwindcss()] },
+  // cssTarget: перелік браузерів для мінімізатора CSS (Lightning CSS), той самий, що в Tailwind 4.
+  // Без нього Astro збирає з target esnext, і мінімізатор зливає animation-timeline у скорочений запис animation,
+  // який браузери відкидають (прокручувана анімація hero не працювала), а з пари backdrop-filter і
+  // -webkit-backdrop-filter в одному правилі лишає одну властивість. Перевіряє tests/smoke.py.
+  vite: {
+    plugins: [tailwindcss()],
+    build: { cssTarget: ['chrome111', 'firefox128', 'safari16.4', 'ios16.4'] },
+  },
   // Content-Security-Policy тегом <meta> у кожну сторінку після збірки (scripts/csp.mjs);
   // база знань помічника сайту dist/chat-knowledge.json (scripts/chat-knowledge.mjs)
   integrations: [chatKnowledgeIntegration(), cspIntegration()],

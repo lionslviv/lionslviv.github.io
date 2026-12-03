@@ -107,6 +107,20 @@ async def main():
         css = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(ROOT + '/_astro/*.css'))
         check('шапка: розмиття в зібраному CSS для всіх браузерів', bool(re.search(r'\.site-header\{[^}]*(?<!-webkit-)backdrop-filter:', css))
               and bool(re.search(r'\.site-header\{[^}]*-webkit-backdrop-filter:', css)))
+        # hero на головній: прокручувана анімація. Без vite.build.cssTarget (astro.config.mjs) мінімізатор зливав animation-timeline
+        # у скорочений запис animation, який браузери відкидають, і слово та силует лишалися нерухомими.
+        # Ближній шар силуету під час прокручування піднімається: смуга .hero-skyline-base має закривати тло hero під ним,
+        # інакше між білим силуетом і наступним розділом видно темну смугу.
+        check('hero: animation-timeline у зібраному CSS окремою властивістю', bool(re.search(r'\.hero-word\{[^}]*animation-timeline:scroll\(', css)))
+        await pg.goto(B + '/'); await pg.wait_for_timeout(1200)
+        await pg.evaluate('window.scrollTo(0, 400)'); await pg.wait_for_timeout(400)
+        hero = await pg.evaluate("""(() => {
+            const word = document.querySelector('.hero-word'), box = document.querySelector('.hero').getBoundingClientRect();
+            const el = document.elementFromPoint(innerWidth / 2, box.bottom - 8);
+            return { stretch: getComputedStyle(word).fontStretch, covered: !!(el && el.closest('.hero-skyline-base, .hero-skyline-near')), under: el ? el.tagName + '.' + (el.getAttribute('class') || '') : '' };
+        })()""")
+        check('hero: слово змінюється під час прокручування', hero['stretch'] != '100%', str(hero))
+        check('hero: під ближнім силуетом немає темної смуги', hero['covered'], str(hero))
         # регулярні зустрічі з коду мають бути в розкладі і тоді, коли події беруться з бази
         if time.strftime('%Y-%m-%d') < '2027-06-17':
             reg = glob.glob(ROOT + '/events/zustrich-20*') and glob.glob(ROOT + '/uk/events/zustrich-20*')

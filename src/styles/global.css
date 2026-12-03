@@ -201,7 +201,8 @@ body {
       animation-range: 0 70vh;
     }
     .hero-skyline-far { animation: drift-far linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
-    .hero-skyline-near { animation: drift-near linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
+    /* .hero-skyline-base (смуга 48px під hero) рухається разом із ближнім шаром: її висота має бути більша за зсув drift-near */
+    .hero-skyline-near, .hero-skyline-base { animation: drift-near linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
   }
 }
 @keyframes word-breathe {
