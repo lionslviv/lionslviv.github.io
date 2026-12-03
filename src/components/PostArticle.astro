@@ -46,7 +46,7 @@ const title = tr(lang, post.title);
   )}
   <div class="wrap-narrow py-12">
     <PostBody body={post.body[lang]} />
-    {post.source && <p class="t-small mt-8">{T.source}: <a class="link" href={post.source} target="_blank" rel="noopener">{T.sourceFb}</a></p>}
+    {post.source && <p class="t-small mt-8">{T.source}: <a class="link" href={post.source} target="_blank" rel="noopener">{/(^|\.)linkedin\.com$/.test(new URL(post.source).hostname) ? T.sourceLi : T.sourceFb}</a></p>}
     {post.type === 'project' && (
       <div class="panel mt-12 flex flex-col gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[19px] font-[620]">{T.helpProject}</p>

@@ -71,6 +71,7 @@ const en = {
   photos: 'photos',
   source: 'Source',
   sourceFb: 'club page on Facebook',
+  sourceLi: 'club page on LinkedIn',
   supportProject: 'Support this project',
   helpProject: 'Want to help this project?',
   comments: {
@@ -117,6 +118,7 @@ const uk: Dict = {
   photos: 'фото',
   source: 'Джерело',
   sourceFb: 'сторінка клубу у Facebook',
+  sourceLi: 'сторінка клубу в LinkedIn',
   supportProject: 'Підтримати проєкт',
   helpProject: 'Хочете допомогти цьому проєкту?',
   comments: {

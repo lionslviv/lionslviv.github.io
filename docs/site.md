@@ -169,6 +169,7 @@
 
 - **Будь-який текст:** обома мовами, за правилами граматики з `CLAUDE.md` (EN британський правопис, UA звертання на «ви», `ukPlural` і `photoCount` для чисел).
 
+- **Новина з допису клубу в LinkedIn:** журнал оброблених дописів і правила в [linkedin-news.md](linkedin-news.md). Після підтвердження Віктора: новина двома мовами в адмінці (база) і такий самий запасний запис у `news` (`src/data/content.ts`) з `source` на сторінку клубу в LinkedIn. Підпис посилання «Джерело» обирається за адресою (`sourceLi` для linkedin.com, інакше `sourceFb`, `src/components/PostArticle.astro`); теги й джерело новина з бази бере зі статичного запису з тим самим slug.
 - **Новий учасник:** запис у `members` (`src/data/content.ts`), фото 800×800 у `public/members/`, `real: true`, за згоди `birthday: 'MM-DD'`.
 - **Нова сторінка:** файл у `src/pages/[...lang]/` з `getStaticPaths = langPaths`, ключ у `nav` (`site.ts`) і в словнику `src/i18n/index.ts`, адреса в `src/pages/sitemap.xml.ts` і `tests/smoke.py`.
 - **Перейменування клубу:** `name`, `shortName`, `heroWord` у `src/data/site.ts` (заголовки сторінок, типовий опис, календар беруть назву звідти). Назва також є в текстах і описах сторінок: знайти всі місця `grep -rn "Lviv International" src`. Суфікс UID у `src/lib/ics.ts` не міняти, інакше події продублюються в тих, хто підписався на календар.

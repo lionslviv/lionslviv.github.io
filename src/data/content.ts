@@ -27,6 +27,33 @@ export const projects: Post[] = [];
 
 export const news: Post[] = [
   {
+    // Реальна новина: за дописом клубу в LinkedIn від 02.12.2026 (факти з допису, текст адаптовано для сайту)
+    slug: 'podarunky-sviatoho-mykolaia',
+    type: 'news',
+    title: { en: 'St Nicholas gifts from children in Germany for children in Ukraine', uk: 'Подарунки до Дня святого Миколая від дітей з Німеччини для дітей в Україні' },
+    excerpt: { en: 'Together with Rotary Club Lviv International, we sorted and prepared a truckload of St Nicholas Day gifts from children in Germany for children across Ukraine.', uk: 'Разом із Rotary Club Lviv International ми розсортували і підготували цілу вантажівку подарунків до Дня святого Миколая від дітей з Німеччини для дітей по всій Україні.' },
+    date: '2026-12-02',
+    cover: { seed: 'st-nicholas-gifts', motif: 'care' },
+    tags: ['club'],
+    source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
+    body: {
+      en: [
+        'This St Nicholas Day, gifts from children in Germany are on their way to children in Ukraine.',
+        'Lviv International Lions Club and Rotary Club Lviv International worked side by side to sort a whole truckload of presents and prepare them for delivery to children across Ukraine.',
+        'Every present carries the kindness of the child who gave it. It reminds us that hope, warmth and happiness do not stop at borders.',
+        'Our heartfelt thanks go to all the children, families and volunteers in Germany who made this possible.',
+        '> The greatest miracles happen when people come together.',
+      ],
+      uk: [
+        'Цього року до Дня святого Миколая діти в Україні отримають подарунки від дітей з Німеччини.',
+        'Lviv International Lions Club і Rotary Club Lviv International разом розсортували цілу вантажівку подарунків і підготували їх до відправлення дітям по всій Україні.',
+        'За кожним подарунком стоїть доброта дитини, яка його передала. Він нагадує, що надія, тепло і радість не знають кордонів.',
+        'Щиро дякуємо всім дітям, родинам і волонтерам з Німеччини, завдяки яким це стало можливим.',
+        '> Найбільші дива стаються тоді, коли люди об’єднуються.',
+      ],
+    },
+  },
+  {
     // Реальний анонс від клубу (26.11.2026)
     slug: 'zustrichi-hrudnia',
     type: 'news',
