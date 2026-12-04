@@ -79,6 +79,7 @@ function mapPost(p: DbPost): Post {
     tags: st?.tags ?? ['club'],
     body: { en: paras(p.body_en || p.body_uk), uk: paras(p.body_uk || p.body_en) },
     source: st?.source,
+    photos: st?.photos,
   };
 }
 export const news: Post[] = (dbPosts ? dbPosts.map(mapPost) : staticNews).sort((a, b) => b.date.localeCompare(a.date));

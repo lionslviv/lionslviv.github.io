@@ -14,6 +14,8 @@ export type Post = {
   excerpt: L;
   date: string;
   cover: Art;
+  // Додаткові фото під текстом новини (наприклад, решта фото з допису клубу в LinkedIn)
+  photos?: Art[];
   tags: string[];
   body: LList; // абзаци; "## " = підзаголовок, "> " = цитата
   stats?: { value: string; label: L }[];
@@ -35,6 +37,12 @@ export const news: Post[] = [
     date: '2026-12-02',
     // Обкладинка: перше фото допису, завантажене через адмінку у сховище Supabase (public-media)
     cover: { seed: 'st-nicholas-gifts', motif: 'care', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/4defa835-f920-447e-b52c-f7f79a55a04a.jpg', w: 1600, h: 1200 },
+    // Решта фото допису (2-4), завантажені через адмінку у сховище Supabase (public-media)
+    photos: [
+      { seed: 'st-nicholas-gifts-2', motif: 'care', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/be18cd20-0914-4518-8d85-168398b19955.jpg', w: 1600, h: 1200 },
+      { seed: 'st-nicholas-gifts-3', motif: 'care', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/10f74aa4-6705-4ec8-9d1a-5b036c9852b6.jpg', w: 1200, h: 1600 },
+      { seed: 'st-nicholas-gifts-4', motif: 'care', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/c2535c18-ca69-432e-bc10-158eb2df263d.jpg', w: 901, h: 1600 },
+    ],
     tags: ['club'],
     source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
     body: {

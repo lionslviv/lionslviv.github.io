@@ -46,6 +46,15 @@ const title = tr(lang, post.title);
   )}
   <div class="wrap-narrow py-12">
     <PostBody body={post.body[lang]} />
+    {post.photos && post.photos.length > 0 && (
+      <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3" data-post-photos>
+        {post.photos.map((p, i) => (
+          <a href={p.src} target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl" aria-label={lang === 'uk' ? `Відкрити фото ${i + 2} у повному розмірі` : `Open photo ${i + 2} in full size`}>
+            <Photo art={p} alt={`${title}, ${lang === 'uk' ? 'фото' : 'photo'} ${i + 2}`} ratio="3 / 4" class="transition-transform duration-500 hover:scale-[1.02]" />
+          </a>
+        ))}
+      </div>
+    )}
     {post.source && <p class="t-small mt-8">{T.source}: <a class="link" href={post.source} target="_blank" rel="noopener">{/(^|\.)linkedin\.com$/.test(new URL(post.source).hostname) ? T.sourceLi : T.sourceFb}</a></p>}
     {post.type === 'project' && (
       <div class="panel mt-12 flex flex-col gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
