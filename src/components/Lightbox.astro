@@ -1,0 +1,67 @@
+---
+// Переглядач фото на весь екран: галерея альбому і фото в новині.
+// Кнопки фото: [data-gallery] [data-index] з <Photo> усередині; підпис з data-caption.
+import { langFromUrl } from '../i18n';
+const lang = langFromUrl(Astro.url);
+const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+---
+<div class="lightbox" role="dialog" aria-modal="true" aria-label={s('Photo viewer', 'Перегляд фото')} data-lightbox>
+    <figure class="relative">
+      <div class="overflow-hidden rounded-2xl" data-lb-stage></div>
+      <figcaption class="mt-4 text-center text-[15px] text-white/70" data-lb-caption></figcaption>
+    </figure>
+    <button class="lb-btn left-4" aria-label={s('Previous photo', 'Попереднє фото')} data-lb-prev>‹</button>
+    <button class="lb-btn right-4" aria-label={s('Next photo', 'Наступне фото')} data-lb-next>›</button>
+    <button class="absolute right-5 top-5 rounded-full bg-white/10 px-4 py-2 text-[15px] text-white hover:bg-white/20" data-lb-close>{s('Close', 'Закрити')}</button>
+  </div>
+
+<script>
+  import { ct } from '../scripts/i18n';
+  document.addEventListener('astro:page-load', () => {
+    // Кнопки фото можуть бути в кількох контейнерах [data-gallery] (у новині: обкладинка і фото під текстом); порядок за data-index
+    const lb = document.querySelector<HTMLElement>('[data-lightbox]');
+    const items = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery] [data-index]')].sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+    if (!lb || !items.length) return;
+    const stage = lb.querySelector<HTMLElement>('[data-lb-stage]')!;
+    const caption = lb.querySelector<HTMLElement>('[data-lb-caption]')!;
+    let idx = 0; let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      idx = (i + items.length) % items.length;
+      const img = items[idx].querySelector<HTMLImageElement>('.ph img');
+      if (img) {
+        // Справжнє фото показуємо повністю, без обрізання
+        const big = document.createElement('img');
+        big.src = img.currentSrc || img.src; big.alt = img.alt;
+        big.className = 'mx-auto block h-auto max-h-[80vh] w-auto max-w-full';
+        stage.replaceChildren(big);
+      } else {
+        const ph = items[idx].querySelector('.ph')!.cloneNode(true) as HTMLElement;
+        ph.style.aspectRatio = '3 / 2'; ph.classList.remove('hover:scale-[1.02]');
+        stage.replaceChildren(ph);
+      }
+      const text = items[idx].dataset.caption;
+      caption.textContent = text ? `${text} · ${ct().photoOf(idx + 1, items.length)}` : ct().photoOf(idx + 1, items.length);
+    };
+    const open = (i: number) => { opener = document.activeElement as HTMLElement; show(i); lb.dataset.open = 'true'; document.body.style.overflow = 'hidden'; lb.querySelector<HTMLElement>('[data-lb-close]')!.focus(); };
+    const close = () => { lb.dataset.open = 'false'; document.body.style.overflow = ''; opener?.focus(); };
+
+    items.forEach((b, i) => b.addEventListener('click', () => open(i)));
+    lb.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(idx - 1));
+    lb.querySelector('[data-lb-next]')!.addEventListener('click', () => show(idx + 1));
+    lb.querySelector('[data-lb-close]')!.addEventListener('click', close);
+    lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+    // Обробник на document знімаємо при переході на іншу сторінку (ClientRouter не перезавантажує документ)
+    const ac = new AbortController();
+    document.addEventListener('astro:before-swap', () => { ac.abort(); document.body.style.overflow = ''; }, { once: true });
+    document.addEventListener('keydown', (e) => {
+      if (lb.dataset.open !== 'true') return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    }, { signal: ac.signal });
+    let x0 = 0;
+    lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1)); });
+  });
+</script>

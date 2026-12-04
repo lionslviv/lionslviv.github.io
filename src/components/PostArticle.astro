@@ -2,6 +2,7 @@
 import Photo from './Photo.astro';
 import PostBody from './PostBody.astro';
 import Comments from './Comments.astro';
+import Lightbox from './Lightbox.astro';
 import BrandAsset from './BrandAsset.astro';
 import { causeIcon } from '../data/brand-assets';
 import type { Post } from '../data/content';
@@ -14,6 +15,11 @@ const lang = langFromUrl(Astro.url);
 const T = t(lang);
 const base = post.type === 'project' ? '/projects' : '/news';
 const title = tr(lang, post.title);
+// Якщо в новини є додаткові фото, обкладинка і вони відкриваються в переглядачі з гортанням
+const photos = post.photos ?? [];
+const viewer = photos.length > 0 && !!post.cover.src;
+const total = photos.length + 1;
+const openLabel = (i: number) => (lang === 'uk' ? `Відкрити фото ${i} з ${total}` : `Open photo ${i} of ${total}`);
 ---
 <article>
   <header class="wrap-narrow pb-10 pt-[clamp(3rem,7vw,6rem)]">
@@ -28,8 +34,12 @@ const title = tr(lang, post.title);
     <p class="t-lead mt-5">{tr(lang, post.excerpt)}</p>
   </header>
   <div class="wrap">
-    <div class="overflow-hidden rounded-[var(--radius-card)]" transition:name={`cover-${post.slug}`}>
-      <Photo art={post.cover} alt={title} ratio="21 / 9" />
+    <div class="overflow-hidden rounded-[var(--radius-card)]" transition:name={`cover-${post.slug}`} data-gallery={viewer ? '' : undefined}>
+      {viewer ? (
+        <button type="button" class="block w-full focus-visible:outline-offset-2" data-index="0" aria-label={openLabel(1)}>
+          <Photo art={post.cover} alt={title} ratio="21 / 9" />
+        </button>
+      ) : <Photo art={post.cover} alt={title} ratio="21 / 9" />}
     </div>
   </div>
   {post.stats && (
@@ -46,12 +56,12 @@ const title = tr(lang, post.title);
   )}
   <div class="wrap-narrow py-12">
     <PostBody body={post.body[lang]} />
-    {post.photos && post.photos.length > 0 && (
-      <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3" data-post-photos>
-        {post.photos.map((p, i) => (
-          <a href={p.src} target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl" aria-label={lang === 'uk' ? `Відкрити фото ${i + 2} у повному розмірі` : `Open photo ${i + 2} in full size`}>
+    {photos.length > 0 && (
+      <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3" data-post-photos data-gallery>
+        {photos.map((p, i) => (
+          <button type="button" class="block w-full overflow-hidden rounded-2xl focus-visible:outline-offset-2" data-index={i + 1} aria-label={openLabel(i + 2)}>
             <Photo art={p} alt={`${title}, ${lang === 'uk' ? 'фото' : 'photo'} ${i + 2}`} ratio="3 / 4" class="transition-transform duration-500 hover:scale-[1.02]" />
-          </a>
+          </button>
         ))}
       </div>
     )}
@@ -65,6 +75,7 @@ const title = tr(lang, post.title);
   </div>
 </article>
 <Comments target={post.slug} />
+{photos.length > 0 && <Lightbox />}
 {more.length > 0 && (
   <aside class="bg-alt section-tight">
     <div class="wrap">

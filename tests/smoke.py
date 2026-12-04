@@ -68,6 +68,15 @@ async def main():
         await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(150)
         check('галерея: наступне фото', '2' in (await pg.inner_text('[data-lb-caption]')))
         await pg.keyboard.press('Escape')
+        # новина з кількома фото: обкладинка і фото під текстом відкриваються в тому самому переглядачі
+        await pg.goto(B + '/news/podarunky-sviatoho-mykolaia/'); await pg.click('[data-post-photos] [data-index="1"]'); await pg.wait_for_timeout(300)
+        check('новина: переглядач фото відкривається', await pg.get_attribute('[data-lightbox]', 'data-open') == 'true')
+        cap = await pg.inner_text('[data-lb-caption]')
+        check('новина: фото 2 з 4', '2' in cap and '4' in cap, cap)
+        await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(150)
+        check('новина: гортання до обкладинки', (await pg.inner_text('[data-lb-caption]')).startswith('Photo 1'))
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
+        check('новина: переглядач закривається', await pg.get_attribute('[data-lightbox]', 'data-open') == 'false')
         # підтримка: копіювання номера картки
         await pg.goto(B + '/support/')
         check('підтримка: номер банки', '4874 1000 3541 7933' in await pg.inner_text('[data-card]'))
