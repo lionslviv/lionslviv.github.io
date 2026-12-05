@@ -67,7 +67,7 @@ import { members } from '../../../data/content';
 
   <section class="wrap pb-12" data-bd-panel data-names={JSON.stringify(Object.fromEntries(members.filter((m) => m.real).map((m) => [m.slug, tr(lang, m.name)])))} hidden>
     <h2 class="t-h3 mb-4">{s('Club members’ birthdays', 'Дні народження членів клубу')}</h2>
-    <ul class="flex flex-wrap gap-2" data-bd-items></ul>
+    <p class="text-soft">{s('Birthdays are shown in the schedule and the calendar below. They are visible to club members only.', 'Дні народження показано в розкладі й календарі нижче. Їх бачать лише члени клубу.')}</p>
     <p class="mt-4"><button type="button" class="btn btn-sm" data-bd-ics>{s('Add birthdays to my calendar (.ics)', 'Додати дні народження в мій календар (.ics)')}</button></p>
   </section>
   <section id="pane-list" class="wrap pb-24" data-pane="list" role="tabpanel">
@@ -77,11 +77,11 @@ import { members } from '../../../data/content';
     <div data-local-events data-known={JSON.stringify(events.map((e) => e.slug))}></div>
     {groups.length === 0 && <p class="t-lead mb-14">{s('New meetings will be announced here soon.', 'Нові зустрічі скоро з’являться тут.')}</p>}
     {groups.map(([key, list]) => (
-      <div class="mb-14">
+      <div class="mb-14" data-list-month={key}>
         <h2 class="t-h3 mb-4 first-letter:uppercase">{monthTitle(key, lang)}</h2>
         <ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {list!.map((e) => (
-            <li data-visibility={e.visibility}>
+            <li data-visibility={e.visibility} data-start={e.start}>
               <a href={lp(lang, `/events/${e.slug}`)} class="group grid grid-cols-[72px_1fr] gap-5 py-6 md:grid-cols-[96px_1fr_auto] md:items-center md:gap-8">
                 <div class="leading-none">
                   <p class="t-num text-[44px] font-[760] tracking-[-0.04em]" style="font-stretch:118%">{dayNum(e.start, lang)}</p>
@@ -105,7 +105,7 @@ import { members } from '../../../data/content';
     ))}
 
     {past.length > 0 && (
-      <div>
+      <div data-past>
         <h2 class="t-h3 mb-4 mt-20">{s('Past meetings', 'Минулі зустрічі')}</h2>
         <ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {past.map((e) => {
@@ -203,9 +203,36 @@ import { members } from '../../../data/content';
       return { ...b, date, name: names[b.slug] || b.slug };
     }).sort((a, b) => a.date.localeCompare(b.date));
     const href = (slug: string) => `${base}/members/${encodeURIComponent(slug)}`;
-    const items = panel.querySelector<HTMLElement>('[data-bd-items]')!;
-    items.innerHTML = next.map((b) => `<li><a href="${esc(href(b.slug))}" class="inline-flex items-baseline gap-2 rounded-xl bg-[var(--color-gold-soft)] px-4 py-2 text-[var(--color-lions-deep)]"><span class="t-num font-[700]">${esc(cfmt(`${b.date}T12:00:00+02:00`, { day: 'numeric', month: 'long' }))}</span><span class="font-[600]">${esc(b.name)}</span></a></li>`).join('');
     panel.hidden = false;
+    // Розклад (список): дні народження як окремі записи з міткою, як події
+    const pane = document.querySelector<HTMLElement>('#pane-list');
+    if (pane) {
+      const forMembers = uk ? 'для членів клубу' : 'members only';
+      const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => cfmt(iso, o).replace('.', '');
+      for (const b of next) {
+        const key = b.date.slice(0, 7);
+        const iso = `${b.date}T12:00:00+02:00`;
+        let group = pane.querySelector<HTMLElement>(`[data-list-month="${key}"]`);
+        if (!group) {
+          group = document.createElement('div');
+          group.className = 'mb-14';
+          group.dataset.listMonth = key;
+          group.innerHTML = `<h2 class="t-h3 mb-4 first-letter:uppercase">${esc(cfmt(`${key}-15T12:00:00+02:00`, { month: 'long', year: 'numeric' }))}</h2><ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]"></ul>`;
+          const after = [...pane.querySelectorAll<HTMLElement>('[data-list-month]')].find((el) => el.dataset.listMonth! > key) ?? pane.querySelector<HTMLElement>('[data-past]');
+          pane.insertBefore(group, after ?? null);
+        }
+        const ul = group.querySelector('ul')!;
+        const li = document.createElement('li');
+        li.dataset.start = iso;
+        li.dataset.birthday = '';
+        li.innerHTML = `<a href="${esc(href(b.slug))}" class="group grid grid-cols-[72px_1fr] gap-5 py-6 md:grid-cols-[96px_1fr_auto] md:items-center md:gap-8">
+          <div class="leading-none"><p class="t-num text-[44px] font-[760] tracking-[-0.04em]" style="font-stretch:118%">${Number(b.date.slice(8))}</p><p class="t-small mt-1">${esc(fmt(iso, { month: 'short' }))}, ${esc(fmt(iso, { weekday: 'short' }))}</p></div>
+          <div class="space-y-1"><p class="flex flex-wrap items-center gap-2"><span class="text-[21px] font-[650] tracking-[-0.015em] group-hover:text-[var(--accent)]"><span aria-hidden="true">🎂</span> ${esc(label)}: ${esc(b.name)}</span><span class="badge">${forMembers}</span></p></div>
+          <span class="badge badge-gold col-start-2 w-fit md:col-start-auto">${esc(label)}</span></a>`;
+        const before = [...ul.querySelectorAll<HTMLElement>(':scope > li[data-start]')].find((el) => new Date(el.dataset.start!) > new Date(iso));
+        ul.insertBefore(li, before ?? null);
+      }
+    }
     // Місяці з днями народження, де немає подій, у статичній сітці відсутні: додаємо їх (найближчі 12 місяців)
     const cal = document.querySelector<HTMLElement>('#pane-cal');
     const head = cal?.querySelector<HTMLElement>('[data-month] > div');
