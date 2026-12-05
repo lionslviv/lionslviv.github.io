@@ -68,6 +68,7 @@ import { members } from '../../../data/content';
   <section class="wrap pb-12" data-bd-panel data-names={JSON.stringify(Object.fromEntries(members.filter((m) => m.real).map((m) => [m.slug, tr(lang, m.name)])))} hidden>
     <h2 class="t-h3 mb-4">{s('Club members’ birthdays', 'Дні народження членів клубу')}</h2>
     <ul class="flex flex-wrap gap-2" data-bd-items></ul>
+    <p class="mt-4"><button type="button" class="btn btn-sm" data-bd-ics>{s('Add birthdays to my calendar (.ics)', 'Додати дні народження в мій календар (.ics)')}</button></p>
   </section>
   <section id="pane-list" class="wrap pb-24" data-pane="list" role="tabpanel">
     <p class="panel mb-10 p-5 text-[15px]" data-members-note hidden>
@@ -135,7 +136,7 @@ import { members } from '../../../data/content';
     {calMonths.map(([key, list]) => {
       const [y, m] = key.split('-').map(Number);
       return (
-        <div>
+        <div data-month={key}>
           <h2 class="t-h3 mb-5 first-letter:uppercase">{monthTitle(key, lang)}</h2>
           <div class="grid grid-cols-7 gap-1 text-center text-[13px] text-soft">
             {days.map((d) => <span class="py-2">{d}</span>)}
@@ -182,12 +183,15 @@ import { members } from '../../../data/content';
   // Дні народження бачать лише члени клубу: база віддає їх через member_birthdays() після перевірки ролі.
   async function paintBirthdays() {
     const panel = document.querySelector<HTMLElement>('[data-bd-panel]');
-    if (!panel || panel.dataset.done) return;
+    // Виклики з astro:page-load і llp:change можуть збігтися: малюємо лише один раз на сторінку
+    if (!panel) return;
+    if (panel.dataset.state) { if (panel.dataset.state === 'loading') panel.dataset.again = '1'; return; }
+    panel.dataset.state = 'loading';
+    delete panel.dataset.again;
     const me = await getProfile().catch(() => null);
-    if (!me || !can.memberArea(me)) return;
-    const list = await memberBirthdays();
-    if (!list.length) return;
-    panel.dataset.done = '1';
+    const list = me && can.memberArea(me) ? await memberBirthdays() : [];
+    if (!list.length) { delete panel.dataset.state; if (panel.dataset.again) { delete panel.dataset.again; paintBirthdays(); } return; }
+    panel.dataset.state = 'done';
     const uk = clang() === 'uk';
     const names: Record<string, string> = JSON.parse(panel.dataset.names || '{}');
     const base = location.pathname.replace(/\/events\/?.*$/, '');
@@ -202,7 +206,43 @@ import { members } from '../../../data/content';
     const items = panel.querySelector<HTMLElement>('[data-bd-items]')!;
     items.innerHTML = next.map((b) => `<li><a href="${esc(href(b.slug))}" class="inline-flex items-baseline gap-2 rounded-xl bg-[var(--color-gold-soft)] px-4 py-2 text-[var(--color-lions-deep)]"><span class="t-num font-[700]">${esc(cfmt(`${b.date}T12:00:00+02:00`, { day: 'numeric', month: 'long' }))}</span><span class="font-[600]">${esc(b.name)}</span></a></li>`).join('');
     panel.hidden = false;
-    // Позначки в сітці календаря для місяців, які вже показані
+    // Місяці з днями народження, де немає подій, у статичній сітці відсутні: додаємо їх (найближчі 12 місяців)
+    const cal = document.querySelector<HTMLElement>('#pane-cal');
+    const head = cal?.querySelector<HTMLElement>('[data-month] > div');
+    if (cal && head) {
+      for (const b of next) {
+        const key = b.date.slice(0, 7);
+        if (cal.querySelector(`[data-month="${key}"]`)) continue;
+        const [y, m] = key.split('-').map(Number);
+        const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+        const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const cells = [...Array(lead).fill('<div></div>'), ...Array.from({ length: n }, (_, i) => `<div data-day="${key}-${String(i + 1).padStart(2, '0')}" class="relative min-h-[48px] rounded-xl p-1.5 text-left sm:min-h-[84px] sm:p-2"><p class="t-num text-[15px] text-soft">${i + 1}</p></div>`)].join('');
+        const box = document.createElement('div');
+        box.dataset.month = key;
+        box.innerHTML = `<h2 class="t-h3 mb-5 first-letter:uppercase">${esc(cfmt(`${key}-15T12:00:00+02:00`, { month: 'long', year: 'numeric' }))}</h2>${head.outerHTML}<div class="grid grid-cols-7 gap-1">${cells}</div><ul class="mt-4 grid gap-2 sm:hidden" data-bd-list="${key}"></ul>`;
+        const after = [...cal.querySelectorAll<HTMLElement>('[data-month]')].find((el) => el.dataset.month! > key);
+        cal.insertBefore(box, after ?? null);
+      }
+    }
+    // Файл .ics з днями народження (щорічні події) для календаря на телефоні чи в Google Calendar
+    const ics = panel.querySelector<HTMLButtonElement>('[data-bd-ics]');
+    if (ics) ics.onclick = () => {
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+      const ev = list.map((b) => {
+        const d = b.birthday.replace('-', '');
+        const nd = new Date(Date.UTC(2000, Number(b.birthday.slice(0, 2)) - 1, Number(b.birthday.slice(3)) + 1));
+        const end = `${String(nd.getUTCMonth() + 1).padStart(2, '0')}${String(nd.getUTCDate()).padStart(2, '0')}`;
+        const name = (names[b.slug] || b.slug).replace(/[,;\\]/g, ' ');
+        return `BEGIN:VEVENT\r\nUID:birthday-${b.slug}@lionslviv.github.io\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:2000${d}\r\nDTEND;VALUE=DATE:${end === '0101' ? '2001' : '2000'}${end}\r\nRRULE:FREQ=YEARLY\r\nSUMMARY:${label}: ${name}\r\nEND:VEVENT`;
+      }).join('\r\n');
+      const body = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Lviv International Lions Club//birthdays//EN\r\nCALSCALE:GREGORIAN\r\n${ev}\r\nEND:VCALENDAR\r\n`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'lions-birthdays.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    // Позначки в сітці календаря
     for (const b of list) {
       document.querySelectorAll<HTMLElement>(`[data-day$="-${b.birthday}"]`).forEach((cell) => {
         const name = names[b.slug] || b.slug;
