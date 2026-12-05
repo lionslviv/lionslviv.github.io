@@ -409,10 +409,11 @@ export const members: Member[] = [
     name: { en: 'Olha Syvak', uk: 'Ольга Сивак' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    field: { en: 'Partnerships and business development', uk: 'Партнерства і розвиток бізнесу' },
+    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/olga-syvak), погоджено Віктором
+    field: { en: 'AVR Development', uk: 'AVR Development' },
     bio: {
-      en: 'Head of Partnerships and Business Development.',
-      uk: 'Керівниця напряму партнерств і розвитку бізнесу.',
+      en: 'Director of Partnerships and Growth at AVR Development, working on projects for the reconstruction and development of Ukraine. Has 20 years of experience in senior roles in investment banking, project management, finance and communications.',
+      uk: 'Директорка з партнерств і розвитку в AVR Development, працює над проєктами відбудови і розвитку України. Має 20 років досвіду на керівних посадах в інвестиційному банкінгу, управлінні проєктами, фінансах і комунікаціях.',
     },
     board: false, real: true,
   },
@@ -421,6 +422,12 @@ export const members: Member[] = [
     name: { en: 'Orest Vachkov', uk: 'Орест Вачков' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/vachkov), погоджено Віктором
+    field: { en: 'FRESHPR', uk: 'FRESHPR' },
+    bio: {
+      en: 'CEO of FRESHPR. Graduate of Ivan Franko National University of Lviv.',
+      uk: 'CEO FRESHPR. Випускник Львівського національного університету імені Івана Франка.',
+    },
     board: false, real: true,
   },
 ];
