@@ -285,8 +285,8 @@ export const albums: Album[] = [
   { slug: 'persha-zustrich', title: { en: 'First club meeting', uk: 'Перша зустріч клубу' }, date: '2026-11-05', eventSlug: 'persha-zustrich', photos: real('persha-zustrich', [['01.jpg', 1600, 1200], ['02.jpg', 1600, 1200], ['03.jpg', 900, 1600], ['04.jpg', 900, 1600], ['05.jpg', 900, 1600], ['06.jpg', 900, 1600]]) },
 ];
 
-// Дні народження не зберігаються в коді: лише в базі (member_directory), показ лише членам клубу.
-export type Member = { slug: string; name: L; role: L; since: number; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string };
+// birthday: 'MM-DD' без року; публічно в календарі подій і в ICS-фіді (рішення Віктора 05.12.2026).
+export type Member = { slug: string; name: L; role: L; since: number; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string; birthday?: string };
 
 
 // Реальні профілі: відкриті професійні дані з Facebook (26.11.2026), фото надав клуб.
@@ -303,7 +303,7 @@ export const members: Member[] = [
       en: 'Danish entrepreneur based in Lviv, working in Ukraine since 2003. Founder and President of the Danish Business Association since 2010, connecting Danish companies with business opportunities in Ukraine. Established the European Business Association’s presence in western Ukraine and chaired its regional board, including in 2005-2009. For 22 years (2003-2025) General Manager of Sika Footwear in Ukraine, a Danish-owned manufacturer of safety and occupational footwear. Worked for about eight years as an investment adviser to the Danish Investment Fund, supporting Danish investment in Ukraine. Since 2023 co-owner of Service Ukraine, a company set up to help Ukraine during the war, which supports the Ministry of Health and the army. Has held advisory board roles at companies investing in Ukraine.',
       uk: 'Данський підприємець, який живе у Львові і працює в Україні з 2003 року. Засновник і президент Danish Business Association з 2010 року: допомагає данським компаніям знаходити бізнес-можливості в Україні. Започаткував представництво European Business Association на заході України і очолював його регіональне правління, зокрема у 2005-2009 роках. 22 роки (2003-2025) був генеральним директором Sika Footwear в Україні, данського виробника захисного і професійного взуття. Близько восьми років працював інвестиційним радником Danish Investment Fund і підтримував данські інвестиції в Україні. З 2023 року співвласник компанії Service Ukraine, створеної, щоб допомагати Україні під час війни: вона підтримує Міністерство охорони здоров’я та армію. Входив до консультативних рад компаній, що інвестують в Україну.',
     },
-    board: true, real: true, photo: '/members/lars-vestbjerg.jpg',
+    board: true, real: true, photo: '/members/lars-vestbjerg.jpg', birthday: '01-31',
   },
   {
     slug: 'oleksiy-druhov',
@@ -315,7 +315,7 @@ export const members: Member[] = [
       en: 'CEO of the Academy for Heroes in Lviv and a member of staff at Lviv Polytechnic National University. Vice-rector of the University of Banking from 2001 to 2019.',
       uk: 'CEO Академії для Героїв у Львові, працює в Національному університеті «Львівська політехніка». У 2001-2019 роках проректор Університету банківської справи.',
     },
-    board: true, real: true, photo: '/members/oleksiy-druhov.jpg',
+    board: true, real: true, photo: '/members/oleksiy-druhov.jpg', birthday: '01-04',
   },
   {
     slug: 'iryna-melnyk',
@@ -327,7 +327,7 @@ export const members: Member[] = [
       en: 'Club secretary. Graduate in International Relations from Ivan Franko National University of Lviv.',
       uk: 'Секретар клубу. За освітою фахівчиня з міжнародних відносин, випускниця Львівського національного університету імені Івана Франка.',
     },
-    board: true, real: true, photo: '/members/iryna-melnyk.jpg',
+    board: true, real: true, photo: '/members/iryna-melnyk.jpg', birthday: '01-09',
   },
   {
     slug: 'viktor-kloba',
@@ -339,10 +339,10 @@ export const members: Member[] = [
       en: 'Senior Innovation Implementation Manager at Raiffeisen Bank Ukraine, where he leads the bank’s AI transformation and founded an AI community of more than 250 colleagues. Holds a PhD and an MBA with distinction. Volunteers as an AI instructor for children at the Academy for Heroes, runs a student AI club at IT Step University and gives guest lectures at Ukrainian universities.',
       uk: 'Senior Innovation Implementation Manager у Райффайзен Банку, де очолює AI-трансформацію банку і заснував AI-спільноту з понад 250 колег. Має ступінь PhD і MBA з відзнакою. Волонтерить як AI-інструктор для дітей в Академії для Героїв, веде студентський AI-клуб в IT Step University і читає гостьові лекції в українських університетах.',
     },
-    board: false, real: true, photo: '/members/viktor-kloba.jpg',
+    board: false, real: true, photo: '/members/viktor-kloba.jpg', birthday: '06-14',
   },
-  // Члени клубу з анкет вступу (05.12.2026): ім'я і заняття з анкети, без додавань.
-  // Телефони, email і дні народження з анкет лише в базі (member_directory), бачать їх тільки члени клубу.
+  // Члени клубу з анкет вступу (05.12.2026)
+  // Телефони й email з анкет лише в базі (member_directory), бачать їх тільки члени клубу.
   {
     slug: 'jakob-dalhoff',
     name: { en: 'Jakob Dalhoff', uk: 'Jakob Dalhoff' },
@@ -354,7 +354,7 @@ export const members: Member[] = [
       en: 'Charter member of the club. Danish entrepreneur, CEO of MatchOffice.com, which he co-founded in 2004, and of Lokalebasen.dk. Holds an MSc in Finance and Accounting from Copenhagen Business School. Moved to Lviv in 2018, co-founded the Ukrainian-Danish Center for Scientific and Technological Cooperation at Tech StartUp School and mentors young entrepreneurs. Since 2022 he has devoted about half of his time to humanitarian and support projects for Ukraine.',
       uk: 'Член-засновник клубу. Данський підприємець, CEO MatchOffice.com, яку співзаснував у 2004 році, і Lokalebasen.dk. Магістр фінансів і обліку Copenhagen Business School. У 2018 році переїхав до Львова, співзаснував Українсько-данський центр науково-технічного співробітництва при Tech StartUp School і менторить молодих підприємців. З 2022 року приділяє близько половини свого часу гуманітарним проєктам і підтримці України.',
     },
-    board: false, real: true, photo: '/members/jakob-dalhoff.jpg',
+    board: false, real: true, photo: '/members/jakob-dalhoff.jpg', birthday: '05-01',
   },
   {
     slug: 'oleh-duma',
@@ -366,7 +366,7 @@ export const members: Member[] = [
       en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University. His research covers startup ecosystems, venture investment and technology transfer.',
       uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка». Досліджує стартап-екосистеми, венчурне інвестування і трансфер технологій.',
     },
-    board: false, real: true,
+    board: false, real: true, birthday: '03-16',
   },
   {
     slug: 'oleg-tarasiuk',
@@ -378,7 +378,7 @@ export const members: Member[] = [
       en: 'Charter member of the club. CEO of CodeGeeks Solutions, a software company that builds SaaS platforms and MVPs for startups and is a member of Lviv IT Cluster.',
       uk: 'Член-засновник клубу. CEO CodeGeeks Solutions, IT-компанії, яка створює SaaS-платформи і MVP для стартапів і входить до Lviv IT Cluster.',
     },
-    board: false, real: true,
+    board: false, real: true, birthday: '03-03',
   },
   {
     slug: 'vasyl-mikula',
@@ -390,7 +390,7 @@ export const members: Member[] = [
       en: 'Co-owner of TEC3.',
       uk: 'Співвласник компанії TEC3.',
     },
-    board: false, real: true,
+    board: false, real: true, birthday: '09-17',
   },
   {
     slug: 'olena-makarenko',
@@ -402,7 +402,7 @@ export const members: Member[] = [
       en: 'Director of World4Ukraine LLC.',
       uk: 'Директорка ТОВ «World4Ukraine».',
     },
-    board: false, real: true,
+    board: false, real: true, birthday: '11-26',
   },
   {
     slug: 'olha-syvak',
@@ -415,7 +415,7 @@ export const members: Member[] = [
       en: 'Director of Partnerships and Growth at AVR Development, working on projects for the reconstruction and development of Ukraine. Has 20 years of experience in senior roles in investment banking, project management, finance and communications.',
       uk: 'Директорка з партнерств і розвитку в AVR Development, працює над проєктами відбудови і розвитку України. Має 20 років досвіду на керівних посадах в інвестиційному банкінгу, управлінні проєктами, фінансах і комунікаціях.',
     },
-    board: false, real: true,
+    board: false, real: true, birthday: '06-01',
   },
   {
     slug: 'orest-vachkov',
@@ -428,7 +428,7 @@ export const members: Member[] = [
       en: 'CEO of FRESHPR. Graduate of Ivan Franko National University of Lviv.',
       uk: 'CEO FRESHPR. Випускник Львівського національного університету імені Івана Франка.',
     },
-    board: false, real: true,
+    board: false, real: true, birthday: '03-27',
   },
 ];
 

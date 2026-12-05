@@ -32,7 +32,7 @@ const role = tr(lang, m.role);
       {m.bio ? <p class="max-w-[58ch] text-[19px] leading-[1.6]">{tr(lang, m.bio)}</p> : <p class="max-w-[52ch] text-soft">{s('A short bio of up to 300 characters, field of work and a LinkedIn link will appear here. Members edit their profile in their account and decide whether to show it publicly.', 'Тут буде коротке біо до 300 символів, сфера діяльності та посилання на LinkedIn. Член клубу редагує профіль у кабінеті і сам вирішує, чи показувати його публічно.')}</p>}
       {m.real && (
         <div class="panel max-w-[52ch] p-5 text-[15px]" data-contacts={m.slug}>
-          <p data-contacts-note>{s('Contacts and birthday are visible to club members after signing in.', 'Контакти і день народження бачать лише члени клубу після входу.')} <a href={lp(lang, '/login')} class="link" data-contacts-login>{T.signIn}</a></p>
+          <p data-contacts-note>{s('Contacts are visible to club members after signing in.', 'Контакти бачать лише члени клубу після входу.')} <a href={lp(lang, '/login')} class="link" data-contacts-login>{T.signIn}</a></p>
           <dl class="mt-3 grid gap-2" data-contacts-list hidden></dl>
         </div>
       )}

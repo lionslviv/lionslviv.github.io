@@ -19,10 +19,24 @@ const past = sorted.filter((e) => new Date(e.start) < now).reverse();
 const albumOf = (slug: string) => albums.find((a) => a.eventSlug === slug);
 
 const monthKey = (iso: string) => iso.slice(0, 7);
-const groups = Object.entries(Object.groupBy(upcoming, (e) => monthKey(e.start)));
-// У календарі показуємо всі місяці з подіями, і минулими, і майбутніми
-// Дні народження членів клубу не в статичному HTML: їх підтягує клієнтський скрипт лише для членів клубу.
-const calMonths = [...new Set(sorted.map((e) => monthKey(e.start)))]
+// У календарі показуємо всі місяці з подіями, і минулими, і майбутніми.
+// Дні народження (день і місяць, без року): найближчі 12 місяців, а в минулих місяцях лише ті, де були події.
+// Сайт перезбирається кожні 30 хвилин, тож вікно рухається разом з часом.
+const thisMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(now).slice(0, 7);
+const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(now);
+const eventMonths = new Set(sorted.map((e) => monthKey(e.start)));
+const calStart = [sorted[0] ? monthKey(sorted[0].start) : thisMonth, thisMonth].sort()[0];
+const birthdays = birthdaysBetween(calStart, addMonths(thisMonth, 11)).filter((b) => b.date.slice(0, 7) >= thisMonth || eventMonths.has(b.date.slice(0, 7)));
+const bdOf = (key: string) => birthdays.filter((b) => b.date.startsWith(key));
+const bdIso = (date: string) => `${date}T12:00:00+02:00`;
+// Розклад (список): майбутні події і дні народження разом, за датою
+type Row = { kind: 'event'; at: string; e: (typeof upcoming)[number] } | { kind: 'birthday'; at: string; b: (typeof birthdays)[number] };
+const rows: Row[] = [
+  ...upcoming.map((e): Row => ({ kind: 'event', at: e.start, e })),
+  ...birthdays.filter((b) => b.date >= todayIso).map((b): Row => ({ kind: 'birthday', at: bdIso(b.date), b })),
+].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+const groups = Object.entries(Object.groupBy(rows, (r) => monthKey(r.kind === 'event' ? r.e.start : r.b.date)));
+const calMonths = [...new Set([...sorted.map((e) => monthKey(e.start)), ...birthdays.map((b) => b.date.slice(0, 7))])]
   .sort()
   .map((key) => [key, sorted.filter((e) => monthKey(e.start) === key)] as const);
 const [ty, tm, td] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(now).split('-').map(Number);
@@ -45,7 +59,7 @@ const icsAbs = new URL(icsPath, Astro.site).toString();
 const webcal = icsAbs.replace(/^https?:/, 'webcal:');
 const googleSub = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
 const when = (e: (typeof events)[number]) => (e.timeUnknown ? s('Time to be confirmed', 'Час уточнюється') : time(e.start, lang));
-import { members } from '../../../data/content';
+import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
 ---
 <Base title={T.nav.events} description={s('Meetings and events of Lviv International Lions Club.', 'Розклад зустрічей і подій Lviv International Lions Club.')}>
   <PageHead title={s('Events and meetings', 'Події та зустрічі')} lead={s(`Our meetings are held in English at ${tr('en', club.meetingPlace)}. Guests are welcome: write to us before you come.`, `Зустрічі проходять англійською в готелі Leopolis, вул. Театральна, 16, Львів. Гостям раді: напишіть нам перед візитом.`)}>
@@ -65,23 +79,29 @@ import { members } from '../../../data/content';
     </div>
   </PageHead>
 
-  <section class="wrap pb-12" data-bd-panel data-names={JSON.stringify(Object.fromEntries(members.filter((m) => m.real).map((m) => [m.slug, tr(lang, m.name)])))} hidden>
-    <h2 class="t-h3 mb-4">{s('Club members’ birthdays', 'Дні народження членів клубу')}</h2>
-    <p class="text-soft">{s('Birthdays are shown in the schedule and the calendar below. They are visible to club members only.', 'Дні народження показано в розкладі й календарі нижче. Їх бачать лише члени клубу.')}</p>
-    <p class="mt-4"><button type="button" class="btn btn-sm" data-bd-ics>{s('Add birthdays to my calendar (.ics)', 'Додати дні народження в мій календар (.ics)')}</button></p>
-  </section>
   <section id="pane-list" class="wrap pb-24" data-pane="list" role="tabpanel">
     <p class="panel mb-10 p-5 text-[15px]" data-members-note hidden>
       {s('The schedule includes members-only meetings.', 'У розкладі є зустрічі лише для членів клубу.')} <a class="link" href={lp(lang, '/login')}>{T.signIn}</a>{s(' to see them.', ', щоб їх бачити.')}
     </p>
     <div data-local-events data-known={JSON.stringify(events.map((e) => e.slug))}></div>
-    {groups.length === 0 && <p class="t-lead mb-14">{s('New meetings will be announced here soon.', 'Нові зустрічі скоро з’являться тут.')}</p>}
+    {upcoming.length === 0 && <p class="t-lead mb-14">{s('New meetings will be announced here soon.', 'Нові зустрічі скоро з’являться тут.')}</p>}
     {groups.map(([key, list]) => (
-      <div class="mb-14" data-list-month={key}>
+      <div class="mb-14">
         <h2 class="t-h3 mb-4 first-letter:uppercase">{monthTitle(key, lang)}</h2>
         <ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-          {list!.map((e) => (
-            <li data-visibility={e.visibility} data-start={e.start}>
+          {list!.map((r) => r.kind === 'birthday' ? (
+            <li data-birthday>
+              <a href={lp(lang, `/members/${r.b.slug}`)} class="group grid grid-cols-[72px_1fr] gap-5 py-6 md:grid-cols-[96px_1fr_auto] md:items-center md:gap-8">
+                <div class="leading-none">
+                  <p class="t-num text-[44px] font-[760] tracking-[-0.04em]" style="font-stretch:118%">{dayNum(bdIso(r.b.date), lang)}</p>
+                  <p class="t-small mt-1">{monthShort(bdIso(r.b.date), lang)}, {wd(bdIso(r.b.date))}</p>
+                </div>
+                <p class="text-[21px] font-[650] tracking-[-0.015em] group-hover:text-[var(--accent)]"><span aria-hidden="true">🎂</span> {s('Birthday', 'День народження')}: {tr(lang, r.b.name)}</p>
+                <span class="badge badge-gold col-start-2 w-fit md:col-start-auto">{s('Birthday', 'День народження')}</span>
+              </a>
+            </li>
+          ) : ((e) => (
+            <li data-visibility={e.visibility}>
               <a href={lp(lang, `/events/${e.slug}`)} class="group grid grid-cols-[72px_1fr] gap-5 py-6 md:grid-cols-[96px_1fr_auto] md:items-center md:gap-8">
                 <div class="leading-none">
                   <p class="t-num text-[44px] font-[760] tracking-[-0.04em]" style="font-stretch:118%">{dayNum(e.start, lang)}</p>
@@ -99,13 +119,13 @@ import { members } from '../../../data/content';
                 <span class="badge badge-blue col-start-2 w-fit md:col-start-auto">{tr(lang, kindLabel[e.kind])}</span>
               </a>
             </li>
-          ))}
+          ))(r.e))}
         </ul>
       </div>
     ))}
 
     {past.length > 0 && (
-      <div data-past>
+      <div>
         <h2 class="t-h3 mb-4 mt-20">{s('Past meetings', 'Минулі зустрічі')}</h2>
         <ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {past.map((e) => {
@@ -136,7 +156,7 @@ import { members } from '../../../data/content';
     {calMonths.map(([key, list]) => {
       const [y, m] = key.split('-').map(Number);
       return (
-        <div data-month={key}>
+        <div>
           <h2 class="t-h3 mb-5 first-letter:uppercase">{monthTitle(key, lang)}</h2>
           <div class="grid grid-cols-7 gap-1 text-center text-[13px] text-soft">
             {days.map((d) => <span class="py-2">{d}</span>)}
@@ -144,10 +164,11 @@ import { members } from '../../../data/content';
           <div class="grid grid-cols-7 gap-1">
             {grid(key).map((d) => {
               const hits = d ? list!.filter((e) => Number(dayNum(e.start, lang)) === d) : [];
+              const bds = d ? bdOf(key).filter((b) => Number(b.date.slice(8)) === d) : [];
               const isToday = d === todayKey.d && m === todayKey.m && y === todayKey.y;
               return d ? (
-                <div data-day={`${key}-${String(d).padStart(2, '0')}`} class={`relative min-h-[48px] rounded-xl p-1.5 text-left sm:min-h-[84px] sm:p-2 ${hits.length ? 'bg-[var(--bg-alt)]' : ''} ${isToday ? 'ring-2 ring-[var(--color-gold)]' : ''}`}>
-                  <p class={`t-num text-[15px] ${hits.length ? 'font-[700]' : 'text-soft'}`}>{d}</p>
+                <div class={`relative min-h-[48px] rounded-xl p-1.5 text-left sm:min-h-[84px] sm:p-2 ${hits.length || bds.length ? 'bg-[var(--bg-alt)]' : ''} ${isToday ? 'ring-2 ring-[var(--color-gold)]' : ''}`}>
+                  <p class={`t-num text-[15px] ${hits.length || bds.length ? 'font-[700]' : 'text-soft'}`}>{d}</p>
                   {hits.map((e) => {
                     const isPast = new Date(e.start) < now;
                     const tone = e.visibility === 'members' ? 'bg-[var(--line)]' : isPast ? 'bg-[var(--color-lions-sky)] text-white' : 'bg-[var(--color-lions)] text-white';
@@ -159,11 +180,24 @@ import { members } from '../../../data/content';
                       </a>
                     );
                   })}
+                  {bds.map((b) => (
+                    <a href={lp(lang, `/members/${b.slug}`)} class="block" title={`${s('Birthday', 'День народження')}: ${tr(lang, b.name)}`} aria-label={`${s('Birthday', 'День народження')}: ${tr(lang, b.name)}`} data-birthday>
+                      <span class="absolute inset-0 sm:hidden" aria-hidden="true"></span>
+                      <span class="mt-1 block h-1.5 w-1.5 rounded-full bg-[var(--color-gold)] sm:hidden" aria-hidden="true"></span>
+                      <span class="mt-1 hidden rounded-md bg-[var(--color-gold-soft)] px-1.5 py-1 text-[12px] font-[560] leading-[1.2] text-[var(--color-lions-deep)] [overflow-wrap:anywhere] sm:block"><span aria-hidden="true">🎂</span> {tr(lang, b.name).split(' ')[0]}</span>
+                    </a>
+                  ))}
                 </div>
               ) : <div />;
             })}
           </div>
-          <ul class="mt-4 grid gap-2 sm:hidden" data-bd-list={key}>
+          <ul class="mt-4 grid gap-2 sm:hidden">
+            {bdOf(key).map((b) => (
+              <li><a href={lp(lang, `/members/${b.slug}`)} class="flex items-baseline gap-3 rounded-xl bg-[var(--color-gold-soft)] px-4 py-3 text-[var(--color-lions-deep)]">
+                <span class="t-num w-6 shrink-0 text-[17px] font-[700]">{Number(b.date.slice(8))}</span>
+                <span class="text-[16px] font-[600]">{s('Birthday', 'День народження')}: {tr(lang, b.name)}</span>
+              </a></li>
+            ))}
             {list!.map((e) => (
               <li><a href={lp(lang, `/events/${e.slug}`)} class="flex items-baseline gap-3 rounded-xl bg-[var(--bg-alt)] px-4 py-3">
                 <span class="t-num w-6 shrink-0 text-[17px] font-[700]">{dayNum(e.start, lang)}</span>
@@ -178,112 +212,8 @@ import { members } from '../../../data/content';
 </Base>
 
 <script>
-  import { upcomingEvents, esc, getProfile, can, memberBirthdays } from '../../../scripts/api';
+  import { upcomingEvents, esc } from '../../../scripts/api';
   import { ct, clang, cfmt } from '../../../scripts/i18n';
-  // Дні народження бачать лише члени клубу: база віддає їх через member_birthdays() після перевірки ролі.
-  async function paintBirthdays() {
-    const panel = document.querySelector<HTMLElement>('[data-bd-panel]');
-    // Виклики з astro:page-load і llp:change можуть збігтися: малюємо лише один раз на сторінку
-    if (!panel) return;
-    if (panel.dataset.state) { if (panel.dataset.state === 'loading') panel.dataset.again = '1'; return; }
-    panel.dataset.state = 'loading';
-    delete panel.dataset.again;
-    const me = await getProfile().catch(() => null);
-    const list = me && can.memberArea(me) ? await memberBirthdays() : [];
-    if (!list.length) { delete panel.dataset.state; if (panel.dataset.again) { delete panel.dataset.again; paintBirthdays(); } return; }
-    panel.dataset.state = 'done';
-    const uk = clang() === 'uk';
-    const names: Record<string, string> = JSON.parse(panel.dataset.names || '{}');
-    const base = location.pathname.replace(/\/events\/?.*$/, '');
-    const label = uk ? 'День народження' : 'Birthday';
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
-    const [ty] = today.split('-').map(Number);
-    const next = list.map((b) => {
-      const date = `${ty}-${b.birthday}` >= today ? `${ty}-${b.birthday}` : `${ty + 1}-${b.birthday}`;
-      return { ...b, date, name: names[b.slug] || b.slug };
-    }).sort((a, b) => a.date.localeCompare(b.date));
-    const href = (slug: string) => `${base}/members/${encodeURIComponent(slug)}`;
-    panel.hidden = false;
-    // Розклад (список): дні народження як окремі записи з міткою, як події
-    const pane = document.querySelector<HTMLElement>('#pane-list');
-    if (pane) {
-      const forMembers = uk ? 'для членів клубу' : 'members only';
-      const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => cfmt(iso, o).replace('.', '');
-      for (const b of next) {
-        const key = b.date.slice(0, 7);
-        const iso = `${b.date}T12:00:00+02:00`;
-        let group = pane.querySelector<HTMLElement>(`[data-list-month="${key}"]`);
-        if (!group) {
-          group = document.createElement('div');
-          group.className = 'mb-14';
-          group.dataset.listMonth = key;
-          group.innerHTML = `<h2 class="t-h3 mb-4 first-letter:uppercase">${esc(cfmt(`${key}-15T12:00:00+02:00`, { month: 'long', year: 'numeric' }))}</h2><ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]"></ul>`;
-          const after = [...pane.querySelectorAll<HTMLElement>('[data-list-month]')].find((el) => el.dataset.listMonth! > key) ?? pane.querySelector<HTMLElement>('[data-past]');
-          pane.insertBefore(group, after ?? null);
-        }
-        const ul = group.querySelector('ul')!;
-        const li = document.createElement('li');
-        li.dataset.start = iso;
-        li.dataset.birthday = '';
-        li.innerHTML = `<a href="${esc(href(b.slug))}" class="group grid grid-cols-[72px_1fr] gap-5 py-6 md:grid-cols-[96px_1fr_auto] md:items-center md:gap-8">
-          <div class="leading-none"><p class="t-num text-[44px] font-[760] tracking-[-0.04em]" style="font-stretch:118%">${Number(b.date.slice(8))}</p><p class="t-small mt-1">${esc(fmt(iso, { month: 'short' }))}, ${esc(fmt(iso, { weekday: 'short' }))}</p></div>
-          <div class="space-y-1"><p class="flex flex-wrap items-center gap-2"><span class="text-[21px] font-[650] tracking-[-0.015em] group-hover:text-[var(--accent)]"><span aria-hidden="true">🎂</span> ${esc(label)}: ${esc(b.name)}</span><span class="badge">${forMembers}</span></p></div>
-          <span class="badge badge-gold col-start-2 w-fit md:col-start-auto">${esc(label)}</span></a>`;
-        const before = [...ul.querySelectorAll<HTMLElement>(':scope > li[data-start]')].find((el) => new Date(el.dataset.start!) > new Date(iso));
-        ul.insertBefore(li, before ?? null);
-      }
-    }
-    // Місяці з днями народження, де немає подій, у статичній сітці відсутні: додаємо їх (найближчі 12 місяців)
-    const cal = document.querySelector<HTMLElement>('#pane-cal');
-    const head = cal?.querySelector<HTMLElement>('[data-month] > div');
-    if (cal && head) {
-      for (const b of next) {
-        const key = b.date.slice(0, 7);
-        if (cal.querySelector(`[data-month="${key}"]`)) continue;
-        const [y, m] = key.split('-').map(Number);
-        const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-        const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        const cells = [...Array(lead).fill('<div></div>'), ...Array.from({ length: n }, (_, i) => `<div data-day="${key}-${String(i + 1).padStart(2, '0')}" class="relative min-h-[48px] rounded-xl p-1.5 text-left sm:min-h-[84px] sm:p-2"><p class="t-num text-[15px] text-soft">${i + 1}</p></div>`)].join('');
-        const box = document.createElement('div');
-        box.dataset.month = key;
-        box.innerHTML = `<h2 class="t-h3 mb-5 first-letter:uppercase">${esc(cfmt(`${key}-15T12:00:00+02:00`, { month: 'long', year: 'numeric' }))}</h2>${head.outerHTML}<div class="grid grid-cols-7 gap-1">${cells}</div><ul class="mt-4 grid gap-2 sm:hidden" data-bd-list="${key}"></ul>`;
-        const after = [...cal.querySelectorAll<HTMLElement>('[data-month]')].find((el) => el.dataset.month! > key);
-        cal.insertBefore(box, after ?? null);
-      }
-    }
-    // Файл .ics з днями народження (щорічні події) для календаря на телефоні чи в Google Calendar
-    const ics = panel.querySelector<HTMLButtonElement>('[data-bd-ics]');
-    if (ics) ics.onclick = () => {
-      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-      const ev = list.map((b) => {
-        const d = b.birthday.replace('-', '');
-        const nd = new Date(Date.UTC(2000, Number(b.birthday.slice(0, 2)) - 1, Number(b.birthday.slice(3)) + 1));
-        const end = `${String(nd.getUTCMonth() + 1).padStart(2, '0')}${String(nd.getUTCDate()).padStart(2, '0')}`;
-        const name = (names[b.slug] || b.slug).replace(/[,;\\]/g, ' ');
-        return `BEGIN:VEVENT\r\nUID:birthday-${b.slug}@lionslviv.github.io\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:2000${d}\r\nDTEND;VALUE=DATE:${end === '0101' ? '2001' : '2000'}${end}\r\nRRULE:FREQ=YEARLY\r\nSUMMARY:${label}: ${name}\r\nEND:VEVENT`;
-      }).join('\r\n');
-      const body = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Lviv International Lions Club//birthdays//EN\r\nCALSCALE:GREGORIAN\r\n${ev}\r\nEND:VCALENDAR\r\n`;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }));
-      a.download = 'lions-birthdays.ics';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    };
-    // Позначки в сітці календаря
-    for (const b of list) {
-      document.querySelectorAll<HTMLElement>(`[data-day$="-${b.birthday}"]`).forEach((cell) => {
-        const name = names[b.slug] || b.slug;
-        cell.classList.add('bg-[var(--bg-alt)]');
-        const a = document.createElement('a');
-        a.href = href(b.slug); a.className = 'block'; a.title = `${label}: ${name}`; a.setAttribute('aria-label', a.title); a.dataset.birthday = '';
-        a.innerHTML = `<span class="mt-1 block h-1.5 w-1.5 rounded-full bg-[var(--color-gold)] sm:hidden" aria-hidden="true"></span><span class="mt-1 hidden rounded-md bg-[var(--color-gold-soft)] px-1.5 py-1 text-[12px] font-[560] leading-[1.2] text-[var(--color-lions-deep)] [overflow-wrap:anywhere] sm:block"><span aria-hidden="true">🎂</span> ${esc(name.split(' ')[0])}</span>`;
-        cell.append(a);
-        const ul = document.querySelector<HTMLElement>(`[data-bd-list="${cell.dataset.day!.slice(0, 7)}"]`);
-        if (ul) ul.insertAdjacentHTML('afterbegin', `<li><a href="${esc(href(b.slug))}" class="flex items-baseline gap-3 rounded-xl bg-[var(--color-gold-soft)] px-4 py-3 text-[var(--color-lions-deep)]"><span class="t-num w-6 shrink-0 text-[17px] font-[700]">${Number(b.birthday.slice(3))}</span><span class="text-[16px] font-[600]">${label}: ${esc(name)}</span></a></li>`);
-      });
-    }
-  }
-  window.addEventListener('llp:change', paintBirthdays);
 
   document.addEventListener('astro:page-load', () => {
     const tabs = document.querySelectorAll<HTMLButtonElement>('[data-view]');
@@ -300,7 +230,6 @@ import { members } from '../../../data/content';
       document.addEventListener('astro:before-swap', () => ac.abort(), { once: true });
       document.addEventListener('click', (e) => { if (sub.open && !sub.contains(e.target as Node)) sub.open = false; }, { signal: ac.signal });
     }
-    paintBirthdays();
     // Нові події з адмінки (і закриті для членів клубу) показуємо одразу, до перезбирання сайту
     const box = document.querySelector<HTMLElement>('[data-local-events]');
     if (!box) return;

@@ -377,14 +377,6 @@ export async function memberContacts(slug: string): Promise<MemberContacts | nul
   if (error || !Array.isArray(data) || !data.length) return null;
   return data[0] as MemberContacts;
 }
-// Дні народження членів клубу ('MM-DD'): база віддає їх лише членам клубу.
-export async function memberBirthdays(): Promise<{ slug: string; birthday: string }[]> {
-  const { data, error } = await sb.rpc('member_birthdays');
-  if (error || !Array.isArray(data)) return [];
-  return (data as { slug: unknown; birthday: unknown }[])
-    .filter((b) => typeof b.slug === 'string' && typeof b.birthday === 'string' && /^\d\d-\d\d$/.test(b.birthday))
-    .map((b) => ({ slug: b.slug as string, birthday: b.birthday as string }));
-}
 
 export async function invites() {
   const { data } = await sb.from('role_invites').select('*').order('created_at', { ascending: false });
