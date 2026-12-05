@@ -65,6 +65,10 @@ import { members } from '../../../data/content';
     </div>
   </PageHead>
 
+  <section class="wrap pb-12" data-bd-panel data-names={JSON.stringify(Object.fromEntries(members.filter((m) => m.real).map((m) => [m.slug, tr(lang, m.name)])))} hidden>
+    <h2 class="t-h3 mb-4">{s('Club members’ birthdays', 'Дні народження членів клубу')}</h2>
+    <ul class="flex flex-wrap gap-2" data-bd-items></ul>
+  </section>
   <section id="pane-list" class="wrap pb-24" data-pane="list" role="tabpanel">
     <p class="panel mb-10 p-5 text-[15px]" data-members-note hidden>
       {s('The schedule includes members-only meetings.', 'У розкладі є зустрічі лише для членів клубу.')} <a class="link" href={lp(lang, '/login')}>{T.signIn}</a>{s(' to see them.', ', щоб їх бачити.')}
@@ -128,10 +132,6 @@ import { members } from '../../../data/content';
   </section>
 
   <section id="pane-cal" class="wrap grid gap-14 pb-24 lg:grid-cols-2" data-pane="cal" role="tabpanel" hidden>
-    <div class="lg:col-span-2" data-bd-panel data-names={JSON.stringify(Object.fromEntries(members.filter((m) => m.real).map((m) => [m.slug, tr(lang, m.name)])))} hidden>
-      <h2 class="t-h3 mb-4">{s('Club members’ birthdays', 'Дні народження членів клубу')}</h2>
-      <ul class="flex flex-wrap gap-2" data-bd-items></ul>
-    </div>
     {calMonths.map(([key, list]) => {
       const [y, m] = key.split('-').map(Number);
       return (
