@@ -348,12 +348,13 @@ export const members: Member[] = [
     name: { en: 'Jakob Dalhoff', uk: 'Jakob Dalhoff' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    field: { en: 'CEO', uk: 'CEO' },
+    // Біо 05.12.2026 з відкритих джерел (matchoffice.com, dba-ukraine.com), погоджено Віктором; фото з matchoffice.com
+    field: { en: 'MatchOffice.com, Lokalebasen.dk', uk: 'MatchOffice.com, Lokalebasen.dk' },
     bio: {
-      en: 'Charter member of the club. CEO with an MSc in Finance and Accounting.',
-      uk: 'Член-засновник клубу. CEO, магістр фінансів і обліку (MSc Finance & Accounting).',
+      en: 'Charter member of the club. Danish entrepreneur, CEO of MatchOffice.com, which he co-founded in 2004, and of Lokalebasen.dk. Holds an MSc in Finance and Accounting from Copenhagen Business School. Moved to Lviv in 2018, co-founded the Ukrainian-Danish Center for Scientific and Technological Cooperation at Tech StartUp School and mentors young entrepreneurs. Since 2022 he has devoted about half of his time to humanitarian and support projects for Ukraine.',
+      uk: 'Член-засновник клубу. Данський підприємець, CEO MatchOffice.com, яку співзаснував у 2004 році, і Lokalebasen.dk. Магістр фінансів і обліку Copenhagen Business School. У 2018 році переїхав до Львова, співзаснував Українсько-данський центр науково-технічного співробітництва при Tech StartUp School і менторить молодих підприємців. З 2022 року приділяє близько половини свого часу гуманітарним проєктам і підтримці України.',
     },
-    board: false, real: true,
+    board: false, real: true, photo: '/members/jakob-dalhoff.jpg',
   },
   {
     slug: 'oleh-duma',
@@ -362,8 +363,8 @@ export const members: Member[] = [
     since: 2026,
     field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
     bio: {
-      en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University.',
-      uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка».',
+      en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University. His research covers startup ecosystems, venture investment and technology transfer.',
+      uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка». Досліджує стартап-екосистеми, венчурне інвестування і трансфер технологій.',
     },
     board: false, real: true,
   },
@@ -374,8 +375,8 @@ export const members: Member[] = [
     since: 2026,
     field: { en: 'CodeGeeks Solutions', uk: 'CodeGeeks Solutions' },
     bio: {
-      en: 'Charter member of the club. CEO of CodeGeeks Solutions.',
-      uk: 'Член-засновник клубу. CEO компанії CodeGeeks Solutions.',
+      en: 'Charter member of the club. CEO of CodeGeeks Solutions, a software company that builds SaaS platforms and MVPs for startups and is a member of Lviv IT Cluster.',
+      uk: 'Член-засновник клубу. CEO CodeGeeks Solutions, IT-компанії, яка створює SaaS-платформи і MVP для стартапів і входить до Lviv IT Cluster.',
     },
     board: false, real: true,
   },
