@@ -24,8 +24,72 @@ export type Post = {
   source?: string;
 };
 
-// Проєкти клубу додамо після зустрічі 3 грудня 2026 (демо-проєкти прибрано)
-export const projects: Post[] = [];
+// Проєкти клубу: за презентацією «Lions Club Lviv International: Humanitarian Projects, Ukraine 2026» (передав Віктор 05.12.2026).
+// Факти лише з презентації, фото з неї ж (без EXIF).
+export const projects: Post[] = [
+  {
+    slug: 'mobile-clinic',
+    type: 'project',
+    title: { en: 'Mobile emergency clinic: care where it’s needed', uk: 'Мобільна клініка: допомога там, де вона потрібна' },
+    excerpt: { en: 'A fully equipped mobile medical facility that brings essential healthcare closer to people when distance, damaged infrastructure or displacement makes access difficult.', uk: 'Повністю обладнаний мобільний медичний пункт, який наближає базову медичну допомогу до людей, коли до неї важко дістатися через відстань, зруйновану інфраструктуру чи переміщення.' },
+    date: '2026-12-05',
+    cover: { seed: 'mobile-clinic', motif: 'care', src: '/projects/mobile-clinic/01.jpg', w: 1394, h: 929 },
+    tags: ['humanitarian'],
+    status: 'active',
+    stats: [{ value: '251,000+', label: { en: 'patients treated across the MEC programme since 2023', uk: 'пацієнтів отримали допомогу в програмі MEC з 2023 року' } }],
+    body: {
+      en: [
+        'A Lions-donated mobile emergency clinic (MEC) is a fully equipped medical facility on wheels. It brings essential healthcare closer to people when distance, damaged infrastructure or displacement makes access difficult.',
+        '## The current need',
+        'Lions Club Denmark is considering donating this MEC. A Ukrainian military unit, the 14th Brigade of the National Guard of Ukraine in the Pokrovsk direction, urgently needs a dedicated mobile clinic to support its medical team and provide care closer to the front line.',
+      ],
+      uk: [
+        'Мобільна клініка (MEC, mobile emergency clinic), яку передають Lions, є повністю обладнаним медичним пунктом на колесах. Вона наближає базову медичну допомогу до людей, коли до неї важко дістатися через відстань, зруйновану інфраструктуру чи переміщення.',
+        '## Поточна потреба',
+        'Lions Club Denmark розглядає можливість передати цю клініку. Українському військовому підрозділу, 14-й бригаді Національної гвардії України на Покровському напрямку, терміново потрібна власна мобільна клініка, щоб підтримати медичну команду і надавати допомогу ближче до лінії фронту.',
+      ],
+    },
+  },
+  {
+    slug: 'winter-stoves',
+    type: 'project',
+    title: { en: 'Stoves for winter: warmth, hot food, dignity', uk: 'Печі на зиму: тепло, гаряча їжа, гідність' },
+    excerpt: { en: 'Practical heating and cooking stoves for soldiers and families in need as temperatures drop.', uk: 'Практичні печі для обігріву і приготування їжі для військових і родин, які потребують допомоги, коли надворі холоднішає.' },
+    date: '2026-12-05',
+    cover: { seed: 'winter-stoves', motif: 'care', src: '/projects/winter-stoves/01.jpg', w: 1600, h: 1211 },
+    photos: [{ seed: 'winter-stoves-2', motif: 'care', src: '/projects/winter-stoves/02.jpg', w: 1200, h: 1602 }],
+    tags: ['humanitarian'],
+    status: 'active',
+    stats: [{ value: '100', label: { en: 'stoves needed, plus distribution', uk: 'печей потрібно, а також їх доставка' } }],
+    body: {
+      en: [
+        'Built for heat and hot meals: a practical response to a cold winter.',
+        '## Why it matters',
+        'A stove means more than warmth. It gives people a way to heat their space and prepare a hot meal when electricity or central heating is unavailable. This project will help soldiers and vulnerable households get through the cold winter months.',
+        '## Support needed',
+        '100 stoves and their distribution.',
+      ],
+      uk: [
+        'Печі для обігріву й гарячої їжі: практична відповідь на холодну зиму.',
+        '## Чому це важливо',
+        'Піч дає більше, ніж тепло. З нею люди можуть обігріти приміщення і приготувати гарячу їжу, коли немає електрики чи центрального опалення. Проєкт допоможе військовим і вразливим родинам пережити холодні зимові місяці.',
+        '## Що потрібно',
+        '100 печей і їх доставка тим, хто потребує.',
+      ],
+    },
+  },
+];
+
+// Ідеї майбутніх проєктів від членів клубу (той самий слайд «Members’ ideas / future projects»)
+export const projectIdeas: { title: L; text: L }[] = [
+  { title: { en: 'Medical care in war-affected areas', uk: 'Медична допомога в районах, що постраждали від війни' }, text: { en: 'Bring essential medical services closer to communities affected by the war.', uk: 'Наблизити базові медичні послуги до громад, які постраждали від війни.' } },
+  { title: { en: 'Lions Help Centre in Lviv', uk: 'Центр допомоги Lions у Львові' }, text: { en: 'Create a support centre for refugees in Lviv.', uk: 'Створити центр підтримки для біженців у Львові.' } },
+  { title: { en: 'Humanitarian logistics warehouses', uk: 'Склади гуманітарної логістики' }, text: { en: 'Establish warehouses to receive, store and distribute humanitarian aid.', uk: 'Облаштувати склади для приймання, зберігання і розподілу гуманітарної допомоги.' } },
+  { title: { en: 'AI for future careers', uk: 'ШІ для професій майбутнього' }, text: { en: 'An educational project for children affected by the war, introducing AI and future career opportunities.', uk: 'Освітній проєкт для дітей, які постраждали від війни: знайомство зі штучним інтелектом і професіями майбутнього.' } },
+  { title: { en: 'Veteran reintegration', uk: 'Реінтеграція ветеранів' }, text: { en: 'IT and business studies, internships and support with employment in Ukraine’s domestic labour market.', uk: 'Навчання ІТ і бізнесу, стажування і допомога з працевлаштуванням на українському ринку праці.' } },
+  { title: { en: 'Gaming laptops for military drone operations', uk: 'Ігрові ноутбуки для операторів дронів' }, text: { en: 'Four laptops requested: two for the 72nd Brigade and two for the 24th Brigade.', uk: 'Запит на чотири ноутбуки: два для 72-ї бригади і два для 24-ї бригади.' } },
+  { title: { en: 'Accessible transport', uk: 'Доступний транспорт' }, text: { en: 'Provide a bus adapted for people with disabilities.', uk: 'Придбати автобус, пристосований для людей з інвалідністю.' } },
+];
 
 export const news: Post[] = [
   {

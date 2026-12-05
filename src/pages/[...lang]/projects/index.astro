@@ -1,34 +1,48 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
-import { projects } from '../../../data/content';
+import Photo from '../../../components/Photo.astro';
+import { projects, projectIdeas } from '../../../data/content';
 import { langPaths, langOf, lp, tr, t } from '../../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
 const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
 ---
-<Base title={T.nav.projects} description={s('Service projects of Lviv International Lions Club.', 'Проєкти служіння Lviv International Lions Club.')}>
-  <PageHead title={T.nav.projects} lead={s('The club focuses on healthcare and humanitarian aid.', 'Клуб зосереджується на охороні здоров’я та гуманітарній допомозі.')} />
-  <section class="wrap pb-24">
-    {projects.length === 0 ? (
-      <div class="panel max-w-[46rem] p-6 sm:p-10">
-        <h2 class="t-h3">{s('Project information is coming soon', 'Інформація про проєкти незабаром')}</h2>
-        <p class="mt-3 text-[17px] leading-[1.6] text-soft">{s('We will add information about the club’s projects after the meeting on 3 December.', 'Інформацію про проєкти клубу додамо після зустрічі 3 грудня.')}</p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href={lp(lang, '/events/tretia-zustrich')} class="btn btn-blue btn-sm">{s('About the 3 December meeting', 'Про зустріч 3 грудня')}</a>
-          <a href={lp(lang, '/support')} class="btn btn-quiet btn-sm">{T.support}</a>
-        </div>
-      </div>
-    ) : (
-      <ul class="grid gap-8 md:grid-cols-2">
-        {projects.map((p) => (
-          <li><a href={lp(lang, `/projects/${p.slug}`)} class="group block space-y-2">
-            <h2 class="t-h3 group-hover:text-[var(--accent)]">{tr(lang, p.title)}</h2>
-            <p class="text-soft">{tr(lang, p.excerpt)}</p>
-          </a></li>
+<Base title={T.nav.projects} description={s('Humanitarian projects of Lviv International Lions Club in Ukraine: a mobile clinic, stoves for winter and ideas from club members.', 'Гуманітарні проєкти Lviv International Lions Club в Україні: мобільна клініка, печі на зиму та ідеї членів клубу.')}>
+  <PageHead title={T.nav.projects} lead={s('The club focuses on healthcare and humanitarian aid in Ukraine. Care, dignity, action.', 'Клуб зосереджується на охороні здоров’я та гуманітарній допомозі в Україні. Турбота, гідність, дія.')} />
+  <section class="wrap pb-20">
+    <h2 class="t-h2 mb-8">{s('Active projects', 'Активні проєкти')}</h2>
+    <ul class="grid gap-10 md:grid-cols-2">
+      {projects.map((p) => (
+        <li><a href={lp(lang, `/projects/${p.slug}`)} class="group block space-y-4">
+          <div class="overflow-hidden rounded-[var(--radius-card)]" transition:name={`cover-${p.slug}`}><Photo art={p.cover} alt={tr(lang, p.title)} ratio="3 / 2" class="transition-transform duration-500 group-hover:scale-[1.02]" /></div>
+          {p.status === 'active' && <span class="badge badge-blue">{s('Active, 2026', 'Активний, 2026')}</span>}
+          <h3 class="t-h3 group-hover:text-[var(--accent)]" transition:name={`title-${p.slug}`}>{tr(lang, p.title)}</h3>
+          <p class="text-[17px] leading-[1.6] text-soft">{tr(lang, p.excerpt)}</p>
+        </a></li>
+      ))}
+    </ul>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href={lp(lang, '/support')} class="btn btn-gold">{s('Support our projects', 'Підтримати проєкти')}</a>
+      <a href={lp(lang, '/contacts')} class="btn btn-quiet">{s('Partner with us', 'Стати партнером')}</a>
+    </div>
+  </section>
+  <section class="section-tight bg-alt">
+    <div class="wrap">
+      <h2 class="t-h2">{s('Ideas that can become action', 'Ідеї, які можуть стати дією')}</h2>
+      <p class="t-lead mt-3 max-w-[56ch]">{s('Future project proposals shared by club members.', 'Пропозиції майбутніх проєктів від членів клубу.')}</p>
+      <ol class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+        {projectIdeas.map((idea, i) => (
+          <li class="flex gap-5 border-t-2 border-[var(--color-gold)] pt-4">
+            <span class="t-num text-[28px] font-[760] leading-none text-[var(--color-lions)]" style="font-stretch:116%">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="text-[19px] font-[650] leading-[1.25]">{tr(lang, idea.title)}</h3>
+              <p class="mt-2 text-soft">{tr(lang, idea.text)}</p>
+            </div>
+          </li>
         ))}
-      </ul>
-    )}
+      </ol>
+    </div>
   </section>
 </Base>

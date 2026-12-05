@@ -73,7 +73,7 @@ const heroSize = `clamp(4.2rem, ${Math.min(22, 17.5 * 8 / club.heroWord.length).
     </div>
   </section>
 
-  <!-- Пріоритети і цілі: додамо після зустрічі 3 грудня -->
+  <!-- Пріоритети і проєкти (проєкти з презентації клубу, 05.12.2026) -->
   <section class="section-tight bg-alt">
     <div class="wrap grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-16">
       <div class="space-y-5">
@@ -81,10 +81,10 @@ const heroSize = `clamp(4.2rem, ${Math.min(22, 17.5 * 8 / club.heroWord.length).
         <p class="t-lead max-w-[46ch]">{s('We focus on healthcare and humanitarian aid.', 'Ми зосереджуємося на охороні здоров’я та гуманітарній допомозі.')}</p>
       </div>
       <div class="rounded-[var(--radius-card)] bg-[var(--surface)] p-6 sm:p-8">
-        <p class="text-[17px] leading-[1.55]">{s('Details of the club’s priorities, goals and projects will be added after the club meeting on 3 December.', 'Інформацію про пріоритети, цілі та проєкти клубу додамо після зустрічі 3 грудня.')}</p>
+        <p class="text-[17px] leading-[1.55]">{s('Our active projects: a mobile emergency clinic that brings healthcare closer to the front line, and stoves that give soldiers and families warmth and hot food this winter. Club members have also proposed seven ideas for future projects.', 'Наші активні проєкти: мобільна клініка, яка наближає медичну допомогу до лінії фронту, і печі, що дають військовим і родинам тепло та гарячу їжу цієї зими. Члени клубу також запропонували сім ідей майбутніх проєктів.')}</p>
         <div class="mt-5 flex flex-wrap gap-3">
-          <a href={lp(lang, '/events/tretia-zustrich')} class="btn btn-blue btn-sm">{s('About the 3 December meeting', 'Про зустріч 3 грудня')}</a>
-          <a href={lp(lang, '/news')} class="btn btn-quiet btn-sm">{T.nav.news}</a>
+          <a href={lp(lang, '/projects')} class="btn btn-blue btn-sm">{T.nav.projects}</a>
+          <a href={lp(lang, '/support')} class="btn btn-quiet btn-sm">{s('Support our projects', 'Підтримати проєкти')}</a>
         </div>
       </div>
     </div>
