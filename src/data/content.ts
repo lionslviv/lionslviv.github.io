@@ -41,12 +41,12 @@ export const projects: Post[] = [
       en: [
         'A Lions-donated mobile emergency clinic (MEC) is a fully equipped medical facility on wheels. It brings essential healthcare closer to people when distance, damaged infrastructure or displacement makes access difficult.',
         '## The current need',
-        'Lions Club Denmark is considering donating this MEC. A Ukrainian military unit, the 14th Brigade of the National Guard of Ukraine in the Pokrovsk direction, urgently needs a dedicated mobile clinic to support its medical team and provide care closer to the front line.',
+        'Lions Club Denmark is considering donating this MEC. A Ukrainian military unit at the front urgently needs a dedicated mobile clinic to support its medical team and provide care closer to the front line.',
       ],
       uk: [
         'Мобільна клініка (MEC, mobile emergency clinic), яку передають Lions, є повністю обладнаним медичним пунктом на колесах. Вона наближає базову медичну допомогу до людей, коли до неї важко дістатися через відстань, зруйновану інфраструктуру чи переміщення.',
         '## Поточна потреба',
-        'Lions Club Denmark розглядає можливість передати цю клініку. Українському військовому підрозділу, 14-й бригаді Національної гвардії України на Покровському напрямку, терміново потрібна власна мобільна клініка, щоб підтримати медичну команду і надавати допомогу ближче до лінії фронту.',
+        'Lions Club Denmark розглядає можливість передати цю клініку. Українському військовому підрозділу на фронті терміново потрібна власна мобільна клініка, щоб підтримати медичну команду і надавати допомогу ближче до лінії фронту.',
       ],
     },
   },
@@ -87,7 +87,7 @@ export const projectIdeas: { title: L; text: L }[] = [
   { title: { en: 'Humanitarian logistics warehouses', uk: 'Склади гуманітарної логістики' }, text: { en: 'Establish warehouses to receive, store and distribute humanitarian aid.', uk: 'Облаштувати склади для приймання, зберігання і розподілу гуманітарної допомоги.' } },
   { title: { en: 'AI for future careers', uk: 'ШІ для професій майбутнього' }, text: { en: 'An educational project for children affected by the war, introducing AI and future career opportunities.', uk: 'Освітній проєкт для дітей, які постраждали від війни: знайомство зі штучним інтелектом і професіями майбутнього.' } },
   { title: { en: 'Veteran reintegration', uk: 'Реінтеграція ветеранів' }, text: { en: 'IT and business studies, internships and support with employment in Ukraine’s domestic labour market.', uk: 'Навчання ІТ і бізнесу, стажування і допомога з працевлаштуванням на українському ринку праці.' } },
-  { title: { en: 'Gaming laptops for military drone operations', uk: 'Ігрові ноутбуки для операторів дронів' }, text: { en: 'Four laptops requested: two for the 72nd Brigade and two for the 24th Brigade.', uk: 'Запит на чотири ноутбуки: два для 72-ї бригади і два для 24-ї бригади.' } },
+  { title: { en: 'Gaming laptops for military drone operations', uk: 'Ігрові ноутбуки для операторів дронів' }, text: { en: 'Four laptops requested for drone operators in two military units at the front.', uk: 'Запит на чотири ноутбуки для операторів дронів у двох військових підрозділах на фронті.' } },
   { title: { en: 'Accessible transport', uk: 'Доступний транспорт' }, text: { en: 'Provide a bus adapted for people with disabilities.', uk: 'Придбати автобус, пристосований для людей з інвалідністю.' } },
 ];
 
