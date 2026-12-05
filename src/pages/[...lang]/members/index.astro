@@ -21,9 +21,10 @@ const open = members.filter((m) => !m.real);
   </section>
   <section class="bg-alt section-tight">
     <div class="wrap">
+      {open.length > 0 && <>
       <p class="text-soft">{s(
-        `${open.length} more club ${open.length === 1 ? 'member has' : 'members have'} not published ${open.length === 1 ? 'a profile' : 'their profiles'} yet. Roles in the club will be assigned at the meeting on 3 December.`,
-        `Ще ${open.length} ${ukPlural(open.length, 'член', 'члени', 'членів')} клубу поки не ${ukPlural(open.length, 'опублікував профіль', 'опублікували профілі', 'опублікували профілі')}. Ролі в клубі розподілимо на зустрічі 3 грудня.`,
+        `${open.length} more club ${open.length === 1 ? 'member has' : 'members have'} not published ${open.length === 1 ? 'a profile' : 'their profiles'} yet.`,
+        `Ще ${open.length} ${ukPlural(open.length, 'член', 'члени', 'членів')} клубу поки не ${ukPlural(open.length, 'опублікував профіль', 'опублікували профілі', 'опублікували профілі')}.`,
       )}</p>
       <ul class="mt-6 flex flex-wrap gap-3">
         {open.map(() => (
@@ -32,7 +33,8 @@ const open = members.filter((m) => !m.real);
           </li>
         ))}
       </ul>
-      <p class="mt-10"><a href={lp(lang, '/join')} class="btn btn-blue">{s('How to become a member', 'Як стати членом клубу')}</a></p>
+      </>}
+      <p class={open.length ? 'mt-10' : ''}><a href={lp(lang, '/join')} class="btn btn-blue">{s('How to become a member', 'Як стати членом клубу')}</a></p>
     </div>
   </section>
 </Base>

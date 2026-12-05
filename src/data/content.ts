@@ -285,8 +285,8 @@ export const albums: Album[] = [
   { slug: 'persha-zustrich', title: { en: 'First club meeting', uk: 'Перша зустріч клубу' }, date: '2026-11-05', eventSlug: 'persha-zustrich', photos: real('persha-zustrich', [['01.jpg', 1600, 1200], ['02.jpg', 1600, 1200], ['03.jpg', 900, 1600], ['04.jpg', 900, 1600], ['05.jpg', 900, 1600], ['06.jpg', 900, 1600]]) },
 ];
 
-// birthday: 'MM-DD' без року; показується в календарі подій і в ICS-фіді.
-export type Member = { slug: string; name: L; role: L; since: number; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string; birthday?: string };
+// Дні народження не зберігаються в коді: лише в базі (member_directory), показ лише членам клубу.
+export type Member = { slug: string; name: L; role: L; since: number; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string };
 
 
 // Реальні профілі: відкриті професійні дані з Facebook (26.11.2026), фото надав клуб.
@@ -303,7 +303,7 @@ export const members: Member[] = [
       en: 'Danish entrepreneur based in Lviv, working in Ukraine since 2003. Founder and President of the Danish Business Association since 2010, connecting Danish companies with business opportunities in Ukraine. Established the European Business Association’s presence in western Ukraine and chaired its regional board, including in 2005-2009. For 22 years (2003-2025) General Manager of Sika Footwear in Ukraine, a Danish-owned manufacturer of safety and occupational footwear. Worked for about eight years as an investment adviser to the Danish Investment Fund, supporting Danish investment in Ukraine. Since 2023 co-owner of Service Ukraine, a company set up to help Ukraine during the war, which supports the Ministry of Health and the army. Has held advisory board roles at companies investing in Ukraine.',
       uk: 'Данський підприємець, який живе у Львові і працює в Україні з 2003 року. Засновник і президент Danish Business Association з 2010 року: допомагає данським компаніям знаходити бізнес-можливості в Україні. Започаткував представництво European Business Association на заході України і очолював його регіональне правління, зокрема у 2005-2009 роках. 22 роки (2003-2025) був генеральним директором Sika Footwear в Україні, данського виробника захисного і професійного взуття. Близько восьми років працював інвестиційним радником Danish Investment Fund і підтримував данські інвестиції в Україні. З 2023 року співвласник компанії Service Ukraine, створеної, щоб допомагати Україні під час війни: вона підтримує Міністерство охорони здоров’я та армію. Входив до консультативних рад компаній, що інвестують в Україну.',
     },
-    board: true, real: true, photo: '/members/lars-vestbjerg.jpg', birthday: '01-31',
+    board: true, real: true, photo: '/members/lars-vestbjerg.jpg',
   },
   {
     slug: 'oleksiy-druhov',
@@ -315,7 +315,7 @@ export const members: Member[] = [
       en: 'CEO of the Academy for Heroes in Lviv and a member of staff at Lviv Polytechnic National University. Vice-rector of the University of Banking from 2001 to 2019.',
       uk: 'CEO Академії для Героїв у Львові, працює в Національному університеті «Львівська політехніка». У 2001-2019 роках проректор Університету банківської справи.',
     },
-    board: true, real: true, photo: '/members/oleksiy-druhov.jpg', birthday: '01-04',
+    board: true, real: true, photo: '/members/oleksiy-druhov.jpg',
   },
   {
     slug: 'iryna-melnyk',
@@ -327,7 +327,7 @@ export const members: Member[] = [
       en: 'Club secretary. Graduate in International Relations from Ivan Franko National University of Lviv.',
       uk: 'Секретар клубу. За освітою фахівчиня з міжнародних відносин, випускниця Львівського національного університету імені Івана Франка.',
     },
-    board: true, real: true, photo: '/members/iryna-melnyk.jpg', birthday: '01-09',
+    board: true, real: true, photo: '/members/iryna-melnyk.jpg',
   },
   {
     slug: 'viktor-kloba',
@@ -339,10 +339,89 @@ export const members: Member[] = [
       en: 'Senior Innovation Implementation Manager at Raiffeisen Bank Ukraine, where he leads the bank’s AI transformation and founded an AI community of more than 250 colleagues. Holds a PhD and an MBA with distinction. Volunteers as an AI instructor for children at the Academy for Heroes, runs a student AI club at IT Step University and gives guest lectures at Ukrainian universities.',
       uk: 'Senior Innovation Implementation Manager у Райффайзен Банку, де очолює AI-трансформацію банку і заснував AI-спільноту з понад 250 колег. Має ступінь PhD і MBA з відзнакою. Волонтерить як AI-інструктор для дітей в Академії для Героїв, веде студентський AI-клуб в IT Step University і читає гостьові лекції в українських університетах.',
     },
-    board: false, real: true, photo: '/members/viktor-kloba.jpg', birthday: '06-14',
+    board: false, real: true, photo: '/members/viktor-kloba.jpg',
   },
-  // Вільні місця: ролі розподіляються на зустрічі 3 грудня 2026
-  ...Array.from({ length: 4 }, (_, i) => ({ slug: `member-${i + 1}`, name: { en: 'Club member', uk: 'Член клубу' }, role: { en: 'Club member', uk: 'Член клубу' }, since: 2026, board: false })),
+  // Члени клубу з анкет вступу (05.12.2026): ім'я і заняття з анкети, без додавань.
+  // Телефони, email і дні народження з анкет лише в базі (member_directory), бачать їх тільки члени клубу.
+  {
+    slug: 'jakob-dalhoff',
+    name: { en: 'Jakob Dalhoff', uk: 'Jakob Dalhoff' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    field: { en: 'CEO', uk: 'CEO' },
+    bio: {
+      en: 'Charter member of the club. CEO with an MSc in Finance and Accounting.',
+      uk: 'Член-засновник клубу. CEO, магістр фінансів і обліку (MSc Finance & Accounting).',
+    },
+    board: false, real: true,
+  },
+  {
+    slug: 'oleh-duma',
+    name: { en: 'Oleh Duma', uk: 'Олег Дума' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
+    bio: {
+      en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University.',
+      uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка».',
+    },
+    board: false, real: true,
+  },
+  {
+    slug: 'oleg-tarasiuk',
+    name: { en: 'Oleg Tarasiuk', uk: 'Олег Тарасюк' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    field: { en: 'CodeGeeks Solutions', uk: 'CodeGeeks Solutions' },
+    bio: {
+      en: 'Charter member of the club. CEO of CodeGeeks Solutions.',
+      uk: 'Член-засновник клубу. CEO компанії CodeGeeks Solutions.',
+    },
+    board: false, real: true,
+  },
+  {
+    slug: 'vasyl-mikula',
+    name: { en: 'Vasyl Mikula', uk: 'Василь Мікула' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    field: { en: 'TEC3', uk: 'TEC3' },
+    bio: {
+      en: 'Co-owner of TEC3.',
+      uk: 'Співвласник компанії TEC3.',
+    },
+    board: false, real: true,
+  },
+  {
+    slug: 'olena-makarenko',
+    name: { en: 'Olena Makarenko', uk: 'Олена Макаренко' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    field: { en: 'World4Ukraine', uk: 'World4Ukraine' },
+    bio: {
+      en: 'Director of World4Ukraine LLC.',
+      uk: 'Директорка ТОВ «World4Ukraine».',
+    },
+    board: false, real: true,
+  },
+  {
+    slug: 'olha-syvak',
+    name: { en: 'Olha Syvak', uk: 'Ольга Сивак' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    field: { en: 'Partnerships and business development', uk: 'Партнерства і розвиток бізнесу' },
+    bio: {
+      en: 'Head of Partnerships and Business Development.',
+      uk: 'Керівниця напряму партнерств і розвитку бізнесу.',
+    },
+    board: false, real: true,
+  },
+  {
+    slug: 'orest-vachkov',
+    name: { en: 'Orest Vachkov', uk: 'Орест Вачков' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    board: false, real: true,
+  },
 ];
 
 export type Review = { id: string; author: L; kind: 'partner' | 'beneficiary' | 'volunteer' | 'guest'; text: L; date: string };

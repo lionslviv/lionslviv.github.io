@@ -78,6 +78,15 @@ test('анонім не бачить контактів членів клубу'
   assert.ok(!r.ok || (Array.isArray(data) && data.length === 0), `контакти видно аноніму: ${JSON.stringify(data)}`);
 });
 
+test('анонім не бачить днів народження і анкет членів клубу', async () => {
+  const r = await rest('rpc/member_birthdays', { method: 'POST', body: '{}' });
+  const data = r.ok ? await r.json() : null;
+  assert.ok(!r.ok || (Array.isArray(data) && data.length === 0), `дні народження видно аноніму: ${JSON.stringify(data)}`);
+  const t = await rest('member_directory?select=*');
+  const rows = t.ok ? await t.json() : null;
+  assert.ok(!t.ok || (Array.isArray(rows) && rows.length === 0), `таблицю анкет видно аноніму: ${JSON.stringify(rows)}`);
+});
+
 test('анонім не може привʼязати профіль', async () => {
   const r = await rest('rpc/set_member_slug', { method: 'POST', body: JSON.stringify({ p_profile: '00000000-0000-0000-0000-000000000000', p_slug: 'x' }) });
   assert.ok(!r.ok, `set_member_slug доступна аноніму: ${r.status}`);

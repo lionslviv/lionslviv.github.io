@@ -12,7 +12,7 @@ export type Role = 'user' | 'member' | 'editor' | 'admin';
 export type Status = 'pending' | 'approved' | 'hidden' | 'private';
 export type Profile = { id: string; email: string | null; full_name: string; role: Role; club_position: string | null; profession: string | null; bio: string | null; quote: string | null; is_public: boolean; created_at?: string;
   member_slug?: string | null; phone?: string | null; contact_email?: string | null; telegram?: string | null; linkedin?: string | null; show_contacts?: boolean };
-export type MemberContacts = { full_name: string; phone: string | null; contact_email: string | null; telegram: string | null; linkedin: string | null };
+export type MemberContacts = { full_name: string; phone: string | null; contact_email: string | null; telegram: string | null; linkedin: string | null; birthday?: string | null };
 export type DbPost = { id: string; slug: string; title_en: string; title_uk: string; excerpt_en: string | null; excerpt_uk: string | null; body_en: string | null; body_uk: string | null; cover_url: string | null; status: 'draft' | 'published'; published_at: string | null; updated_at?: string };
 export type DbEvent = { id: string; slug: string; title_en: string; title_uk: string; description_en: string | null; description_uk: string | null; starts_at: string; time_unknown: boolean; location_en: string | null; location_uk: string | null; visibility: 'public' | 'members'; status: 'draft' | 'published' };
 export type DbComment = { id: string; target: string; author_id: string; author_name: string; body: string; status: Status; created_at: string };
@@ -376,6 +376,14 @@ export async function memberContacts(slug: string): Promise<MemberContacts | nul
   const { data, error } = await sb.rpc('member_contacts', { p_slug: slug });
   if (error || !Array.isArray(data) || !data.length) return null;
   return data[0] as MemberContacts;
+}
+// Дні народження членів клубу ('MM-DD'): база віддає їх лише членам клубу.
+export async function memberBirthdays(): Promise<{ slug: string; birthday: string }[]> {
+  const { data, error } = await sb.rpc('member_birthdays');
+  if (error || !Array.isArray(data)) return [];
+  return (data as { slug: unknown; birthday: unknown }[])
+    .filter((b) => typeof b.slug === 'string' && typeof b.birthday === 'string' && /^\d\d-\d\d$/.test(b.birthday))
+    .map((b) => ({ slug: b.slug as string, birthday: b.birthday as string }));
 }
 
 export async function invites() {

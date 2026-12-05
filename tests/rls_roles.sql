@@ -15,6 +15,7 @@ delete from public.reviews where author_name like 'RLS TEST%';
 delete from public.site_feedback where message like 'RLS TEST%';
 do $$ begin delete from public.chat_usage where ip_hash = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'; exception when undefined_table then null; end $$;
 do $$ begin delete from public.form_usage where form = 'rls-test' or ip_hash in (public.form_ip_hash('203.0.113.9'), public.form_ip_hash('203.0.113.10')); exception when undefined_table or undefined_function then null; end $$;
+do $$ begin delete from public.member_directory where slug like 'rls-test%'; exception when undefined_table then null; end $$;
 delete from auth.users where email like 'rls-test-%@example.test';
 
 begin;
@@ -252,6 +253,67 @@ begin
 end $$;
 reset role;
 
+-- ========== контакти і дні народження з анкет (member_directory) ==========
+-- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a4","role":"authenticated"}', true);
+do $$
+begin
+  begin insert into public.member_directory (slug, phone, contact_email, birthday) values ('rls-test-dir', '+380 11 111 1111', 'rls-dir@example.test', '03-16'); perform set_config('t.admin_manages_directory', 'PASS', false);
+  exception when others then perform set_config('t.admin_manages_directory', 'FAIL: ' || sqlerrm, false); end;
+  begin insert into public.member_directory (slug, birthday) values ('rls-test-bad', '1973-03-16'); perform set_config('t.directory_birthday_format', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.directory_birthday_format', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.member_directory; perform set_config('t.editor_cannot_read_directory', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  begin insert into public.member_directory (slug, phone) values ('rls-test-ed', '+1'); perform set_config('t.editor_cannot_write_directory', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.editor_cannot_write_directory', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare n int; v text; b text;
+begin
+  select count(*) into n from public.member_directory; perform set_config('t.member_cannot_read_directory', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  select phone, birthday into v, b from public.member_contacts('rls-test-dir');
+  perform set_config('t.member_sees_directory_contacts', case when v = '+380 11 111 1111' and b = '03-16' then 'PASS' else 'FAIL: ' || coalesce(v, 'null') || ' ' || coalesce(b, 'null') end, false);
+  select count(*) into n from public.member_birthdays() where slug = 'rls-test-dir' and birthday = '03-16'; perform set_config('t.member_sees_birthdays', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a5","role":"authenticated"}', true);
+do $$
+declare n int; m int;
+begin
+  select count(*) into n from public.member_contacts('rls-test-dir');
+  select count(*) into m from public.member_birthdays();
+  perform set_config('t.user_cannot_see_directory', case when n = 0 and m = 0 then 'PASS' else 'FAIL: ' || n || '/' || m end, false);
+end $$;
+reset role;
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+declare n int;
+begin
+  begin select count(*) into n from public.member_directory; perform set_config('t.anon_cannot_read_directory', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.anon_cannot_read_directory', 'PASS', false); end;
+  begin select count(*) into n from public.member_birthdays(); perform set_config('t.anon_cannot_see_birthdays', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.anon_cannot_see_birthdays', 'PASS', false); end;
+  begin select count(*) into n from public.member_contacts('rls-test-dir'); perform set_config('t.anon_cannot_see_directory_contacts', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.anon_cannot_see_directory_contacts', 'PASS', false); end;
+end $$;
+reset role;
+
 -- ========== побажання до сайту (site_feedback) ==========
 -- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
 set local role anon;
@@ -485,6 +547,7 @@ delete from public.reviews where author_name like 'RLS TEST%';
 delete from public.site_feedback where message like 'RLS TEST%';
 do $$ begin delete from public.chat_usage where ip_hash = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'; exception when undefined_table then null; end $$;
 do $$ begin delete from public.form_usage where form = 'rls-test' or ip_hash in (public.form_ip_hash('203.0.113.9'), public.form_ip_hash('203.0.113.10')); exception when undefined_table or undefined_function then null; end $$;
+do $$ begin delete from public.member_directory where slug like 'rls-test%'; exception when undefined_table then null; end $$;
 delete from auth.users where email like 'rls-test-%@example.test';
 with r as (select name as test, current_setting('t.' || name, true) as result
 from unnest(array[
@@ -509,7 +572,9 @@ from unnest(array[
   'anon_cannot_see_hidden_album_photos', 'anon_sees_public_album_photos', 'anon_sees_only_public_albums', 'anon_cannot_create_album',
   'auto_album_from_event', 'auto_album_without_event',
   'service_chat_stat_counts', 'chat_stat_unknown_topic_is_other', 'anon_cannot_call_chat_stat', 'anon_cannot_read_chat_topics',
-  'member_cannot_call_chat_stat', 'member_cannot_read_chat_topics', 'member_cannot_write_chat_topics', 'editor_reads_chat_topics', 'editor_cannot_change_chat_topics'
+  'member_cannot_call_chat_stat', 'member_cannot_read_chat_topics', 'member_cannot_write_chat_topics', 'editor_reads_chat_topics', 'editor_cannot_change_chat_topics',
+  'admin_manages_directory', 'directory_birthday_format', 'editor_cannot_read_directory', 'editor_cannot_write_directory', 'member_cannot_read_directory',
+  'member_sees_directory_contacts', 'member_sees_birthdays', 'user_cannot_see_directory', 'anon_cannot_read_directory', 'anon_cannot_see_birthdays', 'anon_cannot_see_directory_contacts'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,
   coalesce(string_agg(test || ': ' || coalesce(result, 'not run'), '; ') filter (where result is distinct from 'PASS'), 'none') as failures
