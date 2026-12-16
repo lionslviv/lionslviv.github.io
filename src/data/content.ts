@@ -93,6 +93,39 @@ export const projectIdeas: { title: L; text: L }[] = [
 
 export const news: Post[] = [
   {
+    // Новина з допису клубу в LinkedIn (ID 7534590609895006209) про третю зустріч 03.12.2026; фото додаються через адмінку
+    slug: 'tretia-zustrich-klubu',
+    type: 'news',
+    title: { en: 'Our third club meeting: new members and a new website', uk: 'Третя зустріч клубу: нові члени і новий сайт' },
+    excerpt: { en: 'On 3 December we welcomed new members, presented the club’s new website and discussed our humanitarian projects, including 250 stoves for the military and civilians.', uk: '3 грудня ми привітали нових членів, презентували новий сайт клубу й обговорили гуманітарні проєкти, зокрема 250 печей для військових і цивільних.' },
+    date: '2026-12-03',
+    cover: { seed: 'third-meeting', motif: 'event' },
+    tags: ['club'],
+    source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
+    body: {
+      en: [
+        'On 3 December, Lviv International Lions Club held its third meeting. We welcomed new members into our Lions family and presented their membership certificates, strengthening our commitment to serving those in need.',
+        '## Our new website',
+        'Viktor Kloba presented the club’s newly designed website, and members shared their ideas on how to improve it.',
+        '## Serving Ukraine',
+        'We discussed our ongoing humanitarian projects and ways to provide further support. Members also helped prepare St Nicholas Day parcels for Ukrainian children.',
+        'Following our visit to a stove production facility, the club is arranging 250 stoves for distribution to military personnel and civilians.',
+        'And, of course, we made time to celebrate Olena Makarenko’s birthday over a delicious cake.',
+        '> We meet, we plan and, most importantly, we serve.',
+      ],
+      uk: [
+        '3 грудня Lviv International Lions Club провів третю зустріч. Ми привітали нових членів у нашій родині Lions і вручили їм сертифікати членства: так ми разом зміцнюємо служіння тим, хто потребує допомоги.',
+        '## Новий сайт клубу',
+        'Віктор Кльоба презентував новий сайт клубу, а члени клубу поділилися ідеями, як його покращити.',
+        '## Служіння Україні',
+        'Ми обговорили поточні гуманітарні проєкти і те, як можемо допомогти ще. Члени клубу також долучилися до підготовки подарунків до Дня святого Миколая для українських дітей.',
+        'Після відвідин виробництва печей клуб організовує 250 печей, які отримають військові та цивільні.',
+        'І, звісно, ми знайшли час, щоб привітати з днем народження Олену Макаренко і скуштувати смачний торт.',
+        '> Ми зустрічаємося, плануємо і, найголовніше, служимо.',
+      ],
+    },
+  },
+  {
     // Реальна новина: за дописом клубу в LinkedIn від 02.12.2026 (факти з допису, текст адаптовано для сайту)
     slug: 'podarunky-sviatoho-mykolaia',
     type: 'news',
