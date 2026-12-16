@@ -1,6 +1,6 @@
 # Editor guide / Інструкція для редакторів
 
-Website: https://lionslviv.github.io/ · Admin panel: https://lionslviv.github.io/admin/
+Website: https://lions.lviv-international.com/ · Admin panel: https://lions.lviv-international.com/admin/
 
 [English](#english) · [Українська](#українська)
 

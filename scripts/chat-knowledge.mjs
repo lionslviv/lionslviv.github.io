@@ -145,7 +145,7 @@ export function chatKnowledgeIntegration() {
         const src = readFileSync(fileURLToPath(new URL('../src/data/site.ts', import.meta.url)), 'utf-8');
         const name = src.match(/\bname:\s*'([^']+)'/)?.[1] ?? 'Lions club';
         const email = src.match(/\bemail:\s*'([^']+)'/)?.[1];
-        const k = buildKnowledge(out, { site: cfg.site ?? 'https://lionslviv.github.io', base: cfg.base, name, email });
+        const k = buildKnowledge(out, { site: cfg.site ?? 'https://lions.lviv-international.com', base: cfg.base, name, email });
         const json = JSON.stringify(k);
         writeFileSync(join(out, 'chat-knowledge.json'), json);
         const chars = (lang) => k.pages.filter((p) => p.lang === lang).reduce((n, p) => n + p.text.length, 0);

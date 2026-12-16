@@ -2,7 +2,7 @@
 
 Сайт другого клубу Lions International у Львові, англомовної спільноти. Робоча назва **Lviv International Lions Club** (змінюється в `src/data/site.ts`: `name`, `shortName`, `heroWord`). Офіційна назва і домен ще погоджуються з Lions International: District 134 розформовано в березні 2026, а назва Lviv Leopolis уже зайнята в реєстрі LCI.
 
-- Сайт: **https://lionslviv.github.io/** (EN основна), українська версія **https://lionslviv.github.io/uk/**
+- Сайт: **https://lions.lviv-international.com/** (EN основна), українська версія **https://lions.lviv-international.com/uk/** (стара адреса lionslviv.github.io переадресовує сюди)
 - Публікація: автоматично з гілки `main` через GitHub Actions, плюс перезбірка кожні 30 хвилин
 - Бекенд: Supabase (вхід за посиланням на email або через Google, ролі, новини, події, коментарі, відгуки, заявки, фото, контакти членів)
 

@@ -11,7 +11,7 @@ import { join, relative, posix } from 'node:path';
 import { globSync } from 'node:fs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
-const SITE = 'https://lionslviv.github.io';
+const SITE = 'https://lions.lviv-international.com';
 const internalOnly = process.argv.includes('--internal');
 // Сайти, що відповідають роботам помилкою чи сторінкою входу, хоча в браузері працюють
 const MANUAL = [/(^|\.)facebook\.com$/, /(^|\.)instagram\.com$/, /(^|\.)linkedin\.com$/];

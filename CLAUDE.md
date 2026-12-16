@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Повне ТЗ: документ «ТЗ: сайт Lviv International Lions Club» (розділ 0: стан реалізації і план). Документація: `docs/site.md` (технічна), `docs/editor-guide.md` (для редакторів). Оновлюй їх разом зі змінами функціоналу.
 
 ## Стан
-- Astro 7 + Tailwind 4, статична збірка, GitHub Pages (https://lionslviv.github.io/).
+- Astro 7 + Tailwind 4, статична збірка, GitHub Pages, власний домен https://lions.lviv-international.com/ (`public/CNAME`; адреса з CNAME має пріоритет над SITE_URL в `astro.config.mjs`; стара lionslviv.github.io переадресовує).
 - Бекенд: Supabase (проєкт lyoicjdpqzvsfluromvo, організація lionslviv Org). Публічні параметри в `src/lib/supabase-config.ts`, схема і RLS у `supabase/migrations`.
 - Клієнтський API: `src/scripts/api.ts` (вхід за посиланням на email, профілі й ролі, новини, події, коментарі, відгуки, заявки, фото, журнал).
 - Збірка бере новини, події і схвалені фото з бази (`src/data/live.ts`), статичні дані в `src/data/content.ts` лише запасний варіант. GitHub Actions перезбирає сайт кожні 30 хвилин.

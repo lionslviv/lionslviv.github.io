@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { existsSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import { cspIntegration } from './scripts/csp.mjs';
 import { chatKnowledgeIntegration } from './scripts/chat-knowledge.mjs';
@@ -7,7 +8,11 @@ import { chatKnowledgeIntegration } from './scripts/chat-knowledge.mjs';
 // BASE_PATH: '/' локально і на власному домені,
 // '/<repo>/' для GitHub Pages без власного домену (виставляє workflow).
 const base = process.env.BASE_PATH || '/';
-const site = process.env.SITE_URL || 'https://lionslviv.github.io';
+// Власний домен з public/CNAME має пріоритет: GitHub Pages сам переадресовує
+// lionslviv.github.io на нього, тож канонічні адреси, sitemap, ICS і OG беремо звідси.
+const cnameFile = new URL('./public/CNAME', import.meta.url);
+const cname = existsSync(cnameFile) ? readFileSync(cnameFile, 'utf-8').trim() : '';
+const site = cname ? `https://${cname}` : process.env.SITE_URL || 'https://lionslviv.github.io';
 
 export default defineConfig({
   site,

@@ -13,23 +13,23 @@
    - App name: Lviv International Lions Club
    - User support email і Developer contact: lions.lviv.admin@gmail.com
    - Audience: **External**
-   - App domain / Authorized domains: `lionslviv.github.io` і `supabase.co`
-   - Privacy policy: `https://lionslviv.github.io/privacy/`
+   - App domain / Authorized domains: `lviv-international.com`, `lionslviv.github.io` і `supabase.co`
+   - Privacy policy: `https://lions.lviv-international.com/privacy/`
    - Доступи (scopes): лише стандартні `email`, `profile`, `openid`
    - Після перевірки натиснути **Publish app** (статус In production), інакше входити зможуть лише тестові користувачі.
 3. **Credentials → Create credentials → OAuth client ID → Web application**:
-   - Authorized JavaScript origins: `https://lionslviv.github.io`
+   - Authorized JavaScript origins: `https://lions.lviv-international.com` і `https://lionslviv.github.io`
    - Authorized redirect URIs: `https://lyoicjdpqzvsfluromvo.supabase.co/auth/v1/callback`
    - Зберегти **Client ID** і **Client Secret**.
 
 ## 2. Supabase
 
 1. **Authentication → Sign In / Providers → Google**: увімкнути, вставити Client ID і Client Secret, зберегти.
-2. **Authentication → URL Configuration**: має бути Site URL `https://lionslviv.github.io` і Redirect URL `https://lionslviv.github.io/**` (уже налаштовано).
+2. **Authentication → URL Configuration**: має бути Site URL `https://lions.lviv-international.com` і Redirect URLs `https://lions.lviv-international.com/**` та `https://lionslviv.github.io/**`.
 
 ## 3. Перевірка
 
-Відкрити https://lionslviv.github.io/login/: з’явиться кнопка «Увійти через Google». Після входу відкриється кабінет; ім’я підтягнеться з Google.
+Відкрити https://lions.lviv-international.com/login/: з’явиться кнопка «Увійти через Google». Після входу відкриється кабінет; ім’я підтягнеться з Google.
 
 ## Після переїзду на власний домен
 

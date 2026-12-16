@@ -48,8 +48,8 @@ const TOPIC_HELP: Record<Topic, string> = {
   offtopic: 'not about the club or this website',
 };
 
-const DEFAULT_ORIGINS = ['https://lionslviv.github.io', 'http://localhost:4321', 'http://127.0.0.1:4321'];
-const DEFAULT_KNOWLEDGE_URL = 'https://lionslviv.github.io/chat-knowledge.json';
+const DEFAULT_ORIGINS = ['https://lions.lviv-international.com', 'https://lionslviv.github.io', 'http://localhost:4321', 'http://127.0.0.1:4321'];
+const DEFAULT_KNOWLEDGE_URL = 'https://lions.lviv-international.com/chat-knowledge.json';
 export const DEFAULT_MODEL = 'claude-haiku-5-5';
 
 // ---------- перевірка запиту ----------
