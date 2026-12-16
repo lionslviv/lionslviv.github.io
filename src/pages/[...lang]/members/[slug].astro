@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { members } from '../../../data/content';
 import { u } from '../../../lib/url';
+import { club } from '../../../data/site';
 import Flag from '../../../components/Flag.astro';
 import { langOf, lp, tr, t, pick, LANG_PARAMS } from '../../../i18n';
 export function getStaticPaths() {
@@ -14,7 +15,7 @@ const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const name = tr(lang, m.name);
 const role = tr(lang, m.role);
 ---
-<Base title={m.real ? `${name}, ${lang === 'en' ? role : role.charAt(0).toLowerCase() + role.slice(1)}` : role} description={m.bio ? tr(lang, m.bio) : undefined} noindex={!m.real}>
+<Base title={m.real ? `${name}, ${lang === 'en' ? role : role.charAt(0).toLowerCase() + role.slice(1)}` : role} description={m.bio ? `${name}. ${tr(lang, m.bio)}` : s(`${name}, member of ${club.name}, an English-speaking Lions club in Lviv, Ukraine.`, `${name}, член ${club.name}, англомовного клубу Lions у Львові.`, `${name}, medlem af ${club.name}, en engelsktalende Lions-klub i Lviv, Ukraine.`)} noindex={!m.real}>
   <section class="wrap grid gap-12 pb-24 pt-[clamp(3rem,7vw,6rem)] md:grid-cols-[minmax(0,380px)_1fr]">
     {m.photo ? (
       <div class="aspect-square self-start overflow-hidden rounded-[var(--radius-card)] bg-[var(--bg-alt)]">

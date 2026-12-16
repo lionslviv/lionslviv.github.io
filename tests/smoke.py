@@ -5,6 +5,7 @@
 Потрібні: pip install playwright, Chrome (/usr/bin/google-chrome або PLAYWRIGHT_CHROME).
 Supabase у тестах може бути недоступний: перевіряємо, що сторінки працюють і без бекенду.
 """
+import html as html_mod
 import asyncio, json, os, re, subprocess, sys, time, glob
 from playwright.async_api import async_playwright
 
@@ -226,6 +227,23 @@ async def main():
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
         check('hreflang en/uk/da/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'da', 'x-default']))
+        # адреси сторінок зі скісною рискою (без неї GitHub Pages дає 301), опис до 160 символів, без повторів заголовків
+        seo_pages = [f for f in glob.glob(ROOT + '/**/index.html', recursive=True) if 'noindex' not in open(f, encoding='utf-8').read()]
+        bad_urls, long_desc, titles = [], [], {}
+        for f in seo_pages:
+            h = open(f, encoding='utf-8').read()
+            bad_urls += [u for u in re.findall(r'<link rel="(?:canonical|alternate)"[^>]* href="([^"]+)"', h) if not u.endswith('/')]
+            d = re.search(r'<meta name="description" content="([^"]*)"', h)
+            if not d or len(html_mod.unescape(d.group(1))) > 160: long_desc.append(os.path.relpath(f, ROOT))
+            t = re.search(r'<title>(.*?)</title>', h).group(1)
+            rel = os.path.relpath(f, ROOT)
+            titles.setdefault((rel.split(os.sep)[0] if rel.split(os.sep)[0] in ('uk', 'da') else 'en', t), []).append(rel)
+        sitemap = open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read()
+        bad_urls += [u for u in re.findall(r'(?:<loc>|href=")(https?://[^<"]+)', sitemap) if not u.endswith('/')]
+        check('SEO: canonical, hreflang і sitemap зі скісною рискою', not bad_urls, str(bad_urls[:3]))
+        check('SEO: опис сторінки є і не довший за 160 символів', not long_desc, str(long_desc[:3]))
+        dup_titles = {t: v for t, v in titles.items() if len(v) > 1}
+        check('SEO: заголовки сторінок не повторюються в межах мови', not dup_titles, str(list(dup_titles.items())[:2]))
         # безпека збірки: CSP на кожній сторінці без 'unsafe-inline' для скриптів; JSON-LD без "<"
         all_html = glob.glob(ROOT + '/**/*.html', recursive=True)
         no_csp = [os.path.relpath(f, ROOT) for f in all_html if not re.search(r'http-equiv="Content-Security-Policy" content="[^"]*script-src (?![^";]*unsafe-inline)', open(f, encoding='utf-8').read())]

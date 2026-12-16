@@ -12,7 +12,7 @@ const T = t(lang);
 const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const leader = members.find((m) => m.real && m.board);
 ---
-<Base title={T.nav.contacts} description={s('Contact Lviv International Lions Club.', 'Контакти Lviv International Lions Club.')}>
+<Base title={T.nav.contacts} description={s('Contact Lviv International Lions Club: email, phone, meeting place in Lviv, Facebook and LinkedIn.', 'Контакти Lviv International Lions Club: email, телефон, місце зустрічей у Львові, Facebook і LinkedIn.', 'Kontakt Lviv International Lions Club: e-mail, telefon, mødested i Lviv, Facebook og LinkedIn.')}>
   <PageHead title={T.nav.contacts} lead={s('Write or call about joining a meeting, partnerships and joint projects.', 'Пишіть або телефонуйте щодо участі в зустрічах, партнерства і спільних проєктів. Можна англійською.')} />
   <section class="wrap grid gap-14 pb-24 md:grid-cols-[1fr_1.3fr]">
     <dl class="grid content-start gap-7 text-[19px]">

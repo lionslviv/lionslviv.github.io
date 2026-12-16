@@ -12,7 +12,7 @@ const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const published = members.filter((m) => m.real);
 const open = members.filter((m) => !m.real);
 ---
-<Base title={T.nav.members} description={s('Members of Lviv International Lions Club.', 'Члени Lviv International Lions Club.')}>
+<Base title={T.nav.members} description={s('Members of Lviv International Lions Club: the board and club members from Ukraine, Denmark, Poland and the USA who serve Lviv together.', 'Члени Lviv International Lions Club: правління і члени клубу з України, Данії, Польщі та США, які разом служать Львову.', 'Medlemmer af Lviv International Lions Club: bestyrelsen og klubbens medlemmer fra Ukraine, Danmark, Polen og USA, der sammen tjener Lviv.')}>
   <PageHead title={s('People of the club', 'Люди клубу')} lead={s('Members fill in their own profiles and publish them only with their consent. Contact details are visible to club members only.', 'Профілі заповнюють самі члени клубу і публікують лише за власною згодою. Контакти бачать тільки члени клубу.')} />
   <section class="wrap pb-16">
     <ul class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">

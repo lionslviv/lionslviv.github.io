@@ -74,7 +74,7 @@ export const projects: Post[] = [
         '## Чому це важливо',
         'Піч дає більше, ніж тепло. З нею люди можуть обігріти приміщення і приготувати гарячу їжу, коли немає електрики чи центрального опалення. Проєкт допоможе військовим і вразливим родинам пережити холодні зимові місяці.',
         '## Що потрібно',
-        '250 печей і їх доставка тим, хто потребує.',
+        '250 печей та їх доставка тим, хто потребує.',
       ],
     },
   },
@@ -402,7 +402,7 @@ export const members: Member[] = [
     field: { en: 'Danish Business Association, Service Ukraine', uk: 'Danish Business Association, Service Ukraine' },
     bio: {
       en: 'Danish entrepreneur based in Lviv, working in Ukraine since 2003. Founder and President of the Danish Business Association since 2010, connecting Danish companies with business opportunities in Ukraine. Established the European Business Association’s presence in western Ukraine and chaired its regional board, including in 2005-2009. For 22 years (2003-2025) General Manager of Sika Footwear in Ukraine, a Danish-owned manufacturer of safety and occupational footwear. Worked for about eight years as an investment adviser to the Danish Investment Fund, supporting Danish investment in Ukraine. Since 2023 co-owner of Service Ukraine, a company set up to help Ukraine during the war, which supports the Ministry of Health and the army. Has held advisory board roles at companies investing in Ukraine.',
-      uk: 'Данський підприємець, який живе у Львові і працює в Україні з 2003 року. Засновник і президент Danish Business Association з 2010 року: допомагає данським компаніям знаходити бізнес-можливості в Україні. Започаткував представництво European Business Association на заході України і очолював його регіональне правління, зокрема у 2005-2009 роках. 22 роки (2003-2025) був генеральним директором Sika Footwear в Україні, данського виробника захисного і професійного взуття. Близько восьми років працював інвестиційним радником Danish Investment Fund і підтримував данські інвестиції в Україні. З 2023 року співвласник компанії Service Ukraine, створеної, щоб допомагати Україні під час війни: вона підтримує Міністерство охорони здоров’я та армію. Входив до консультативних рад компаній, що інвестують в Україну.',
+      uk: 'Данський підприємець, який живе у Львові й працює в Україні з 2003 року. Засновник і президент Danish Business Association з 2010 року: допомагає данським компаніям знаходити бізнес-можливості в Україні. Започаткував представництво European Business Association на заході України і очолював його регіональне правління, зокрема у 2005-2009 роках. 22 роки (2003-2025) був генеральним директором Sika Footwear в Україні, данського виробника захисного і професійного взуття. Близько восьми років працював інвестиційним радником Danish Investment Fund і підтримував данські інвестиції в Україні. З 2023 року співвласник компанії Service Ukraine, створеної, щоб допомагати Україні під час війни: вона підтримує Міністерство охорони здоров’я та армію. Входив до консультативних рад компаній, що інвестують в Україну.',
     },
     country: 'DK',
     board: true, real: true, photo: '/members/lars-vestbjerg.jpg', birthday: '01-31',
@@ -597,7 +597,7 @@ export const members: Member[] = [
     field: { en: 'IPL A/S', uk: 'IPL A/S' },
     bio: {
       en: 'Customer Service Manager at IPL A/S.',
-      uk: 'Менеджерка з обслуговування клієнтів в IPL A/S.',
+      uk: 'Менеджерка з обслуговування клієнтів у IPL A/S.',
     },
     board: false, real: true, birthday: '08-16',
   },

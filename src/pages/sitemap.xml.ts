@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { projects, members } from '../data/content';
 import { news, events, albums } from '../data/live';
+import { withSlash } from '../lib/seo';
 
 // Карта сайту для всіх мов з hreflang-альтернативами (EN основна, UK під /uk, DA під /da).
 export const GET: APIRoute = ({ site }) => {
@@ -13,7 +14,8 @@ export const GET: APIRoute = ({ site }) => {
     ...albums.map((a) => `/gallery/${a.slug}`),
     ...members.filter((m) => m.real).map((m) => `/members/${m.slug}`),
   ];
-  const abs = (p: string) => new URL(`${base}${p}`, site).toString();
+  // Адреси зі скісною рискою в кінці, як канонічні на сторінках (без неї GitHub Pages відповідає 301)
+  const abs = (p: string) => new URL(withSlash(`${base}${p}`), site).toString();
   const en = (p: string) => abs(p);
   const uk = (p: string) => abs(p === '/' ? '/uk' : `/uk${p}`);
   const da = (p: string) => abs(p === '/' ? '/da' : `/da${p}`);

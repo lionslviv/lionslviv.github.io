@@ -21,7 +21,7 @@ export const club = {
     en: 'An English-speaking Lions community in Lviv, Ukraine, focusing on healthcare and humanitarian service.',
     uk: 'Англомовна спільнота Lions у Львові, що служить через охорону здоров’я та гуманітарну допомогу.',
   } as L,
-  email: 'lv@dba-Ukraine.com',
+  email: 'lv@dba-ukraine.com',
   phone: '+380 67 674 6866',
   meetingPlace: { en: 'Hotel Leopolis, 16 Teatralna St, Lviv', uk: 'Готель Leopolis, вул. Театральна, 16, Львів' } as L,
   meetingRule: { en: 'Meetings in English, schedule in Events', uk: 'Зустрічі англійською, розклад публікуємо в «Подіях»' } as L,

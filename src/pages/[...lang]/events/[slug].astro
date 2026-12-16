@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { events, albums } from '../../../data/live';
 import { club } from '../../../data/site';
+import { u } from '../../../lib/url';
 import { dateLong, weekday, time } from '../../../lib/format';
 import { googleCalendarUrl, icsCalendar } from '../../../lib/ics';
 import { langOf, lp, tr, t, pick, LANG_PARAMS } from '../../../i18n';
@@ -20,9 +21,9 @@ const ev = { uid: e.slug, title, start: e.start, end: e.end, location, descripti
 const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsCalendar([ev], club.name))}`;
 const album = albums.find((a) => a.eventSlug === e.slug);
 const isPast = new Date(e.start) < new Date();
-const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, startDate: e.start, endDate: e.end, inLanguage: lang, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: location, address: s('Lviv, Ukraine', 'Львів, Україна') }, organizer: { '@type': 'NGO', name: club.name }, description };
+const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, startDate: e.start, endDate: e.end, inLanguage: lang, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: location, address: s('Lviv, Ukraine', 'Львів, Україна') }, eventStatus: 'https://schema.org/EventScheduled', image: new URL(u('/og.png'), Astro.site).toString(), organizer: { '@type': 'NGO', name: club.name, url: Astro.site?.toString() }, description };
 ---
-<Base title={title} description={description} jsonLd={ld}>
+<Base title={`${title}, ${dateLong(e.start, lang)}`} description={`${dateLong(e.start, lang)}, ${location}. ${description}`} jsonLd={ld}>
   <section class="bg-[var(--color-lions-deep)] text-white">
     <div class="wrap grid gap-10 pb-16 pt-[clamp(3rem,7vw,6rem)] md:grid-cols-[1.5fr_1fr] md:items-end">
       <div>

@@ -17,7 +17,7 @@ const title = tr(lang, a.title);
 const ev = events.find((e) => e.slug === a.eventSlug);
 const ratios = ['4 / 3', '3 / 4', '1 / 1', '4 / 3', '3 / 2', '4 / 5'];
 ---
-<Base title={title} description={`${s('Photo album', 'Фотоальбом')}: ${title}`}>
+<Base title={`${s('Photos', 'Фото', 'Fotos')}: ${title}`} description={`${s('Photo album', 'Фотоальбом', 'Fotoalbum')}: ${title}, ${dateLong(a.date, lang)}, ${photoCount(lang, a.photos.length)}.`}>
   <PageHead title={title} lead={`${dateLong(a.date, lang)}, ${photoCount(lang, a.photos.length)}`} back={{ href: '/gallery', label: s('All albums', 'Усі альбоми') }}>
     {ev && <a class="link mt-4 inline-block" href={lp(lang, `/events/${ev.slug}`)}>{s('About the event', 'Про подію')}</a>}
   </PageHead>

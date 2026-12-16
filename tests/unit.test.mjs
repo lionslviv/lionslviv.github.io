@@ -11,6 +11,7 @@ import { buildAlbums } from '../src/lib/albums.ts';
 import { birthdaysBetween, birthdayIn, addMonths } from '../src/lib/birthdays.ts';
 import { members } from '../src/data/content.ts';
 import { phoneDisplay, phoneHref } from '../src/lib/phone.ts';
+import { clipText, withSlash } from '../src/lib/seo.ts';
 import * as joinNotify from '../supabase/functions/join-notify/lib.ts';
 import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock, splitStats, pageSection, TOPICS } from '../supabase/functions/chat/lib.ts';
 
@@ -501,4 +502,25 @@ test('данська: словник без довгих тире, порожн�
   assert.equal(daText('Privacy policy'), 'Privatlivspolitik');
   assert.equal(daText('Privacy   policy '), 'Privatlivspolitik');
   assert.equal(daText('Text without a translation'), 'Text without a translation');
+});
+
+// ---------------- SEO: опис і канонічні адреси (src/lib/seo.ts) ----------------
+
+test('clipText: короткий текст без змін, довгий обрізано по слову з «…»', () => {
+  assert.equal(clipText('Short text.'), 'Short text.');
+  assert.equal(clipText('  ## Heading\n\n> quote  '), 'Heading quote');
+  const long = 'word '.repeat(60).trim();
+  const out = clipText(long, 160);
+  assert.ok(out.length <= 160, `довжина ${out.length}`);
+  assert.ok(out.endsWith('word…'));
+  assert.ok(!/\s…$/.test(clipText('aaaa, bbbb, cccc, dddd', 12)));
+});
+
+test('withSlash: сторінки зі скісною рискою, файли без змін', () => {
+  assert.equal(withSlash('/'), '/');
+  assert.equal(withSlash('/uk'), '/uk/');
+  assert.equal(withSlash('/da/about'), '/da/about/');
+  assert.equal(withSlash('/about/'), '/about/');
+  assert.equal(withSlash('/events.ics'), '/events.ics');
+  assert.equal(withSlash('/news/post?slug=x'), '/news/post/?slug=x');
 });

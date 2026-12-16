@@ -9,6 +9,7 @@ import { club } from '../data/site';
 import { u } from '../lib/url';
 import { langFromUrl, switchPath, tr, pick } from '../i18n';
 import { jsonForScript } from '../lib/safe';
+import { clipText, withSlash } from '../lib/seo';
 
 interface Props {
   title?: string;
@@ -23,12 +24,16 @@ const defaults = {
   uk: `${club.name}: англомовний клуб Lions у Львові. Охорона здоров’я, гуманітарна допомога і служіння громаді.`,
   da: `${club.name}: en engelsktalende Lions-klub i Lviv, Ukraine. Sundhed, humanitær hjælp og tjeneste for lokalsamfundet.`,
 };
-const { title, description = defaults[lang], noindex = false, jsonLd, bare = false } = Astro.props;
+const { title, description: rawDescription = defaults[lang], noindex = false, jsonLd, bare = false } = Astro.props;
+// Пошуковики показують близько 160 символів опису: довший обрізаємо по слову
+const description = clipText(rawDescription, 160);
 const tagline = { en: 'Lions in the city of the lion', uk: 'Lions у місті лева', da: 'Lions i løvens by' };
 // Помічник сайту лише на публічних сторінках (не на вході, в кабінеті й адмінці)
 const showChat = chat.enabled && !bare && !/\/(admin|account|login)\/?$/.test(Astro.url.pathname);
-const fullTitle = title ? `${title} | ${club.name}` : `${club.name}: ${tagline[lang]}`;
-const abs = (p: string) => new URL(p, Astro.site);
+// Довгий заголовок без назви клубу: пошуковики обрізають заголовки довші за ~65 символів
+const fullTitle = title ? (`${title} | ${club.name}`.length > 65 ? title : `${title} | ${club.name}`) : `${club.name}: ${tagline[lang]}`;
+// Сторінки лежать у папках (/about/): адреса без скісної риски на кінці дає переадресацію 301
+const abs = (p: string) => new URL(withSlash(p), Astro.site);
 const canonical = abs(Astro.url.pathname);
 const enUrl = abs(switchPath(Astro.url.pathname, 'en'));
 const ukUrl = abs(switchPath(Astro.url.pathname, 'uk'));
@@ -39,7 +44,9 @@ const org = {
   '@type': 'NGO',
   name: club.name,
   url: Astro.site?.toString(),
+  logo: abs(u('/brand/emblem.png')).toString(),
   email: club.email,
+  sameAs: club.social.map((x) => x.href),
   description: tr(lang, club.about),
   areaServed: pick(lang, 'Lviv, Ukraine', 'Львів, Україна', 'Lviv, Ukraine'),
   memberOf: { '@type': 'Organization', name: 'Lions Clubs International' },
@@ -63,6 +70,7 @@ const org = {
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#0d2240" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={club.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
