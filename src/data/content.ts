@@ -401,7 +401,8 @@ export const members: Member[] = [
       en: 'Charter member of the club. CEO of CodeGeeks Solutions, a software company that builds SaaS platforms and MVPs for startups and is a member of Lviv IT Cluster.',
       uk: 'Член-засновник клубу. CEO CodeGeeks Solutions, IT-компанії, яка створює SaaS-платформи і MVP для стартапів і входить до Lviv IT Cluster.',
     },
-    board: false, real: true, birthday: '03-03',
+    // Фото 16.12.2026 з обкладинки подкасту Громадського радіо (посилання надав Віктор)
+    board: false, real: true, photo: '/members/oleg-tarasiuk.jpg', birthday: '03-03',
   },
   {
     slug: 'vasyl-mikula',
