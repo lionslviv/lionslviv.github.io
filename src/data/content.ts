@@ -507,13 +507,13 @@ export const members: Member[] = [
     name: { en: 'Orest Vachkov', uk: 'Орест Вачков' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/vachkov), погоджено Віктором
-    field: { en: 'FRESHPR', uk: 'FRESHPR' },
+    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/vachkov), погоджено Віктором; 16.12.2026 додано посаду зі staff.lpnu.ua і фото від Віктора
+    field: { en: 'FRESHPR, Lviv Polytechnic National University', uk: 'FRESHPR, Національний університет «Львівська політехніка»' },
     bio: {
-      en: 'CEO of FRESHPR. Graduate of Ivan Franko National University of Lviv.',
-      uk: 'CEO FRESHPR. Випускник Львівського національного університету імені Івана Франка.',
+      en: 'CEO of FRESHPR. Assistant lecturer at the Department of Marketing and Logistics, Institute of Economics and Management, Lviv Polytechnic National University. Graduate of Ivan Franko National University of Lviv.',
+      uk: 'CEO FRESHPR. Асистент кафедри маркетингу і логістики Інституту економіки і менеджменту Національного університету «Львівська політехніка». Випускник Львівського національного університету імені Івана Франка.',
     },
-    board: false, real: true, birthday: '03-27',
+    board: false, real: true, photo: '/members/orest-vachkov.jpg', birthday: '03-27',
   },
   // Члени клубу зі списку клубу (16.12.2026). Біо лише з відкритих джерел, де людину вдалося впізнати напевно;
   // решта картки без біо, доки член клубу не надасть текст. Фото поки немає.
