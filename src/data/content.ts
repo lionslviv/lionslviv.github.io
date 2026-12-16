@@ -263,15 +263,24 @@ export type Event = {
 // Усі зустрічі клубу відбуваються в готелі Leopolis
 export const leopolis: L = { en: 'Hotel Leopolis, 16 Teatralna St, Lviv', uk: 'Готель Leopolis, вул. Театральна, 16, Львів' };
 
-// Регулярні зустрічі: кожен другий четвер (5.11, 19.11, 3.12, ...) до кінця червня 2027 (підтвердив клуб 27.11.2026).
-// Перші три зустрічі описані вище окремо, тут наступні.
+// Регулярні зустрічі: перший і третій четвер кожного місяця до кінця червня 2027
+// (17.12.2026, 7.01, 21.01, 4.02, 18.02, 4.03, 18.03.2027, ...; повідомив Віктор 16.12.2026).
+// Перші три зустрічі описані нижче окремо, тут наступні.
 const kyivOffset = (d: Date) => {
   const n = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', timeZoneName: 'longOffset' }).formatToParts(d).find((x) => x.type === 'timeZoneName')?.value ?? 'GMT+02:00';
   return n.replace('GMT', '') || '+00:00';
 };
 function regularMeetings(from: string, until: string): Event[] {
   const out: Event[] = [];
-  for (let d = new Date(`${from}T12:00:00Z`); d <= new Date(`${until}T12:00:00Z`); d = new Date(d.getTime() + 14 * 864e5)) {
+  const first = new Date(`${from}T12:00:00Z`);
+  const last = new Date(`${until}T12:00:00Z`);
+  const days: Date[] = [];
+  for (let m = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1, 12)); m <= last; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1, 12))) {
+    // перший четвер місяця (getUTCDay: 4 = четвер), потім третій через 14 днів
+    const thu1 = new Date(m.getTime() + ((4 - m.getUTCDay() + 7) % 7) * 864e5);
+    for (const d of [thu1, new Date(thu1.getTime() + 14 * 864e5)]) if (d >= first && d <= last) days.push(d);
+  }
+  for (const d of days) {
     const day = d.toISOString().slice(0, 10);
     const off = kyivOffset(d);
     out.push({
@@ -282,7 +291,7 @@ function regularMeetings(from: string, until: string): Event[] {
       location: leopolis,
       visibility: 'public',
       kind: 'meeting',
-      description: { en: 'Regular club meeting, held every other Thursday. Guests interested in joining are welcome: write to us for the details.', uk: 'Регулярна зустріч клубу, яка відбувається щодругого четверга. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' },
+      description: { en: 'Regular club meeting, held on the first and third Thursday of each month. Guests interested in joining are welcome: write to us for the details.', uk: 'Регулярна зустріч клубу, яка відбувається в перший і третій четвер кожного місяця. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' },
       timeUnknown: true,
       regular: true,
     });
@@ -305,8 +314,7 @@ export const events: Event[] = [
   { slug: 'persha-zustrich', title: { en: 'First club meeting', uk: 'Перша зустріч клубу' }, start: '2026-11-05T18:00:00+02:00', end: '2026-11-05T21:00:00+02:00', location: leopolis, visibility: 'public', kind: 'meeting', description: { en: 'The first meeting and the start of Lviv International Lions Club: dinner, member introductions, club structure, humanitarian projects and commemorative diplomas.', uk: 'Перша зустріч і старт роботи Lviv International Lions Club: вечеря, знайомство членів клубу, структура клубу, гуманітарні проєкти і пам’ятні дипломи.' }, timeUnknown: true },
   { slug: 'tretia-zustrich', title: { en: 'Third club meeting', uk: 'Третя зустріч клубу' }, start: '2026-12-03T18:00:00+02:00', end: '2026-12-03T21:00:00+02:00', location: leopolis, visibility: 'public', kind: 'meeting', description: { en: 'Our next club meeting with talks by Club President Lars Vestbjerg and Vice President Oleksiy Druhov. Guests interested in joining are welcome: write to us for the details.', uk: 'Наступна зустріч клубу, на якій виступлять президент клубу Lars Vestbjerg і віцепрезидент Олексій Другов. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' }, timeUnknown: true },
   { slug: 'novorichna-zustrich-2026', title: { en: 'New Year club gathering', uk: 'Новорічна зустріч клубу' }, start: '2026-12-12T18:00:00+02:00', end: '2026-12-12T22:00:00+02:00', location: leopolis, visibility: 'public', kind: 'gala', description: { en: 'A festive New Year gathering of club members to celebrate the start of our journey together.', uk: 'Святкова новорічна зустріч членів клубу, щоб разом відзначити початок нашого шляху.' }, timeUnknown: true },
-  // 31.12.2026 зустрічі немає (переддень Нового року)
-  ...regularMeetings('2026-12-17', '2027-06-30').filter((e) => e.slug !== 'zustrich-2026-12-31').map((e) => (e.slug === 'zustrich-2026-12-17' ? { ...e, ...meeting20261217 } : e)),
+  ...regularMeetings('2026-12-17', '2027-06-30').map((e) => (e.slug === 'zustrich-2026-12-17' ? { ...e, ...meeting20261217 } : e)),
 ];
 
 export const kindLabel: Record<Event['kind'], L> = {
