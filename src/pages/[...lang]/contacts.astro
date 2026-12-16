@@ -22,6 +22,7 @@ const leader = members.find((m) => m.real && m.board);
       <div><dt class="t-small">{s('Club meetings', 'Зустрічі клубу')}</dt><dd>{tr(lang, club.meetingRule)}</dd><dd class="text-soft">{tr(lang, club.meetingPlace)}</dd></div>
       <div><dt class="t-small">{s('Organisation', 'Організація')}</dt><dd>{tr(lang, club.district)}</dd><dd><a class="link text-[15px]" href={lp(lang, '/lions')}>{s('Lions in Ukraine', 'Lions в Україні')}</a></dd></div>
       <div><dt class="t-small">Facebook</dt><dd><a class="link" href={club.social[0].href} target="_blank" rel="noopener">{club.facebookName}</a></dd></div>
+      <div><dt class="t-small">LinkedIn</dt><dd><a class="link" href={club.social[1].href} target="_blank" rel="noopener">{club.name}</a></dd></div>
       <div><dt class="t-small">{s('Meeting language', 'Мова зустрічей')}</dt><dd>{s('English', 'Англійська')}</dd></div>
     </dl>
     <RequestForm kind="contact" submitLabel={s('Send message', 'Надіслати повідомлення')} messageLabel={s('Message', 'Повідомлення')} />

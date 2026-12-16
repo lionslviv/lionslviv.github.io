@@ -27,6 +27,7 @@ export const club = {
   meetingRule: { en: 'Meetings in English, schedule in Events', uk: 'Зустрічі англійською, розклад публікуємо в «Подіях»' } as L,
   social: [
     { label: 'Facebook', href: 'https://www.facebook.com/people/Lviv-International-Lions-Club/61595416070045/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/lviv-international-lions-club/' },
   ],
   // Реальні реквізити для донатів (надав клуб 26.11.2026): банка Monobank
   donate: {
