@@ -351,7 +351,7 @@ export const albums: Album[] = [
 
 // birthday: 'MM-DD' без року; публічно в календарі подій і в ICS-фіді (рішення Віктора 05.12.2026).
 // Країна походження для прапора біля імені; якщо не вказано, Україна.
-export type Country = 'UA' | 'DK';
+export type Country = 'UA' | 'DK' | 'PL' | 'US';
 export type Member = { slug: string; name: L; role: L; since: number; country?: Country; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string; birthday?: string };
 
 
@@ -435,7 +435,7 @@ export const members: Member[] = [
       en: 'Rector of Lviv Polytechnic National University since 2025, the first woman to lead the university. Doctor of Technical Sciences, Professor and Corresponding Member of the National Academy of Sciences of Ukraine. Has worked at Lviv Polytechnic since 2001 and founded its Department of Artificial Intelligence Systems. Author of more than 350 scientific and teaching works on artificial intelligence and computer science, and named among the world’s top 2% most-cited scientists. Co-founder of the NGO Tech StartUp School.',
       uk: 'Ректорка Національного університету «Львівська політехніка» з 2025 року, перша жінка на цій посаді. Докторка технічних наук, професорка, членкиня-кореспондентка Національної академії наук України. Працює в Політехніці з 2001 року, заснувала кафедру систем штучного інтелекту. Авторка понад 350 наукових і навчально-методичних праць зі штучного інтелекту та комп’ютерних наук, входить до 2% найцитованіших науковців світу. Співзасновниця ГО «Tech StartUp School».',
     },
-    board: false, real: true, photo: '/members/nataliya-shakhovska.jpg',
+    board: false, real: true, photo: '/members/nataliya-shakhovska.jpg', birthday: '12-02',
   },
   {
     slug: 'oleh-duma',
@@ -512,6 +512,93 @@ export const members: Member[] = [
       uk: 'CEO FRESHPR. Випускник Львівського національного університету імені Івана Франка.',
     },
     board: false, real: true, birthday: '03-27',
+  },
+  // Члени клубу зі списку клубу (16.12.2026). Біо лише з відкритих джерел, де людину вдалося впізнати напевно;
+  // решта картки без біо, доки член клубу не надасть текст. Фото поки немає.
+  {
+    slug: 'oivind-holtermann',
+    name: { en: 'Øivind Holtermann', uk: 'Øivind Holtermann' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    country: 'DK',
+    board: false, real: true, birthday: '03-03',
+  },
+  {
+    slug: 'jason-hishmeh',
+    name: { en: 'Jason Hishmeh', uk: 'Jason Hishmeh' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    // Біо 16.12.2026 з інтерв'ю TechBullion (techbullion.com)
+    field: { en: 'Varyence', uk: 'Varyence' },
+    bio: {
+      en: 'Partner and CTO of Varyence, a software company that helps non-technical founders launch and scale SaaS products and has most of its team in Lviv. Has more than 20 years of experience leading technology teams, application development, cybersecurity and cloud infrastructure. Originally from New York, he spends much of his time at the company’s Lviv office.',
+      uk: 'Партнер і CTO компанії Varyence, яка допомагає нетехнічним засновникам запускати й масштабувати SaaS-продукти і більшість команди якої працює у Львові. Має понад 20 років досвіду керування технологічними командами, розробки застосунків, кібербезпеки і хмарної інфраструктури. Родом із Нью-Йорка, значну частину часу проводить у львівському офісі компанії.',
+    },
+    country: 'US',
+    board: false, real: true, birthday: '05-31',
+  },
+  {
+    slug: 'maksym-ivanyshyn',
+    name: { en: 'Maksym Ivanyshyn', uk: 'Максим Іванишин' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    board: false, real: true, birthday: '08-11',
+  },
+  {
+    slug: 'lidiya-sydun',
+    name: { en: 'Lidiya Sydun', uk: 'Лідія Сидун' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    // Біо 16.12.2026 з LinkedIn (linkedin.com/in/lidiya-sydun-473879261), лише посада
+    field: { en: 'IPL A/S', uk: 'IPL A/S' },
+    bio: {
+      en: 'Customer Service Manager at IPL A/S.',
+      uk: 'Менеджерка з обслуговування клієнтів в IPL A/S.',
+    },
+    board: false, real: true, birthday: '08-16',
+  },
+  {
+    slug: 'pavlo-fishchuk',
+    name: { en: 'Pavlo Fishchuk', uk: 'Павло Фіщук' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    board: false, real: true, birthday: '09-07',
+  },
+  {
+    slug: 'vira-druhova',
+    name: { en: 'Vira Druhova', uk: 'Віра Другова' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    board: false, real: true, birthday: '09-08',
+  },
+  {
+    slug: 'yuliia-boiko',
+    name: { en: 'Yuliia Boiko', uk: 'Юлія Бойко' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    board: false, real: true, birthday: '09-19',
+  },
+  {
+    slug: 'dariusz-wawrzyniak',
+    name: { en: 'Dariusz Wawrzyniak', uk: 'Dariusz Wawrzyniak' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    // Біо 16.12.2026 з businessperspectives.org і science.lpnu.ua
+    field: { en: 'Wroclaw University of Economics and Business', uk: 'Вроцлавський економічний університет' },
+    bio: {
+      en: 'PhD, Professor and Head of the Department of Banking at Wroclaw University of Economics and Business in Poland. His research covers banking, systemic risk and banking supervision, including joint studies of the Ukrainian banking sector with Ukrainian colleagues.',
+      uk: 'PhD, професор, завідувач кафедри банківської справи Вроцлавського економічного університету (Польща). Досліджує банківську справу, системний ризик і банківський нагляд, зокрема разом з українськими колегами вивчає банківську систему України.',
+    },
+    country: 'PL',
+    board: false, real: true, birthday: '11-02',
+  },
+  {
+    slug: 'vickie-hishmeh',
+    name: { en: 'Vickie Hishmeh', uk: 'Vickie Hishmeh' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    country: 'US',
+    board: false, real: true, birthday: '12-30',
   },
 ];
 
