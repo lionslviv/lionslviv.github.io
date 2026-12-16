@@ -415,7 +415,7 @@ export const members: Member[] = [
     name: { en: 'Jakob Dalhoff', uk: 'Jakob Dalhoff' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 05.12.2026 з відкритих джерел (matchoffice.com, dba-ukraine.com), погоджено Віктором; фото з matchoffice.com
+    // Біо 05.12.2026 з відкритих джерел (matchoffice.com, dba-ukraine.com), погоджено Віктором; фото оновлено 16.12.2026 (надав Віктор)
     field: { en: 'MatchOffice.com, Lokalebasen.dk', uk: 'MatchOffice.com, Lokalebasen.dk' },
     bio: {
       en: 'Charter member of the club. Danish entrepreneur, CEO of MatchOffice.com, which he co-founded in 2004, and of Lokalebasen.dk. Holds an MSc in Finance and Accounting from Copenhagen Business School. Moved to Lviv in 2018, co-founded the Ukrainian-Danish Center for Scientific and Technological Cooperation at Tech StartUp School and mentors young entrepreneurs. Since 2022 he has devoted about half of his time to humanitarian and support projects for Ukraine.',
