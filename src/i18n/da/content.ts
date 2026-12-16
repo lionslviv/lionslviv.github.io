@@ -241,4 +241,11 @@ export const content: Record<string, string> = {
   "> We meet, we plan and, most importantly, we serve.": "> Vi mødes, vi planlægger, og vigtigst af alt gør vi en indsats.",
   "Google Calendar": "Google Kalender",
   "Regular club meeting, held on the first and third Thursday of each month. Guests interested in joining are welcome: write to us for the details.": "Fast klubmøde den første og tredje torsdag i hver måned. Gæster, der er interesserede i at blive medlemmer, er velkomne: skriv til os for at få detaljerne.",
+  "Our Lions Christmas party: friendship and festive cheer": "Vores Lions-julefest: venskab og julestemning",
+  "We came together for our Lions Christmas party: an evening of gifts, games, good food and conversation, celebrating the friendships at the heart of our club.": "Vi samledes til vores Lions-julefest: en aften med gaver, lege, god mad og samtaler, hvor vi fejrede venskaberne, der er kernen i vores klub.",
+  "We are happy to share a few moments from our Lions Christmas party, a lovely evening full of laughter, festive cheer and good company.": "Vi deler gerne et par øjeblikke fra vores Lions-julefest, en dejlig aften fuld af latter, julestemning og godt selskab.",
+  "We exchanged gifts, played games, enjoyed delicious food and had meaningful conversations. It was a wonderful chance to come together and celebrate our friendships and the community we are building.": "Vi udvekslede gaver, legede, nød lækker mad og havde gode samtaler. Det var en skøn lejlighed til at mødes og fejre vores venskaber og det fællesskab, vi er ved at opbygge.",
+  "Beyond our projects and service, evenings like this remind us that strong communities grow from genuine connections, friendship and a shared wish to make a difference.": "Ud over vores projekter og frivillige indsats minder aftener som denne os om, at stærke fællesskaber vokser ud af ægte forbindelser, venskab og et fælles ønske om at gøre en forskel.",
+  "We are grateful to everyone who makes our Lions community so special, and we wish you all a joyful Christmas season full of kindness, warmth and togetherness.": "Tak til alle, der gør vores Lions-fællesskab så særligt. Vi ønsker jer alle en glædelig juletid fuld af venlighed, varme og samhørighed.",
+  "> We serve. We connect. We grow together.": "> Vi tjener. Vi forbinder. Vi vokser sammen.",
 };

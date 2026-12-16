@@ -93,6 +93,41 @@ export const projectIdeas: { title: L; text: L }[] = [
 
 export const news: Post[] = [
   {
+    slug: 'rizdviana-vechirka-klubu',
+    type: 'news',
+    title: { en: 'Our Lions Christmas party: friendship and festive cheer', uk: 'Різдвяна вечірка клубу: дружба і святковий настрій' },
+    excerpt: { en: 'We came together for our Lions Christmas party: an evening of gifts, games, good food and conversation, celebrating the friendships at the heart of our club.', uk: 'Ми зібралися на різдвяну вечірку Lions: обмінялися подарунками, грали в ігри, смакували святкові страви і раділи дружбі, яка об’єднує наш клуб.' },
+    date: '2026-12-16',
+    cover: { seed: 'christmas-party', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/5c28367d-a03a-4b51-9fc4-9f476e98a333.jpg', w: 1600, h: 1200 },
+    photos: [
+      { seed: 'christmas-party-2', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/4b59e48c-1ee4-4ecd-bf2c-1c239bde46b2.jpg', w: 1600, h: 1200 },
+      { seed: 'christmas-party-3', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/87f0c16f-b545-480b-933e-bfbcf574a4d0.jpg', w: 1600, h: 1200 },
+      { seed: 'christmas-party-4', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/41e248f1-0a4d-4a2d-b30b-3e4ef906a0df.jpg', w: 1200, h: 1600 },
+      { seed: 'christmas-party-5', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/8b496b91-472e-43a5-85ae-c4d4c9d81d27.jpg', w: 1200, h: 1600 },
+      { seed: 'christmas-party-6', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/33e8b783-fd41-4f84-a164-067c25800b7e.jpg', w: 1200, h: 1600 },
+      { seed: 'christmas-party-7', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/34c5088d-93ff-4160-abc2-1ec1cadfd319.jpg', w: 1200, h: 1600 },
+      { seed: 'christmas-party-8', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/6acabf58-c099-4165-aa0b-db16283f3cb4.jpg', w: 1200, h: 1600 },
+    ],
+    tags: ['club'],
+    source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
+    body: {
+      en: [
+        'We are happy to share a few moments from our Lions Christmas party, a lovely evening full of laughter, festive cheer and good company.',
+        'We exchanged gifts, played games, enjoyed delicious food and had meaningful conversations. It was a wonderful chance to come together and celebrate our friendships and the community we are building.',
+        'Beyond our projects and service, evenings like this remind us that strong communities grow from genuine connections, friendship and a shared wish to make a difference.',
+        'We are grateful to everyone who makes our Lions community so special, and we wish you all a joyful Christmas season full of kindness, warmth and togetherness.',
+        '> We serve. We connect. We grow together.',
+      ],
+      uk: [
+        'Ділимося кількома моментами з нашої різдвяної вечірки Lions: теплого вечора, сповненого сміху, святкового настрою і приємного товариства.',
+        'Ми обмінювалися подарунками, грали в ігри, смакували святкові страви і вели щирі розмови. Це була чудова нагода зібратися разом і відсвяткувати дружбу та спільноту, яку ми будуємо.',
+        'Окрім проєктів і служіння, такі вечори нагадують нам: сильні спільноти тримаються на справжніх зв’язках, дружбі і спільному бажанні змінювати світ на краще.',
+        'Дякуємо всім, хто робить нашу спільноту Lions особливою, і бажаємо радісних різдвяних свят, сповнених доброти, тепла і єдності.',
+        '> Служимо. Єднаємося. Зростаємо разом.',
+      ],
+    },
+  },
+  {
     // Новина з допису клубу в LinkedIn (ID 7534590609895006209) про третю зустріч 03.12.2026; 13 фото з допису завантажено через адмінку 16.12.2026
     slug: 'tretia-zustrich-klubu',
     type: 'news',
