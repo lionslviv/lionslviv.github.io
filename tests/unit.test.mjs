@@ -8,6 +8,8 @@ import { inlineHashes, policy } from '../scripts/csp.mjs';
 import { htmlToText, pageFromHtml } from '../scripts/chat-knowledge.mjs';
 import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
 import { buildAlbums } from '../src/lib/albums.ts';
+import { birthdaysBetween, birthdayIn, addMonths } from '../src/lib/birthdays.ts';
+import { members } from '../src/data/content.ts';
 import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock, splitStats, pageSection, TOPICS } from '../supabase/functions/chat/lib.ts';
 
 const O = 'https://lionslviv.github.io';
@@ -388,4 +390,41 @@ test('чат: без таблиці статистики відповідь ус
   const { deps } = fakeDeps({ stat: 'fail' });
   const r = await handle(chatReq(ask), deps);
   assert.equal(r.status, 200);
+});
+
+// Дні народження членів клубу: публічні в розкладі, календарі і /events.ics (лише день і місяць)
+test('дні народження членів клубу у форматі MM-DD, справжня дата без року', () => {
+  for (const m of members.filter((x) => x.birthday)) {
+    assert.match(m.birthday, /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, m.slug);
+    const d = new Date(`2024-${m.birthday}T12:00:00Z`);
+    assert.equal(d.toISOString().slice(5, 10), m.birthday, `${m.slug}: такої дати немає`);
+  }
+});
+
+test('birthdaysBetween: вікно місяців через межу року, за датою', () => {
+  const list = [
+    { slug: 'a', name: { en: 'A', uk: 'А' }, birthday: '01-04' },
+    { slug: 'b', name: { en: 'B', uk: 'Б' }, birthday: '12-20' },
+    { slug: 'c', name: { en: 'C', uk: 'В' }, birthday: '06-01' },
+    { slug: 'd', name: { en: 'D', uk: 'Г' } },
+  ];
+  const got = birthdaysBetween(list, '2026-12', '2027-02').map((b) => `${b.slug} ${b.date}`);
+  assert.deepEqual(got, ['b 2026-12-20', 'a 2027-01-04']);
+  assert.equal(addMonths('2026-12', 11), '2027-11');
+  assert.equal(addMonths('2026-01', -1), '2025-12');
+});
+
+test('29 лютого: у невисокосний рік 28 лютого, а не 1 березня', () => {
+  assert.equal(birthdayIn(2027, '02-29'), '02-28');
+  assert.equal(birthdayIn(2028, '02-29'), '02-29');
+  assert.equal(birthdayIn(2100, '02-29'), '02-28');
+  const got = birthdaysBetween([{ slug: 'x', name: { en: 'X', uk: 'Х' }, birthday: '02-29' }], '2027-01', '2028-12').map((b) => b.date);
+  assert.deepEqual(got, ['2027-02-28', '2028-02-29']);
+});
+
+test('ICS: щорічна подія на весь день', () => {
+  const ev = icsEvent({ uid: 'birthday-x', title: 'Birthday: X', start: '2024-02-29T12:00:00+02:00', end: '2024-02-29T12:00:00+02:00', allDay: true, yearly: true });
+  assert.match(ev, /DTSTART;VALUE=DATE:20240229\r\n/);
+  assert.match(ev, /DTEND;VALUE=DATE:20240301\r\n/);
+  assert.match(ev, /RRULE:FREQ=YEARLY/);
 });

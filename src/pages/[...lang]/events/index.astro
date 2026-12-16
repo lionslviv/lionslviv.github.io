@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
-import { kindLabel } from '../../../data/content';
+import { kindLabel, members } from '../../../data/content';
 import { events, albums } from '../../../data/live';
 import { club } from '../../../data/site';
 import { u } from '../../../lib/url';
@@ -26,7 +26,7 @@ const thisMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).
 const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(now);
 const eventMonths = new Set(sorted.map((e) => monthKey(e.start)));
 const calStart = [sorted[0] ? monthKey(sorted[0].start) : thisMonth, thisMonth].sort()[0];
-const birthdays = birthdaysBetween(calStart, addMonths(thisMonth, 11)).filter((b) => b.date.slice(0, 7) >= thisMonth || eventMonths.has(b.date.slice(0, 7)));
+const birthdays = birthdaysBetween(members, calStart, addMonths(thisMonth, 11)).filter((b) => b.date.slice(0, 7) >= thisMonth || eventMonths.has(b.date.slice(0, 7)));
 const bdOf = (key: string) => birthdays.filter((b) => b.date.startsWith(key));
 const bdIso = (date: string) => `${date}T12:00:00+02:00`;
 // Розклад (список): майбутні події і дні народження разом, за датою
@@ -192,16 +192,13 @@ import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
             })}
           </div>
           <ul class="mt-4 grid gap-2 sm:hidden">
-            {bdOf(key).map((b) => (
-              <li><a href={lp(lang, `/members/${b.slug}`)} class="flex items-baseline gap-3 rounded-xl bg-[var(--color-gold-soft)] px-4 py-3 text-[var(--color-lions-deep)]">
-                <span class="t-num w-6 shrink-0 text-[17px] font-[700]">{Number(b.date.slice(8))}</span>
-                <span class="text-[16px] font-[600]">{s('Birthday', 'День народження')}: {tr(lang, b.name)}</span>
-              </a></li>
-            ))}
-            {list!.map((e) => (
-              <li><a href={lp(lang, `/events/${e.slug}`)} class="flex items-baseline gap-3 rounded-xl bg-[var(--bg-alt)] px-4 py-3">
-                <span class="t-num w-6 shrink-0 text-[17px] font-[700]">{dayNum(e.start, lang)}</span>
-                <span class="text-[16px] font-[600]">{tr(lang, e.title)}</span>
+            {[
+              ...bdOf(key).map((b) => ({ day: Number(b.date.slice(8)), bd: true, href: lp(lang, `/members/${b.slug}`), text: `${s('Birthday', 'День народження')}: ${tr(lang, b.name)}` })),
+              ...list!.map((e) => ({ day: Number(dayNum(e.start, lang)), bd: false, href: lp(lang, `/events/${e.slug}`), text: tr(lang, e.title) })),
+            ].sort((a, b) => a.day - b.day).map((r) => (
+              <li><a href={r.href} class={`flex items-baseline gap-3 rounded-xl px-4 py-3 ${r.bd ? 'bg-[var(--color-gold-soft)] text-[var(--color-lions-deep)]' : 'bg-[var(--bg-alt)]'}`} data-day={r.day}>
+                <span class="t-num w-6 shrink-0 text-[17px] font-[700]">{r.day}</span>
+                <span class="text-[16px] font-[600]">{r.text}</span>
               </a></li>
             ))}
           </ul>

@@ -18,7 +18,9 @@ const title = tr(lang, post.title);
 // Якщо в новини є додаткові фото, обкладинка і вони відкриваються в переглядачі з гортанням
 const photos = post.photos ?? [];
 const viewer = photos.length > 0 && !!post.cover.src;
-const total = photos.length + 1;
+// Обкладинка без файлу в переглядач не потрапляє: тоді нумерація з першого фото під текстом
+const first = viewer ? 2 : 1;
+const total = photos.length + first - 1;
 const openLabel = (i: number) => (lang === 'uk' ? `Відкрити фото ${i} з ${total}` : `Open photo ${i} of ${total}`);
 ---
 <article>
@@ -59,7 +61,7 @@ const openLabel = (i: number) => (lang === 'uk' ? `Відкрити фото ${i
     {photos.length > 0 && (
       <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3" data-post-photos data-gallery>
         {photos.map((p, i) => (
-          <button type="button" class="block w-full overflow-hidden rounded-2xl focus-visible:outline-offset-2" data-index={i + 1} aria-label={openLabel(i + 2)}>
+          <button type="button" class="block w-full overflow-hidden rounded-2xl focus-visible:outline-offset-2" data-index={i + 1} aria-label={openLabel(i + first)}>
             <Photo art={p} alt={`${title}, ${lang === 'uk' ? 'фото' : 'photo'} ${i + 2}`} ratio="3 / 4" class="transition-transform duration-500 hover:scale-[1.02]" />
           </button>
         ))}

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { events } from '../../data/live';
 import { icsCalendar, type IcsEvent } from '../../lib/ics';
-import { birthdayMembers } from '../../lib/birthdays';
+import { members } from '../../data/content';
 import { club } from '../../data/site';
 import { langPaths, langOf, tr } from '../../i18n';
 export const getStaticPaths = langPaths;
@@ -16,10 +16,11 @@ export const GET: APIRoute = ({ site, params }) => {
       url: new URL(`${pre}/events/${e.slug}`, site).toString(),
     })).concat(
       // Дні народження членів клубу: щорічні події на весь день, без року народження
-      birthdayMembers.map((m): IcsEvent => ({
+      members.filter((m) => m.birthday).map((m): IcsEvent => ({
         uid: `birthday-${m.slug}`,
         title: `${lang === 'uk' ? 'День народження' : 'Birthday'}: ${tr(lang, m.name)}`,
-        start: `2026-${m.birthday}T12:00:00+02:00`, end: `2026-${m.birthday}T12:00:00+02:00`,
+        // 2024 високосний: 29 лютого лишається датою, а RRULE за RFC 5545 повторює її лише у високосні роки
+        start: `2024-${m.birthday}T12:00:00+02:00`, end: `2024-${m.birthday}T12:00:00+02:00`,
         allDay: true, yearly: true,
         url: new URL(`${pre}/members/${m.slug}`, site).toString(),
       })),

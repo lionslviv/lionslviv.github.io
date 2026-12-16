@@ -59,6 +59,8 @@ async def main():
         # події: перемикання вигляду і підписка
         await pg.goto(B + '/events/'); await pg.click('[data-view=cal]'); await pg.wait_for_timeout(200)
         check('події: календар відкривається', await pg.is_visible('[data-pane=cal]') and await pg.is_hidden('[data-pane=list]'))
+        days = await pg.eval_on_selector_all('[data-pane=cal] ul.sm\\:hidden', "uls => uls.map(u => [...u.querySelectorAll('[data-day]')].map(a => +a.dataset.day))")
+        check('події: список місяця на телефоні за датою (дні народження і події разом)', len(days) > 0 and all(d == sorted(d) for d in days), str(days))
         await pg.click('[data-view=list]'); await pg.click('[data-sub] summary'); await pg.wait_for_timeout(150)
         hrefs = await pg.eval_on_selector_all('[data-sub] a', 'els => els.map(e => e.href)')
         check('події: меню підписки', len(hrefs) == 3 and hrefs[1].startswith('webcal://') and 'calendar.google.com' in hrefs[0], str(hrefs))
@@ -67,6 +69,11 @@ async def main():
         check('галерея: lightbox відкривається', await pg.get_attribute('[data-lightbox]', 'data-open') == 'true')
         await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(150)
         check('галерея: наступне фото', '2' in (await pg.inner_text('[data-lb-caption]')))
+        inside = []
+        for key in ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']:
+            await pg.keyboard.press(key)
+            inside.append(await pg.evaluate("!!document.activeElement.closest('[data-lightbox]')"))
+        check('галерея: Tab і Shift+Tab не виходять з переглядача', all(inside), str(inside))
         await pg.keyboard.press('Escape')
         # новина з кількома фото: обкладинка і фото під текстом відкриваються в тому самому переглядачі
         await pg.goto(B + '/news/podarunky-sviatoho-mykolaia/'); await pg.click('[data-post-photos] [data-index="1"]'); await pg.wait_for_timeout(300)

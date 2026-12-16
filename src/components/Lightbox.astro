@@ -57,6 +57,13 @@ const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
     document.addEventListener('keydown', (e) => {
       if (lb.dataset.open !== 'true') return;
       if (e.key === 'Escape') close();
+      // aria-modal: фокус з клавіатури лишається на кнопках переглядача, а не йде на сторінку під ним
+      if (e.key === 'Tab') {
+        const btns = [...lb.querySelectorAll<HTMLElement>('button')];
+        const at = btns.indexOf(document.activeElement as HTMLElement);
+        const next = at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + btns.length) % btns.length;
+        e.preventDefault(); btns[next].focus();
+      }
       if (e.key === 'ArrowLeft') show(idx - 1);
       if (e.key === 'ArrowRight') show(idx + 1);
     }, { signal: ac.signal });
