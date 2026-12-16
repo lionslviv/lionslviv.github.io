@@ -581,7 +581,8 @@ export const members: Member[] = [
       en: 'Researcher in banking and finance. Co-author of studies of the Ukrainian banking system published in Banks and Bank Systems and the Polish journal Bezpieczny Bank, including joint work with Polish colleagues.',
       uk: 'Досліджує банківську справу і фінанси. Співавторка праць про банківську систему України, опублікованих у журналах Banks and Bank Systems і польському Bezpieczny Bank, зокрема спільних із польськими колегами.',
     },
-    board: false, real: true, birthday: '09-08',
+    // Фото надав Віктор 16.12.2026
+    board: false, real: true, photo: '/members/vira-druhova.jpg', birthday: '09-08',
   },
   {
     slug: 'yuliia-boiko',
