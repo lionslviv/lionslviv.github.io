@@ -519,12 +519,18 @@ export const members: Member[] = [
   // Члени клубу зі списку клубу (16.12.2026). Біо лише з відкритих джерел, де людину вдалося впізнати напевно;
   // решта картки без біо, доки член клубу не надасть текст. Фото поки немає.
   {
-    slug: 'oivind-holtermann',
-    name: { en: 'Øivind Holtermann', uk: 'Øivind Holtermann' },
+    slug: 'vira-druhova',
+    name: { en: 'Vira Druhova', uk: 'Віра Другова' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    country: 'DK',
-    board: false, real: true, birthday: '03-03',
+    // Біо 16.12.2026 зі статей у Banks and Bank Systems (businessperspectives.org) і Bezpieczny Bank (ojs.bfg.pl, пошта збігається)
+    field: { en: 'Banking and finance research', uk: 'Дослідження банківської справи і фінансів' },
+    bio: {
+      en: 'Researcher in banking and finance. Co-author of studies of the Ukrainian banking system published in Banks and Bank Systems and the Polish journal Bezpieczny Bank, including joint work with Polish colleagues.',
+      uk: 'Досліджує банківську справу і фінанси. Співавторка праць про банківську систему України, опублікованих у журналах Banks and Bank Systems і польському Bezpieczny Bank, зокрема спільних із польськими колегами.',
+    },
+    // Фото надав Віктор 16.12.2026
+    board: false, real: true, photo: '/members/vira-druhova.jpg', birthday: '09-08',
   },
   {
     slug: 'jason-hishmeh',
@@ -574,18 +580,12 @@ export const members: Member[] = [
     board: false, real: true, birthday: '09-07',
   },
   {
-    slug: 'vira-druhova',
-    name: { en: 'Vira Druhova', uk: 'Віра Другова' },
+    slug: 'oivind-holtermann',
+    name: { en: 'Øivind Holtermann', uk: 'Øivind Holtermann' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 зі статей у Banks and Bank Systems (businessperspectives.org) і Bezpieczny Bank (ojs.bfg.pl, пошта збігається)
-    field: { en: 'Banking and finance research', uk: 'Дослідження банківської справи і фінансів' },
-    bio: {
-      en: 'Researcher in banking and finance. Co-author of studies of the Ukrainian banking system published in Banks and Bank Systems and the Polish journal Bezpieczny Bank, including joint work with Polish colleagues.',
-      uk: 'Досліджує банківську справу і фінанси. Співавторка праць про банківську систему України, опублікованих у журналах Banks and Bank Systems і польському Bezpieczny Bank, зокрема спільних із польськими колегами.',
-    },
-    // Фото надав Віктор 16.12.2026
-    board: false, real: true, photo: '/members/vira-druhova.jpg', birthday: '09-08',
+    country: 'DK',
+    board: false, real: true, birthday: '03-03',
   },
   {
     slug: 'yuliia-boiko',
