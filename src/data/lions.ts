@@ -33,6 +33,10 @@ export const ukraine: { year: string; text: L }[] = [
   { year: '2026', text: { en: 'In March 2026 the International Board approved the undistricting of District 134. Clubs in Ukraine continue their work with the support of a Lions International working group.', uk: 'У березні 2026 року Міжнародне правління ухвалило розформування District 134. Клуби в Україні продовжують роботу за підтримки робочої групи Lions International.' } },
 ];
 
+// Список клубів за містами приховано на сайті (рішення Віктора 16.12.2026): дані лишаються тут,
+// щоб повернути блок, постав showClubs = true. Прапорець один для всіх мов (EN, UA, DA).
+export const showClubs = false;
+
 // Клуби в доброму статусі за реєстром Lions International (вересень 2025) + наш клуб.
 export const clubs: { city: L; names: string; note: L; links?: { label: string; url: string }[] }[] = [
   { city: { en: 'Kyiv', uk: 'Київ' }, names: 'Kyiv Lions Club, Kyiv Ecology, Kyiv Lions Quest',
