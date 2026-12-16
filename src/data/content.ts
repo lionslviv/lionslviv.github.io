@@ -486,7 +486,8 @@ export const members: Member[] = [
       en: 'Director of World4Ukraine LLC.',
       uk: 'Директорка ТОВ «World4Ukraine».',
     },
-    board: false, real: true, birthday: '11-26',
+    // Фото надав Віктор 16.12.2026
+    board: false, real: true, photo: '/members/olena-makarenko.jpg', birthday: '11-26',
   },
   {
     slug: 'olha-syvak',
