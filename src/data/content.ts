@@ -388,7 +388,8 @@ export const members: Member[] = [
       en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University. His research covers startup ecosystems, venture investment and technology transfer.',
       uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка». Досліджує стартап-екосистеми, венчурне інвестування і трансфер технологій.',
     },
-    board: false, real: true, birthday: '03-16',
+    // Фото 16.12.2026 зі staff.lpnu.ua (посилання надав Віктор)
+    board: false, real: true, photo: '/members/oleh-duma.jpg', birthday: '03-16',
   },
   {
     slug: 'oleg-tarasiuk',
