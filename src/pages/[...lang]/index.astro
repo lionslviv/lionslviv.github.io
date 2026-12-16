@@ -9,12 +9,12 @@ import { causes, club } from '../../data/site';
 import { news, events, albums } from '../../data/live';
 import { dateShort, dayNum, monthShort, weekday, time } from '../../lib/format';
 import { googleCalendarUrl } from '../../lib/ics';
-import { langPaths, langOf, lp, tr, t, photoCount } from '../../i18n';
+import { langPaths, langOf, lp, tr, t, photoCount, pick } from '../../i18n';
 export const getStaticPaths = langPaths;
 
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 
 const now = new Date(); // час збірки; сайт перезбирається за розкладом
 const upcoming = events.filter((e) => e.visibility === 'public' && new Date(e.start) > now).sort((a, b) => a.start.localeCompare(b.start));

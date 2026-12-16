@@ -4,15 +4,15 @@ import { events, albums } from '../../../data/live';
 import { club } from '../../../data/site';
 import { dateLong, weekday, time } from '../../../lib/format';
 import { googleCalendarUrl, icsCalendar } from '../../../lib/ics';
-import { langOf, lp, tr, t } from '../../../i18n';
+import { langOf, lp, tr, t, pick, LANG_PARAMS } from '../../../i18n';
 
 export function getStaticPaths() {
-  return [undefined, 'uk'].flatMap((lang) => events.map((e) => ({ params: { lang, slug: e.slug }, props: { e } })));
+  return LANG_PARAMS.flatMap((lang) => events.map((e) => ({ params: { lang, slug: e.slug }, props: { e } })));
 }
 const { e } = Astro.props;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const title = tr(lang, e.title);
 const location = tr(lang, e.location);
 const description = tr(lang, e.description);

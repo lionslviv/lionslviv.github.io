@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { today, history, ukraine, clubs, showClubs, ukraineLinks, lionAi } from '../../data/lions';
-import { langPaths, langOf, lp, tr, t } from '../../i18n';
+import { langPaths, langOf, lp, tr, t, pick } from '../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 ---
 <Base title={T.nav.lions} description={s('History of Lions Clubs International, Lions in Ukraine and the Lion AI assistant.', 'Історія Lions Clubs International, Lions в Україні та AI-асистентка Lion AI.')}>
   <section class="hero">

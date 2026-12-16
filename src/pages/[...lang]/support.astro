@@ -3,11 +3,11 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { club } from '../../data/site';
 import { u } from '../../lib/url';
-import { langPaths, langOf, lp, t } from '../../i18n';
+import { langPaths, langOf, lp, t, pick } from '../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const d = club.donate;
 ---
 <Base title={T.support} description={s('Support the humanitarian projects of Lviv International Lions Club via a Monobank jar.', 'Підтримайте гуманітарні проєкти Lviv International Lions Club через банку Monobank.')}>

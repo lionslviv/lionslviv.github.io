@@ -1,6 +1,6 @@
-import type { Lang } from '../i18n';
+import { locale, type Lang } from '../i18n';
 const TZ = 'Europe/Kyiv';
-const loc = (lang: Lang = 'en') => (lang === 'uk' ? 'uk-UA' : 'en-GB');
+const loc = (lang: Lang = 'en') => locale(lang);
 const f = (iso: string, lang: Lang, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, ...o }).format(new Date(iso));
 
 export const dateLong = (iso: string, lang: Lang = 'en') => f(iso, lang, { day: 'numeric', month: 'long', year: 'numeric' });

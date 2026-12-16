@@ -2,13 +2,15 @@
 // Помічник сайту: кнопка і вікно чату. Відповіді дає Edge Function `chat` (supabase/functions/chat)
 // лише за змістом сайту. Розмова живе в sessionStorage вкладки, тож переходи між сторінками її не гублять.
 import { SUPABASE_URL } from '../lib/supabase-config';
-import { lp, langFromUrl } from '../i18n';
+import { lp, langFromUrl, pick } from '../i18n';
 import { chat } from '../data/site';
 const lang = langFromUrl(Astro.url);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const suggestions = lang === 'uk'
   ? ['Коли наступна зустріч?', 'Як приєднатися до клубу?', 'Як підтримати клуб?']
-  : ['When is the next meeting?', 'How can I join the club?', 'How can I support the club?'];
+  : lang === 'da'
+    ? ['Hvornår er det næste møde?', 'Hvordan bliver jeg medlem af klubben?', 'Hvordan kan jeg støtte klubben?']
+    : ['When is the next meeting?', 'How can I join the club?', 'How can I support the club?'];
 ---
 <div class="chat" data-chat data-endpoint={`${SUPABASE_URL}/functions/v1/${chat.slug}`} data-contacts={lp(lang, '/contacts')}>
   <button type="button" class="chat-fab" aria-expanded="false" aria-controls="chat-panel" data-chat-open>

@@ -9,11 +9,11 @@ import { brandColors, brandDocs, nameRules, emblemDonts, photoRules, brandContac
 import { u } from '../../lib/url';
 import BrandAsset from '../../components/BrandAsset.astro';
 import { brandAssets, assetPath } from '../../data/brand-assets';
-import { langPaths, langOf, lp, tr, t } from '../../i18n';
+import { langPaths, langOf, lp, tr, t, pick } from '../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 
 const exists = (p: string) => !!p && fs.existsSync(path.join(process.cwd(), 'public', p));
 const docs = brandDocs.map((d) => ({ ...d, hasLocal: exists(d.local), size: exists(d.local) ? Math.round(fs.statSync(path.join(process.cwd(), 'public', d.local)).size / 1024 / 1024 * 10) / 10 : 0 }));
@@ -94,7 +94,7 @@ const okCount = assets.filter((a) => a.ok).length;
     <div class="wrap">
       <div class="flex flex-wrap items-baseline justify-between gap-4">
         <h2 class="t-h2">{s('Official files on the site', 'Офіційні файли на сайті')}</h2>
-        <p class="text-soft">{s(`${okCount} of ${assets.length} added`, `${okCount} з ${assets.length} додано`)}</p>
+        <p class="text-soft">{s(`${okCount} of ${assets.length} added`, `${okCount} з ${assets.length} додано`, `${okCount} af ${assets.length} tilføjet`)}</p>
       </div>
       <p class="t-lead mt-3 max-w-[60ch]">{s('The emblem, Lions International signatures and service icons from lionsclubs.org. Originals (PNG, CMYK JPG, EPS for print) are stored in the project. We do not distribute them publicly: Lions members can download official files on the organisation’s website.', 'Емблема, підписи Lions International та іконки напрямів служіння з lionsclubs.org. Оригінали (PNG, JPG CMYK, EPS для друку) зберігаються в проєкті. Публічно ми їх не роздаємо: завантажувати офіційні файли можуть члени Lions на сайті організації.')}</p>
       <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

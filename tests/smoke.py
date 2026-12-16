@@ -34,7 +34,7 @@ async def main():
     links_ok()
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
-        for lang in ['', '/uk']:
+        for lang in ['', '/uk', '/da']:
             for vw, vh, kind in [(1280, 900, 'desktop'), (375, 812, 'mobile')]:
                 ctx = await b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=kind == 'mobile', has_touch=kind == 'mobile')
                 pg = await ctx.new_page()
@@ -43,19 +43,28 @@ async def main():
                 # порушення Content-Security-Policy браузер пише в консоль, а не як pageerror
                 pg.on('console', lambda m: errs.append(m.text) if 'Content Security Policy' in m.text or 'Content-Security-Policy' in m.text else None)
                 for path in PAGES:
+                    if lang == '/da' and path == '/admin/': continue  # адмінка лише EN і UK
                     url = B + lang + path
                     r = await pg.goto(url)
                     await pg.wait_for_timeout(250)
                     ok = r is not None and r.status == 200
                     sw = await pg.evaluate('document.documentElement.scrollWidth')
                     hl = await pg.get_attribute('html', 'lang')
-                    check(f'{kind} {lang or "/en"}{path}', ok and sw <= vw and hl == ('uk' if lang else 'en'), f'status={r and r.status} scrollWidth={sw} lang={hl}')
+                    check(f'{kind} {lang or "/en"}{path}', ok and sw <= vw and hl == (lang[1:] if lang else 'en'), f'status={r and r.status} scrollWidth={sw} lang={hl}')
                 check(f'{kind} {lang or "/en"} без JS-помилок', not errs, '; '.join(errs[:3]))
                 await ctx.close()
         pg = await b.new_page(viewport={'width': 1280, 'height': 900})
         # перемикач мови зберігає сторінку
         await pg.goto(B + '/members/oleksiy-druhov/'); await pg.click('header [data-lang-switch]'); await pg.wait_for_timeout(700)
         check('перемикач мови EN → UK', pg.url.endswith('/uk/members/oleksiy-druhov/') and await pg.get_attribute('html', 'lang') == 'uk', pg.url)
+        await pg.click('header [data-lang-switch="da"]'); await pg.wait_for_timeout(700)
+        check('перемикач мови UK → DA', pg.url.endswith('/da/members/oleksiy-druhov/') and await pg.get_attribute('html', 'lang') == 'da', pg.url)
+        da_links = await pg.eval_on_selector_all('header [data-lang-switch]', 'els => els.map((a) => a.getAttribute("data-lang-switch") + " " + new URL(a.href).pathname)')
+        check('перемикач на данській: EN і UA на ту саму сторінку', '/members/oleksiy-druhov/' in ' '.join(da_links) and any(x.startswith('uk /uk/members/oleksiy-druhov/') for x in da_links), str(da_links))
+        # данська версія: інтерфейс і дані перекладені
+        await pg.goto(B + '/da/'); 
+        da_txt = await pg.inner_text('body')
+        check('данська: головна сторінка данською', 'Til tjeneste for løvens by' in da_txt and 'Arrangementer' in da_txt and 'Serving the city of the lion' not in da_txt, da_txt[:200])
         # події: перемикання вигляду і підписка
         await pg.goto(B + '/events/'); await pg.click('[data-view=cal]'); await pg.wait_for_timeout(200)
         check('події: календар відкривається', await pg.is_visible('[data-pane=cal]') and await pg.is_hidden('[data-pane=list]'))
@@ -216,7 +225,7 @@ async def main():
             await mctx.close()
         # SEO: hreflang і canonical
         html = open(os.path.join(ROOT, 'uk', 'about', 'index.html'), encoding='utf-8').read()
-        check('hreflang en/uk/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'x-default']))
+        check('hreflang en/uk/da/x-default', all(f'hreflang="{x}"' in html for x in ['en', 'uk', 'da', 'x-default']))
         # безпека збірки: CSP на кожній сторінці без 'unsafe-inline' для скриптів; JSON-LD без "<"
         all_html = glob.glob(ROOT + '/**/*.html', recursive=True)
         no_csp = [os.path.relpath(f, ROOT) for f in all_html if not re.search(r'http-equiv="Content-Security-Policy" content="[^"]*script-src (?![^";]*unsafe-inline)', open(f, encoding='utf-8').read())]

@@ -5,7 +5,7 @@ import type { L } from '../i18n';
 // src = справжнє фото з public/ (без EXIF), w/h = його розміри; без src показується плейсхолдер
 // caption: підпис до фото (задає редактор у модерації), показується під фото і в перегляді
 export type Art = { seed: string; motif?: 'city' | 'people' | 'event' | 'nature' | 'care'; src?: string; w?: number; h?: number; caption?: L };
-export type LList = { en: string[]; uk: string[] };
+export type LList = { en: string[]; uk: string[]; da?: string[] };
 
 export type Post = {
   slug: string;

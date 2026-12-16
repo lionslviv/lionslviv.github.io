@@ -10,7 +10,8 @@ import { u } from '../lib/url';
       <h1 class="t-h2 mt-6 max-w-[20ch]">There is no such street in Lviv.</h1>
       <p class="mt-4 max-w-[44ch] text-[19px] text-white/75">The page may have moved. Start from the home page or check the news.</p>
       <p class="mt-2 max-w-[44ch] text-[17px] text-white/60" lang="uk">Такої сторінки немає. Можливо, її перенесли.</p>
-      <div class="mt-8 flex flex-wrap gap-3"><a href={u('/')} class="btn btn-gold">Home</a><a href={u('/news')} class="btn btn-ghost text-white">News</a><a href={u('/uk')} class="btn btn-ghost text-white" lang="uk">Українською</a></div>
+      <p class="mt-1 max-w-[44ch] text-[17px] text-white/60" lang="da">Siden findes ikke. Den er muligvis flyttet.</p>
+      <div class="mt-8 flex flex-wrap gap-3"><a href={u('/')} class="btn btn-gold">Home</a><a href={u('/news')} class="btn btn-ghost text-white">News</a><a href={u('/uk')} class="btn btn-ghost text-white" lang="uk">Українською</a><a href={u('/da')} class="btn btn-ghost text-white" lang="da">På dansk</a></div>
     </div>
     <div class="relative h-[clamp(7rem,16vw,13rem)]">
       <Skyline layer="far" class="absolute inset-x-0 bottom-0 h-full w-full text-[var(--color-lions)]" />

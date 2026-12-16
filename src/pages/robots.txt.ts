@@ -4,6 +4,6 @@ import type { APIRoute } from 'astro';
 export const GET: APIRoute = ({ site }) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const hidden = ['/admin', '/account', '/login', '/news/post', '/styleguide', '/og-card'];
-  const lines = ['User-agent: *', ...hidden.flatMap((p) => [`Disallow: ${base}${p}`, `Disallow: ${base}/uk${p}`]), 'Allow: /', '', `Sitemap: ${new URL(`${base}/sitemap.xml`, site)}`];
+  const lines = ['User-agent: *', ...hidden.flatMap((p) => [`Disallow: ${base}${p}`, `Disallow: ${base}/uk${p}`, `Disallow: ${base}/da${p}`]), 'Allow: /', '', `Sitemap: ${new URL(`${base}/sitemap.xml`, site)}`];
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

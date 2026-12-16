@@ -2,12 +2,13 @@
 import Wordmark from './Wordmark.astro';
 import { nav, DEMO } from '../data/site';
 import { isActive } from '../lib/url';
-import { langFromUrl, t, lp, switchPath } from '../i18n';
+import { langFromUrl, t, lp, pick, switchPath, LANGS, LANG_NAMES } from '../i18n';
 const path = Astro.url.pathname;
 const lang = langFromUrl(Astro.url);
 const T = t(lang);
-const other = lang === 'en' ? 'uk' : 'en';
-const otherHref = switchPath(path, other);
+// Перемикач: інші мови в порядку EN, UA, DA
+const others = LANGS.filter((l) => l !== lang).map((l) => ({ code: l, href: switchPath(path, l), ...LANG_NAMES[l] }));
+const switchLabel = (name: string) => pick(lang, `Switch to ${name}`, `Перейти: ${name}`, `Skift til ${name}`);
 ---
 {DEMO && (
   <div class="bg-[var(--color-gold-soft)] text-[#5c4700] dark:bg-[#2a2200] dark:text-[#f3d97a]">
@@ -21,13 +22,17 @@ const otherHref = switchPath(path, other);
   <a href="#main" class="sr-only-focusable absolute left-3 top-3 z-50 rounded-lg bg-white px-3 py-2 text-black">{T.skip}</a>
   <div class="wrap flex h-[60px] items-center justify-between gap-2 sm:gap-6">
     <Wordmark />
-    <nav aria-label={lang === 'uk' ? 'Головна навігація' : 'Main navigation'} class="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7" data-main-nav>
+    <nav aria-label={pick(lang, 'Main navigation', 'Головна навігація', 'Hovednavigation')} class="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7" data-main-nav>
       {nav.map((n) => (
-        <a href={lp(lang, n.href)} class="nav-link" aria-current={isActive(path.replace(/^(.*?)\/uk(?=\/|$)/, '$1'), n.href) ? 'page' : undefined}>{T.nav[n.key]}</a>
+        <a href={lp(lang, n.href)} class="nav-link" aria-current={isActive(path.replace(/^(.*?)\/(uk|da)(?=\/|$)/, '$1'), n.href) ? 'page' : undefined}>{T.nav[n.key]}</a>
       ))}
     </nav>
     <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-      <a href={otherHref} class="lang-switch !hidden sm:!inline-grid" hreflang={other} lang={other} aria-label={T.lang.switchTo} title={T.lang.switchTo} data-lang-switch>{T.lang.short}</a>
+      <span class="hidden items-center gap-1 sm:inline-flex">
+        {others.map((o) => (
+          <a href={o.href} class="lang-switch" hreflang={o.code} lang={o.code} aria-label={switchLabel(o.name)} title={o.name} data-lang-switch={o.code}>{o.short}</a>
+        ))}
+      </span>
       <a href={lp(lang, '/login')} class="nav-link hidden sm:inline-block" data-auth-chip>{T.signIn}</a>
       <a href={lp(lang, '/support')} class="btn btn-gold btn-sm max-sm:!px-3.5 max-sm:!text-[14px]">{T.support}</a>
       <button type="button" class="grid h-10 w-10 place-items-center rounded-full lg:hidden" aria-label={T.menu} aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
@@ -42,14 +47,18 @@ const otherHref = switchPath(path, other);
       ))}
       <a href={lp(lang, '/join')} class="py-2.5 text-[26px] font-[680] tracking-[-0.02em]" style="font-stretch:110%">{T.join}</a>
       <a href={lp(lang, '/login')} class="mt-3 py-2 text-[17px] text-soft" data-auth-chip>{T.signIn}</a>
-      <a href={otherHref} class="py-2 text-[17px] text-soft" hreflang={other} lang={other} data-lang-switch>{T.lang.switchTo}</a>
+      <div class="flex flex-wrap gap-x-6">
+        {others.map((o) => (
+          <a href={o.href} class="py-2 text-[17px] text-soft" hreflang={o.code} lang={o.code} data-lang-switch={o.code}>{o.name}</a>
+        ))}
+      </div>
     </nav>
   </div>
 </header>
 
 <script>
   import { cachedProfile, getProfile, displayName, can } from '../scripts/api';
-  import { ct, cprefix } from '../scripts/i18n';
+  import { ct, cprefix, clang } from '../scripts/i18n';
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   function paintAuth(user = cachedProfile()) {
@@ -58,7 +67,8 @@ const otherHref = switchPath(path, other);
     document.querySelectorAll<HTMLAnchorElement>('[data-auth-chip]').forEach((a) => {
       if (!user) { a.textContent = T.signIn; a.href = `${pre}/login`; a.removeAttribute('title'); return; }
       a.textContent = can.admin(user) ? T.admin : T.account;
-      a.href = `${pre}${can.admin(user) ? '/admin' : '/account'}`;
+      // Адмінка лише англійською й українською: з данської версії ведемо в англійську
+      a.href = can.admin(user) ? `${clang() === 'da' ? base : pre}/admin` : `${pre}/account`;
       a.title = `${displayName(user)}: ${T.roles[user.role]}`;
     });
   }
@@ -78,13 +88,17 @@ const otherHref = switchPath(path, other);
 
   // Перемикач мови веде на ту саму сторінку іншою мовою (шапка persist, тож оновлюємо href)
   function paintSwitch() {
-    const uk = document.documentElement.lang === 'uk';
+    const cur = document.documentElement.lang;
     let p = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname;
-    p = p.replace(/^\/uk(?=\/|$)/, '') || '/';
+    p = p.replace(/^\/(uk|da)(?=\/|$)/, '') || '/';
     if (/^\/(404|styleguide|og-card)(\/|\.html)?$/.test(p) || document.title.startsWith('Page not found')) p = '/';
-    const target = `${base}${uk ? '' : '/uk'}${p === '/' && !uk ? '' : p}` || '/';
-    document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => { a.href = (target + location.search) || '/'; });
-    try { localStorage.setItem('llp.lang', uk ? 'uk' : 'en'); } catch { /* ignore */ }
+    document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
+      const to = a.dataset.langSwitch === 'uk' || a.dataset.langSwitch === 'da' ? `/${a.dataset.langSwitch}` : '';
+      const q = to === '/da' && /^\/admin(\/|$)/.test(p) ? '/' : p; // адмінки данською немає
+      const target = to ? `${base}${to}${q === '/' ? '' : q}` : `${base}${q}`;
+      a.href = (target + location.search) || '/';
+    });
+    try { localStorage.setItem('llp.lang', cur === 'uk' || cur === 'da' ? cur : 'en'); } catch { /* ignore */ }
   }
 
   document.addEventListener('astro:page-load', () => {
@@ -97,9 +111,9 @@ const otherHref = switchPath(path, other);
     if (menu) menu.hidden = true;
     btn?.setAttribute('aria-expanded', 'false');
     // активний пункт меню (шапка persist між сторінками)
-    const p = location.pathname.replace(base, '').replace(/^\/uk(?=\/|$)/, '').replace(/\/$/, '') || '/';
+    const p = location.pathname.replace(base, '').replace(/^\/(uk|da)(?=\/|$)/, '').replace(/\/$/, '') || '/';
     document.querySelectorAll<HTMLAnchorElement>('[data-main-nav] a').forEach((a) => {
-      const h = a.getAttribute('href')!.replace(base, '').replace(/^\/uk(?=\/|$)/, '').replace(/\/$/, '');
+      const h = a.getAttribute('href')!.replace(base, '').replace(/^\/(uk|da)(?=\/|$)/, '').replace(/\/$/, '');
       if (h && (p === h || p.startsWith(h + '/'))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   });

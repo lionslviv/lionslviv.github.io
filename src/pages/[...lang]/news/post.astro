@@ -3,11 +3,11 @@
 // У продакшні це звичайна сторінка /news/[slug] з даними з Supabase.
 import Base from '../../../layouts/Base.astro';
 import Comments from '../../../components/Comments.astro';
-import { langPaths, langOf, lp, t } from '../../../i18n';
+import { langPaths, langOf, lp, t, pick } from '../../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 ---
 <Base title={s('News', 'Новина')} noindex>
   <article class="wrap-narrow pb-16 pt-[clamp(3rem,7vw,6rem)]" data-local-post>

@@ -1,9 +1,9 @@
 ---
 // Переглядач фото на весь екран: галерея альбому і фото в новині.
 // Кнопки фото: [data-gallery] [data-index] з <Photo> усередині; підпис з data-caption.
-import { langFromUrl } from '../i18n';
+import { langFromUrl, pick } from '../i18n';
 const lang = langFromUrl(Astro.url);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 ---
 <div class="lightbox" role="dialog" aria-modal="true" aria-label={s('Photo viewer', 'Перегляд фото')} data-lightbox>
     <figure class="relative">

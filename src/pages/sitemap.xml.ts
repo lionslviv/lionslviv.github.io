@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { projects, members } from '../data/content';
 import { news, events, albums } from '../data/live';
 
-// Карта сайту для обох мов з hreflang-альтернативами (EN основна, UK під /uk).
+// Карта сайту для всіх мов з hreflang-альтернативами (EN основна, UK під /uk, DA під /da).
 export const GET: APIRoute = ({ site }) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const paths = [
@@ -16,8 +16,9 @@ export const GET: APIRoute = ({ site }) => {
   const abs = (p: string) => new URL(`${base}${p}`, site).toString();
   const en = (p: string) => abs(p);
   const uk = (p: string) => abs(p === '/' ? '/uk' : `/uk${p}`);
-  const alt = (p: string) => `<xhtml:link rel="alternate" hreflang="en" href="${en(p)}"/><xhtml:link rel="alternate" hreflang="uk" href="${uk(p)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${en(p)}"/>`;
-  const urls = paths.flatMap((p) => [`<url><loc>${en(p)}</loc>${alt(p)}</url>`, `<url><loc>${uk(p)}</loc>${alt(p)}</url>`]).join('');
+  const da = (p: string) => abs(p === '/' ? '/da' : `/da${p}`);
+  const alt = (p: string) => `<xhtml:link rel="alternate" hreflang="en" href="${en(p)}"/><xhtml:link rel="alternate" hreflang="uk" href="${uk(p)}"/><xhtml:link rel="alternate" hreflang="da" href="${da(p)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${en(p)}"/>`;
+  const urls = paths.flatMap((p) => [`<url><loc>${en(p)}</loc>${alt(p)}</url>`, `<url><loc>${uk(p)}</loc>${alt(p)}</url>`, `<url><loc>${da(p)}</loc>${alt(p)}</url>`]).join('');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`, {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },
   });

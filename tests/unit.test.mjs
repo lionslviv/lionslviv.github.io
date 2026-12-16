@@ -493,3 +493,12 @@ test('phoneDisplay: український номер завжди у форма
   assert.equal(phoneDisplay('+45 12 34 56 78'), '+45 12 34 56 78');
   assert.equal(phoneHref('+45 12 34 56 78'), 'tel:+4512345678');
 });
+
+test('данська: словник без довгих тире, порожніх значень і з пошуком без зайвих пробілів', async () => {
+  const { DA, daText } = await import('../src/i18n/da.ts');
+  const bad = Object.entries(DA).filter(([k, v]) => !v.trim() || /[—–]/.test(v) || /[—–]/.test(k));
+  assert.deepEqual(bad, []);
+  assert.equal(daText('Privacy policy'), 'Privatlivspolitik');
+  assert.equal(daText('Privacy   policy '), 'Privatlivspolitik');
+  assert.equal(daText('Text without a translation'), 'Text without a translation');
+});

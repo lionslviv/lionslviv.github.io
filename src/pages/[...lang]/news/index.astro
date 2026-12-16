@@ -4,11 +4,11 @@ import PageHead from '../../../components/PageHead.astro';
 import Photo from '../../../components/Photo.astro';
 import { news } from '../../../data/live';
 import { dateLong } from '../../../lib/format';
-import { langPaths, langOf, lp, tr, t } from '../../../i18n';
+import { langPaths, langOf, lp, tr, t, pick } from '../../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const list = [...news].sort((a, b) => b.date.localeCompare(a.date));
 ---
 <Base title={T.nav.news} description={s('News from Lviv International Lions Club: project reports, event announcements and stories of the people we work with.', 'Новини Lviv International Lions Club: звіти про проєкти, анонси подій та історії людей, з якими ми працюємо.')}>

@@ -6,11 +6,11 @@ import { events, albums } from '../../../data/live';
 import { club } from '../../../data/site';
 import { u } from '../../../lib/url';
 import { dayNum, monthShort, weekdayShort, time, monthTitle } from '../../../lib/format';
-import { langPaths, langOf, lp, tr, t, photoCount } from '../../../i18n';
+import { langPaths, langOf, lp, tr, t, photoCount, pick } from '../../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 
 const now = new Date(); // час збірки; сайт перезбирається за розкладом
 const sorted = [...events].sort((a, b) => a.start.localeCompare(b.start));
@@ -42,7 +42,7 @@ const calMonths = [...new Set([...sorted.map((e) => monthKey(e.start)), ...birth
 const [ty, tm, td] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(now).split('-').map(Number);
 const todayKey = { y: ty, m: tm, d: td };
 const wd = (iso: string) => weekdayShort(iso, lang);
-const days = lang === 'uk' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const days = lang === 'uk' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'] : lang === 'da' ? ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // Сітка календаря: понеділок перший
 function grid(key: string) {
@@ -54,7 +54,7 @@ function grid(key: string) {
 }
 
 // Підписка на календар: webcal для Apple/Outlook, cid для Google Calendar
-const icsPath = u(lang === 'uk' ? '/uk/events.ics' : '/events.ics');
+const icsPath = lp(lang, '/events.ics');
 const icsAbs = new URL(icsPath, Astro.site).toString();
 const webcal = icsAbs.replace(/^https?:/, 'webcal:');
 const googleSub = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
@@ -62,7 +62,7 @@ const when = (e: (typeof events)[number]) => (e.timeUnknown ? s('Time to be conf
 import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
 ---
 <Base title={T.nav.events} description={s('Meetings and events of Lviv International Lions Club.', 'Розклад зустрічей і подій Lviv International Lions Club.')}>
-  <PageHead title={s('Events and meetings', 'Події та зустрічі')} lead={s(`Our meetings are held in English at ${tr('en', club.meetingPlace)}. Guests are welcome: write to us before you come.`, `Зустрічі проходять англійською в готелі Leopolis, вул. Театральна, 16, Львів. Гостям раді: напишіть нам перед візитом.`)}>
+  <PageHead title={s('Events and meetings', 'Події та зустрічі')} lead={s(`Our meetings are held in English at ${tr('en', club.meetingPlace)}. Guests are welcome: write to us before you come.`, `Зустрічі проходять англійською в готелі Leopolis, вул. Театральна, 16, Львів. Гостям раді: напишіть нам перед візитом.`, `Vores møder holdes på engelsk på Hotel Leopolis, Teatralna-gaden 16, Lviv. Gæster er velkomne: skriv til os, før du kommer.`)}>
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <div class="inline-flex rounded-full bg-[var(--bg-alt)] p-1" role="tablist" aria-label={s('View', 'Вигляд')}>
         <button type="button" class="btn btn-sm bg-[var(--surface)] shadow-sm" role="tab" aria-selected="true" aria-controls="pane-list" data-view="list">{s('List', 'Список')}</button>
@@ -210,7 +210,7 @@ import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
 
 <script>
   import { upcomingEvents, esc } from '../../../scripts/api';
-  import { ct, clang, cfmt } from '../../../scripts/i18n';
+  import { ct, clang, cfmt, cpick } from '../../../scripts/i18n';
 
   document.addEventListener('astro:page-load', () => {
     const tabs = document.querySelectorAll<HTMLButtonElement>('[data-view]');
@@ -236,7 +236,7 @@ import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
       const uk = clang() === 'uk';
       const pick = (en: string | null, ukv: string | null) => (uk ? ukv || en : en || ukv) || '';
       box.innerHTML = fresh.length ? `<div class="mb-14"><h2 class="t-h3 mb-4">${ct().addedInAdmin}</h2><ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">${fresh.map((e) => `
-        <li class="py-6"><p class="text-[21px] font-[650]">${esc(pick(e.title_en, e.title_uk))}${e.visibility === 'members' ? ` <span class="badge ml-1">${uk ? 'для членів клубу' : 'members only'}</span>` : ''}</p>
+        <li class="py-6"><p class="text-[21px] font-[650]">${esc(pick(e.title_en, e.title_uk))}${e.visibility === 'members' ? ` <span class="badge ml-1">${cpick('members only', 'для членів клубу', 'kun for medlemmer')}</span>` : ''}</p>
         <p class="text-soft">${e.time_unknown ? cfmt(e.starts_at, { weekday: 'long', day: 'numeric', month: 'long' }) : cfmt(e.starts_at, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. ${esc(pick(e.location_en, e.location_uk))}</p>
         ${pick(e.description_en, e.description_uk) ? `<p class="mt-1 max-w-[60ch] text-[15px] text-soft">${esc(pick(e.description_en, e.description_uk))}</p>` : ''}</li>`).join('')}</ul></div>` : '';
     }).catch(() => {});

@@ -1,40 +1,55 @@
-// Двомовність: англійська основна (/), українська під /uk/.
+// Мови: англійська основна (/), українська під /uk/, данська під /da/.
+// Данська: поле da в даних або словник DA (ключ = англійський текст), інакше англійська.
 import { u } from '../lib/url';
+import { daText } from './da';
 
-export type Lang = 'en' | 'uk';
-export const LANGS: Lang[] = ['en', 'uk'];
+export type Lang = 'en' | 'uk' | 'da';
+export const LANGS: Lang[] = ['en', 'uk', 'da'];
 export const DEFAULT_LANG: Lang = 'en';
-export type L = { en: string; uk: string };
+export type L = { en: string; uk: string; da?: string };
 
 /** getStaticPaths для сторінок у src/pages/[...lang]/ */
-export const langPaths = () => [{ params: { lang: undefined } }, { params: { lang: 'uk' } }];
+export const langPaths = () => [{ params: { lang: undefined } }, { params: { lang: 'uk' } }, { params: { lang: 'da' } }];
+/** Префікси мов для getStaticPaths сторінок [slug] */
+export const LANG_PARAMS = [undefined, 'uk', 'da'] as const;
 
-export const langOf = (param?: string): Lang => (param === 'uk' ? 'uk' : 'en');
+export const langOf = (param?: string): Lang => (param === 'uk' ? 'uk' : param === 'da' ? 'da' : 'en');
 
-/** Перекласти двомовне поле */
-export const tr = (lang: Lang, v: L | string | undefined): string => (v == null ? '' : typeof v === 'string' ? v : v[lang] ?? v.en);
+/** Перекласти поле даних */
+export const tr = (lang: Lang, v: L | string | undefined): string =>
+  v == null ? '' : typeof v === 'string' ? (lang === 'da' ? daText(v) : v) : lang === 'da' ? (v.da ?? daText(v.en)) : v[lang] ?? v.en;
+
+/** Рядок інтерфейсу трьома мовами: данська з аргументу da, словника DA або англійська */
+export const pick = (lang: Lang, en: string, uk: string, da?: string): string => (lang === 'uk' ? uk : lang === 'da' ? da ?? daText(en) : en);
+
+/** Список абзаців (LList) потрібною мовою: данська за абзацами через словник */
+export const trList = (lang: Lang, v: { en: string[]; uk: string[]; da?: string[] }): string[] =>
+  lang === 'uk' ? v.uk : lang === 'da' ? v.da ?? v.en.map(daText) : v.en;
 
 /** Посилання з урахуванням мови і BASE_PATH */
-export const lp = (lang: Lang, path = '/') => u(lang === 'uk' ? (path === '/' ? '/uk' : `/uk${path}`) : path);
+export const lp = (lang: Lang, path = '/') => u(lang === 'en' ? path : path === '/' ? `/${lang}` : `/${lang}${path}`);
 
 /** Мова поточної сторінки за URL (для компонентів) */
 export function langFromUrl(url: URL): Lang {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const p = url.pathname.startsWith(base) ? url.pathname.slice(base.length) : url.pathname;
-  return /^\/uk(\/|$)/.test(p) ? 'uk' : 'en';
+  const m = /^\/(uk|da)(\/|$)/.exec(p);
+  return m ? (m[1] as Lang) : 'en';
 }
 
 /** Той самий шлях іншою мовою (для перемикача і hreflang) */
 export function switchPath(pathname: string, to: Lang): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   let p = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
-  p = p.replace(/^\/uk(?=\/|$)/, '') || '/';
+  p = p.replace(/^\/(uk|da)(?=\/|$)/, '') || '/';
   // Службові сторінки існують лише в одній версії: ведемо на головну іншою мовою
   if (/^\/(404|styleguide|og-card)(\/|\.html)?$/.test(p)) p = '/';
+  // Адмінки данською немає: ведемо на головну данської версії
+  if (to === 'da' && /^\/admin(\/|$)/.test(p)) p = '/';
   return lp(to, p);
 }
 
-export const locale = (lang: Lang) => (lang === 'uk' ? 'uk-UA' : 'en-GB');
+export const locale = (lang: Lang) => (lang === 'uk' ? 'uk-UA' : lang === 'da' ? 'da-DK' : 'en-GB');
 
 // ---------------- Словник інтерфейсу ----------------
 const en = {
@@ -129,11 +144,64 @@ const uk: Dict = {
   lang: { switchTo: 'English', short: 'EN', current: 'Українська' },
 };
 
-export const ui: Record<Lang, Dict> = { en, uk };
+const daUi: Dict = {
+  demoBanner: 'Demoversion af hjemmesiden. Indholdet er kun et eksempel.',
+  demoBannerLink: 'Log ind som redaktør',
+  demoBannerTail: 'for at prøve administrationen.',
+  skip: 'Gå til indhold',
+  menu: 'Menu',
+  signIn: 'Log ind',
+  admin: 'Admin',
+  account: 'Min konto',
+  support: 'Donér',
+  join: 'Bliv medlem',
+  nav: { about: 'Om klubben', projects: 'Projekter', news: 'Nyheder', events: 'Arrangementer', gallery: 'Galleri', members: 'Medlemmer', reviews: 'Anmeldelser', contacts: 'Kontakt', brand: 'Brand og medier', privacy: 'Privatliv', lions: 'Om Lions', feedback: 'Feedback om hjemmesiden' },
+  footerClub: 'Klubben',
+  footerJoin: 'Vær med',
+  footerContact: 'Kontakt',
+  footerCalendar: 'Kalender over arrangementer (ICS)',
+  footerFeedback: 'Foreslå en forbedring af hjemmesiden',
+  footerMember: 'Medlem af Lions Clubs International.',
+  footerTm: 'Lions-navne og -emblemer er varemærker tilhørende Lions Clubs International.',
+  demo: 'demo',
+  demoData: 'demodata',
+  demoExample: 'demoeksempel',
+  forMembers: 'kun for medlemmer',
+  done: 'afsluttet',
+  allNews: 'Alle nyheder',
+  allProjects: 'Alle projekter',
+  allEvents: 'Alle arrangementer',
+  allAlbums: 'Alle album',
+  allMembers: 'Alle medlemmer',
+  moreNews: 'Flere nyheder',
+  otherProjects: 'Andre projekter',
+  photos: 'billeder',
+  source: 'Kilde',
+  sourceFb: 'klubbens side på Facebook',
+  sourceLi: 'klubbens side på LinkedIn',
+  supportProject: 'Støt dette projekt',
+  helpProject: 'Vil du hjælpe dette projekt?',
+  comments: {
+    title: 'Kommentarer', empty: 'Ingen kommentarer endnu. Stil det første spørgsmål.', guest: 'Brugere, der er logget ind, kan kommentere.',
+    label: 'Din kommentar', placeholder: 'Hvad vil du spørge om eller tilføje?', submit: 'Send kommentar',
+    pending: 'Kommentaren er sendt. Den vises efter godkendelse.', published: 'Kommentaren er offentliggjort.', moderation: 'afventer godkendelse',
+  },
+  lang: { switchTo: 'Dansk', short: 'DA', current: 'Dansk' },
+};
+
+export const ui: Record<Lang, Dict> = { en, uk, da: daUi };
 export const t = (lang: Lang) => ui[lang];
 
 // Кількість фото: 1 photo / 5 photos; українською «фото» не змінюється
-export const photoCount = (lang: Lang, n: number) => (lang === 'uk' ? `${n} фото` : `${n} ${n === 1 ? 'photo' : 'photos'}`);
+export const photoCount = (lang: Lang, n: number) =>
+  lang === 'uk' ? `${n} фото` : lang === 'da' ? `${n} ${n === 1 ? 'billede' : 'billeder'}` : `${n} ${n === 1 ? 'photo' : 'photos'}`;
+
+/** Назви мов для перемикача (порядок: EN, UA, DA) */
+export const LANG_NAMES: Record<Lang, { short: string; name: string }> = {
+  en: { short: 'EN', name: 'English' },
+  uk: { short: 'UA', name: 'Українська' },
+  da: { short: 'DA', name: 'Dansk' },
+};
 
 // Українська форма множини: 1 член, 2-4 члени, 5+ членів
 export const ukPlural = (n: number, one: string, few: string, many: string) => {

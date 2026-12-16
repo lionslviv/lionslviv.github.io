@@ -3,14 +3,14 @@
 // Емблему не перемальовуємо. На темному фоні (футер) емблему не ставимо:
 // там офіційний білий підпис Lions International окремо, з вільним полем.
 import BrandAsset from './BrandAsset.astro';
-import { langFromUrl, lp } from '../i18n';
+import { langFromUrl, lp, pick } from '../i18n';
 import { club } from '../data/site';
 interface Props { inverse?: boolean }
 const { inverse = false } = Astro.props;
 const lang = langFromUrl(Astro.url);
 ---
-<a href={lp(lang, '/')} class="flex min-w-0 items-center gap-2 leading-none sm:gap-3" aria-label={lang === 'uk' ? `${club.name}, на головну` : `${club.name}, home`}>
-  {!inverse && <BrandAsset name="emblem" alt={lang === 'uk' ? 'Емблема Lions Clubs International' : 'Lions Clubs International emblem'} height={40} class="max-sm:!h-[34px]" />}
+<a href={lp(lang, '/')} class="flex min-w-0 items-center gap-2 leading-none sm:gap-3" aria-label={pick(lang, `${club.name}, home`, `${club.name}, на головну`, `${club.name}, forside`)}>
+  {!inverse && <BrandAsset name="emblem" alt={pick(lang, 'Lions Clubs International emblem', 'Емблема Lions Clubs International', 'Lions Clubs Internationals emblem')} height={40} class="max-sm:!h-[34px]" />}
   <span class="flex flex-col">
     <span class={`text-[11.5px] font-[560] tracking-[0.01em] ${inverse ? 'text-white/70' : 'text-soft'}`}>Lions Club</span>
     <span class={`whitespace-nowrap text-[15px] font-[760] tracking-[-0.02em] min-[400px]:text-[16px] sm:text-[18px] ${inverse ? 'text-white' : ''}`} style="font-stretch:112%">{club.shortName}</span>

@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import ChatWidget from '../components/ChatWidget.astro';
 import { club } from '../data/site';
 import { u } from '../lib/url';
-import { langFromUrl, switchPath, tr } from '../i18n';
+import { langFromUrl, switchPath, tr, pick } from '../i18n';
 import { jsonForScript } from '../lib/safe';
 
 interface Props {
@@ -21,9 +21,10 @@ const lang = langFromUrl(Astro.url);
 const defaults = {
   en: `${club.name}: an English-speaking Lions club in Lviv, Ukraine. Healthcare, humanitarian aid and service to the community.`,
   uk: `${club.name}: англомовний клуб Lions у Львові. Охорона здоров’я, гуманітарна допомога і служіння громаді.`,
+  da: `${club.name}: en engelsktalende Lions-klub i Lviv, Ukraine. Sundhed, humanitær hjælp og tjeneste for lokalsamfundet.`,
 };
 const { title, description = defaults[lang], noindex = false, jsonLd, bare = false } = Astro.props;
-const tagline = { en: 'Lions in the city of the lion', uk: 'Lions у місті лева' };
+const tagline = { en: 'Lions in the city of the lion', uk: 'Lions у місті лева', da: 'Lions i løvens by' };
 // Помічник сайту лише на публічних сторінках (не на вході, в кабінеті й адмінці)
 const showChat = chat.enabled && !bare && !/\/(admin|account|login)\/?$/.test(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${club.name}` : `${club.name}: ${tagline[lang]}`;
@@ -31,6 +32,8 @@ const abs = (p: string) => new URL(p, Astro.site);
 const canonical = abs(Astro.url.pathname);
 const enUrl = abs(switchPath(Astro.url.pathname, 'en'));
 const ukUrl = abs(switchPath(Astro.url.pathname, 'uk'));
+const daUrl = abs(switchPath(Astro.url.pathname, 'da'));
+const ogLocale = { en: 'en_GB', uk: 'uk_UA', da: 'da_DK' } as const;
 const org = {
   '@context': 'https://schema.org',
   '@type': 'NGO',
@@ -38,7 +41,7 @@ const org = {
   url: Astro.site?.toString(),
   email: club.email,
   description: tr(lang, club.about),
-  areaServed: lang === 'uk' ? 'Львів, Україна' : 'Lviv, Ukraine',
+  areaServed: pick(lang, 'Lviv, Ukraine', 'Львів, Україна', 'Lviv, Ukraine'),
   memberOf: { '@type': 'Organization', name: 'Lions Clubs International' },
 };
 ---
@@ -54,6 +57,7 @@ const org = {
       <link rel="canonical" href={canonical} />
       <link rel="alternate" hreflang="en" href={enUrl} />
       <link rel="alternate" hreflang="uk" href={ukUrl} />
+      <link rel="alternate" hreflang="da" href={daUrl} />
       <link rel="alternate" hreflang="x-default" href={enUrl} />
     </>}
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
@@ -63,8 +67,8 @@ const org = {
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={abs(u('/og.png'))} />
-    <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_GB'} />
-    <meta property="og:locale:alternate" content={lang === 'uk' ? 'en_GB' : 'uk_UA'} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {(['en', 'uk', 'da'] as const).filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     <meta name="twitter:card" content="summary_large_image" />
     {noindex && <meta name="robots" content="noindex" />}
     <script type="application/ld+json" set:html={jsonForScript(jsonLd ?? org)} />

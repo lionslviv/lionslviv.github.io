@@ -8,7 +8,7 @@ import { causeIcon } from '../data/brand-assets';
 import type { Post } from '../data/content';
 import { causeLabel } from '../data/site';
 import { dateLong } from '../lib/format';
-import { langFromUrl, t, lp, tr } from '../i18n';
+import { langFromUrl, t, lp, tr, pick, trList } from '../i18n';
 interface Props { post: Post; back: { href: string; label: string }; more: Post[] }
 const { post, back, more } = Astro.props;
 const lang = langFromUrl(Astro.url);
@@ -21,7 +21,7 @@ const viewer = photos.length > 0 && !!post.cover.src;
 // Обкладинка без файлу в переглядач не потрапляє: тоді нумерація з першого фото під текстом
 const first = viewer ? 2 : 1;
 const total = photos.length + first - 1;
-const openLabel = (i: number) => (lang === 'uk' ? `Відкрити фото ${i} з ${total}` : `Open photo ${i} of ${total}`);
+const openLabel = (i: number) => pick(lang, `Open photo ${i} of ${total}`, `Відкрити фото ${i} з ${total}`, `Åbn billede ${i} af ${total}`);
 ---
 <article>
   <header class="wrap-narrow pb-10 pt-[clamp(3rem,7vw,6rem)]">
@@ -49,7 +49,7 @@ const openLabel = (i: number) => (lang === 'uk' ? `Відкрити фото ${i
       <dl class="grid grid-cols-2 gap-6 sm:grid-cols-3">
         {post.stats.map((s) => (
           <div class="border-t-2 border-[var(--color-gold)] pt-4">
-            <dd class="t-num text-[42px] font-[760] leading-none tracking-[-0.035em]" style="font-stretch:116%">{lang === 'uk' ? s.value.replace(',', ' ') : s.value}</dd>
+            <dd class="t-num text-[42px] font-[760] leading-none tracking-[-0.035em]" style="font-stretch:116%">{lang === 'en' ? s.value : lang === 'da' ? s.value.replace(',', '.') : s.value.replace(',', ' ')}</dd>
             <dt class="t-small mt-2">{tr(lang, s.label)}</dt>
           </div>
         ))}
@@ -57,12 +57,12 @@ const openLabel = (i: number) => (lang === 'uk' ? `Відкрити фото ${i
     </div>
   )}
   <div class="wrap-narrow py-12">
-    <PostBody body={post.body[lang]} />
+    <PostBody body={trList(lang, post.body)} />
     {photos.length > 0 && (
       <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3" data-post-photos data-gallery>
         {photos.map((p, i) => (
           <button type="button" class="block w-full overflow-hidden rounded-2xl focus-visible:outline-offset-2" data-index={i + 1} aria-label={openLabel(i + first)}>
-            <Photo art={p} alt={`${title}, ${lang === 'uk' ? 'фото' : 'photo'} ${i + 2}`} ratio="3 / 4" class="transition-transform duration-500 hover:scale-[1.02]" />
+            <Photo art={p} alt={`${title}, ${pick(lang, 'photo', 'фото', 'billede')} ${i + 2}`} ratio="3 / 4" class="transition-transform duration-500 hover:scale-[1.02]" />
           </button>
         ))}
       </div>

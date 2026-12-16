@@ -8,8 +8,9 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Службові сторінки і технічні файли, яких у базі знань не має бути
-const SKIP = /^(uk\/)?(admin|account|login|news\/post|styleguide|og-card|404)(\/|\.html$)|^404\.html$/;
+// Службові сторінки і технічні файли, яких у базі знань не має бути.
+// Данська версія (/da/) теж не потрапляє: помічник працює англійською й українською, а данський текст дублює англійський.
+const SKIP = /^da\/|^(uk\/)?(admin|account|login|news\/post|styleguide|og-card|404)(\/|\.html$)|^404\.html$/;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', laquo: '«', raquo: '»', hellip: '…', mdash: '-', ndash: '-' };
 export const decode = (s) =>

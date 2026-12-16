@@ -2,7 +2,7 @@
 // Плейсхолдер фотографії: детермінована дуотонна композиція в кольорах бренду.
 // Замінюється справжнім <img> з Supabase Storage, коли є фото.
 import type { Art } from '../data/content';
-import { langFromUrl } from '../i18n';
+import { langFromUrl, pick } from '../i18n';
 import { u } from '../lib/url';
 interface Props { art: Art; alt: string; class?: string; ratio?: string; src?: string }
 const { art, alt, class: cls = '', ratio = '4 / 3', src: srcProp } = Astro.props;
@@ -34,7 +34,7 @@ const lights = Array.from({ length: 14 }, (_, i) => ({ x: rnd(i) * 400, y: rnd(i
 ---
 <div class={`ph ${cls}`} style={`aspect-ratio:${ratio}`}>
   {src ? <img src={src} alt={alt} loading="lazy" decoding="async" class="h-full w-full object-cover" /> : (
-  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`${alt} (${lang === 'uk' ? 'плейсхолдер фото' : 'photo placeholder'})`}>
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`${alt} (${pick(lang, 'photo placeholder', 'плейсхолдер фото', 'pladsholder for billede')})`}>
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2={rnd(1) > 0.5 ? 1 : 0.3} y2="1">
         <stop offset="0" stop-color={c2} />

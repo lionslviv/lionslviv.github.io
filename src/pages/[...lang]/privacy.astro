@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { club, chat } from '../../data/site';
-import { langPaths, langOf, t } from '../../i18n';
+import { langPaths, langOf, t, pick } from '../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 ---
 <Base title={T.nav.privacy} description={s('Privacy policy of Lviv International Lions Club.', 'Політика конфіденційності Lviv International Lions Club.')}>
   <PageHead title={s('Privacy policy', 'Політика конфіденційності')} />
@@ -34,6 +34,30 @@ const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
         <p>Фото людей публікуємо зі згоди. Фото дітей публікуємо лише зі згоди батьків або так, щоб обличчя не було видно. Щоб прибрати фото, напишіть на {club.email}.</p>
         <h2>Ваші права</h2>
         <p>Відповідно до Закону України «Про захист персональних даних» (і GDPR для гостей з ЄС) ви можете отримати, виправити або видалити свої дані. Пишіть на <a href={`mailto:${club.email}`}>{club.email}</a>.</p>
+      </div>
+    ) : lang === 'da' ? (
+      <div class="prose-lions">
+        <h2>Hvilke data vi indsamler</h2>
+        <ul>
+          <li>Navn og e-mail fra formularerne til medlemskab, kontakt og anmeldelser samt tekst, navn, e-mail og filer fra formularen med feedback om hjemmesiden, hvis du oplyser dem. Kun hjemmesidens redaktører kan se filerne.</li>
+          <li>Din e-mail og dit navn, når du logger ind med et link via e-mail eller med Google. Fra Google modtager vi kun dit navn, din e-mail og et link til dit profilbillede.</li>
+          <li>Profiler for klubmedlemmer, som medlemmerne selv udfylder og offentliggør.</li>
+        </ul>
+        <h2>Hvorfor</h2>
+        <p>For at kunne svare på din henvendelse, godkende kommentarer og anmeldelser og arrangere klubbens aktiviteter. Vi sælger ikke data og deler dem ikke med tredjeparter til reklameformål.</p>
+        <p>For at beskytte formularerne mod spam tæller vi indsendelser uden login ud fra en hash af IP-adressen. Selve adressen gemmer vi ikke: hashen skifter hver dag, og registreringer, der er ældre end en dag, slettes.</p>
+        <h2>Statistik og cookies</h2>
+        <p>Vi tæller besøg med <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: ingen cookies, ingen gemte IP-adresser og ingen sporing af enkeltpersoner. Vi ser kun totaler: sidevisninger, henvisende sider, land, enhedstype og browser. Derfor er der ikke brug for et cookiebanner. Tjenestesider (login, konto, administration) tælles ikke med.</p>
+        {chat.enabled && <>
+          <h2>AI Leo (hjemmesidens assistent)</h2>
+          <p>Når du stiller AI Leo, hjemmesidens assistent, et spørgsmål, sendes spørgsmålet og de tidligere beskeder i samtalen til Anthropic (Claude API), så der kan laves et svar ud fra indholdet på hjemmesiden. Vi gemmer ikke samtaler: en samtale findes kun i din browser, så længe fanen er åben. For at beskytte tjenesten mod misbrug tæller vi spørgsmål ud fra en hash af IP-adressen, som skifter hver dag og slettes efter to dage. For at se, hvad der mangler på hjemmesiden, tæller vi emnerne for spørgsmål (for eksempel arrangementer eller medlemskab) og om der blev fundet et svar: det er kun daglige totaler uden spørgsmålenes tekst og uden data om dig, og de gemmes i op til to år. Del venligst ikke personoplysninger i chatten. Sådan behandler Anthropic data: <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">anthropic.com/legal/privacy</a>.</p>
+        </>}
+        <h2>Medlemmernes fødselsdage og kontaktoplysninger</h2>
+        <p>Klubmedlemmernes fødselsdage (kun dag og måned, uden år) vises i kalenderen over arrangementer og i kalenderfeedet. Medlemmernes telefonnumre og e-mailadresser er kun synlige for klubmedlemmer, når de er logget ind: adgang gives af klubbens administrator. Skriv til {club.email} for at få en dato eller kontaktoplysninger fjernet.</p>
+        <h2>Billeder</h2>
+        <p>Vi offentliggør billeder af personer med deres samtykke. Billeder af børn offentliggør vi kun med forældrenes samtykke eller uden synlige ansigter. Skriv til {club.email} for at få et billede fjernet.</p>
+        <h2>Dine rettigheder</h2>
+        <p>I henhold til Ukraines lov om beskyttelse af personoplysninger (og GDPR for gæster fra EU) kan du få indsigt i, rette eller slette dine data. Skriv til <a href={`mailto:${club.email}`}>{club.email}</a>.</p>
       </div>
     ) : (
       <div class="prose-lions">

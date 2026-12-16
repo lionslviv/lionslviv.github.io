@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { events, albums, emptyAlbums } from '../../data/live';
-import { langPaths, langOf, lp, tr, t } from '../../i18n';
+import { langPaths, langOf, lp, tr, t, pick } from '../../i18n';
 import { dateLong } from '../../lib/format';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 // Куди можна додати фото: альбоми (також створені в адмінці, поки без фото) і події, що вже відбулися (майбутні з'являться після чергової збірки).
 // Дата в назві потрібна, бо регулярні зустрічі мають однакову назву.
 const now = Date.now();
@@ -75,7 +75,7 @@ const targets = [
 </Base>
 <script>
   import { getProfile, updateProfile, signOut, can, displayName, uploadPhotos } from '../../scripts/api';
-  import { ct, cprefix } from '../../scripts/i18n';
+  import { ct, cprefix, cpick } from '../../scripts/i18n';
   import { safeNext } from '../../lib/safe';
   import { phoneDisplay } from '../../lib/phone';
   async function paint() {
@@ -99,10 +99,9 @@ const targets = [
     const setC = (n: string, v: string) => ((c.elements.namedItem(n) as HTMLInputElement).value = v);
     setC('phone', user.phone ? phoneDisplay(user.phone) : ''); setC('contact_email', user.contact_email ?? user.email ?? ''); setC('telegram', user.telegram ?? ''); setC('linkedin', user.linkedin ?? '');
     (c.elements.namedItem('show_contacts') as HTMLInputElement).checked = !!user.show_contacts;
-    const uk = document.documentElement.lang === 'uk';
     root.querySelector('[data-contacts-link]')!.textContent = user.member_slug
-      ? (uk ? `Прив’язано до профілю на сайті: ${user.member_slug}` : `Linked to the website profile: ${user.member_slug}`)
-      : (uk ? 'Акаунт ще не прив’язано до профілю на сайті. Це робить редактор в адмінці.' : 'Your account is not linked to a website profile yet. An editor does this in the admin panel.');
+      ? cpick(`Linked to the website profile: ${user.member_slug}`, `Прив’язано до профілю на сайті: ${user.member_slug}`, `Knyttet til profilen på hjemmesiden: ${user.member_slug}`)
+      : cpick('Your account is not linked to a website profile yet. An editor does this in the admin panel.', 'Акаунт ще не прив’язано до профілю на сайті. Це робить редактор в адмінці.', 'Din konto er endnu ikke knyttet til en profil på hjemmesiden. Det gør en redaktør i administrationen.');
   }
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-account]');

@@ -3,18 +3,18 @@ import Base from '../../../layouts/Base.astro';
 import { members } from '../../../data/content';
 import { u } from '../../../lib/url';
 import Flag from '../../../components/Flag.astro';
-import { langOf, lp, tr, t } from '../../../i18n';
+import { langOf, lp, tr, t, pick, LANG_PARAMS } from '../../../i18n';
 export function getStaticPaths() {
-  return [undefined, 'uk'].flatMap((lang) => members.filter((m) => m.board || m.real).map((m) => ({ params: { lang, slug: m.slug }, props: { m } })));
+  return LANG_PARAMS.flatMap((lang) => members.filter((m) => m.board || m.real).map((m) => ({ params: { lang, slug: m.slug }, props: { m } })));
 }
 const { m } = Astro.props;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const name = tr(lang, m.name);
 const role = tr(lang, m.role);
 ---
-<Base title={m.real ? `${name}, ${lang === 'uk' ? role.charAt(0).toLowerCase() + role.slice(1) : role}` : role} description={m.bio ? tr(lang, m.bio) : undefined} noindex={!m.real}>
+<Base title={m.real ? `${name}, ${lang === 'en' ? role : role.charAt(0).toLowerCase() + role.slice(1)}` : role} description={m.bio ? tr(lang, m.bio) : undefined} noindex={!m.real}>
   <section class="wrap grid gap-12 pb-24 pt-[clamp(3rem,7vw,6rem)] md:grid-cols-[minmax(0,380px)_1fr]">
     {m.photo ? (
       <div class="aspect-square self-start overflow-hidden rounded-[var(--radius-card)] bg-[var(--bg-alt)]">
@@ -44,31 +44,31 @@ const role = tr(lang, m.role);
 <script>
   import { getProfile, can, memberContacts, esc } from '../../../scripts/api';
   import { phoneDisplay, phoneHref } from '../../../lib/phone';
+  import { cpick } from '../../../scripts/i18n';
   // Контакти показуємо лише члену клубу; база сама перевіряє роль і згоду власника.
   async function paintContacts() {
     const box = document.querySelector<HTMLElement>('[data-contacts]');
     if (!box) return;
-    const uk = document.documentElement.lang === 'uk';
     const note = box.querySelector<HTMLElement>('[data-contacts-note]')!;
     const list = box.querySelector<HTMLElement>('[data-contacts-list]')!;
     const me = await getProfile();
     if (!me) return; // гість: лишається підказка з кнопкою входу
     if (!can.memberArea(me)) {
-      note.textContent = uk ? 'Контакти бачать лише члени клубу. Доступ надає адміністратор клубу.' : 'Contacts are visible to club members only. The club admin grants access.';
+      note.textContent = cpick('Contacts are visible to club members only. The club admin grants access.', 'Контакти бачать лише члени клубу. Доступ надає адміністратор клубу.', 'Kontaktoplysninger er kun synlige for klubmedlemmer. Klubbens administrator giver adgang.');
       return;
     }
     const c = await memberContacts(box.dataset.contacts!);
     const rows: [string, string][] = [];
-    if (c?.phone) rows.push([uk ? 'Телефон' : 'Phone', `<a class="link" href="${esc(phoneHref(c.phone))}">${esc(phoneDisplay(c.phone))}</a>`]);
+    if (c?.phone) rows.push([cpick('Phone', 'Телефон', 'Telefon'), `<a class="link" href="${esc(phoneHref(c.phone))}">${esc(phoneDisplay(c.phone))}</a>`]);
     if (c?.contact_email) rows.push(['Email', `<a class="link" href="mailto:${esc(c.contact_email)}">${esc(c.contact_email)}</a>`]);
     if (c?.telegram) { const u = c.telegram.replace(/^@|^https?:\/\/t\.me\//, ''); rows.push(['Telegram', `<a class="link" href="https://t.me/${encodeURIComponent(u)}" target="_blank" rel="noopener">@${esc(u)}</a>`]); }
-    if (c?.birthday && /^\d\d-\d\d$/.test(c.birthday)) rows.push([uk ? 'День народження' : 'Birthday', esc(new Intl.DateTimeFormat(uk ? 'uk-UA' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2000-${c.birthday}T00:00:00Z`)))]);
-    if (c?.linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(c.linkedin)) rows.push(['LinkedIn', `<a class="link" href="${esc(c.linkedin)}" target="_blank" rel="noopener">${uk ? 'профіль' : 'profile'}</a>`]);
+    if (c?.birthday && /^\d\d-\d\d$/.test(c.birthday)) rows.push([cpick('Birthday', 'День народження', 'Fødselsdag'), esc(new Intl.DateTimeFormat(cpick('en-GB', 'uk-UA', 'da-DK'), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2000-${c.birthday}T00:00:00Z`)))]);
+    if (c?.linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(c.linkedin)) rows.push(['LinkedIn', `<a class="link" href="${esc(c.linkedin)}" target="_blank" rel="noopener">${cpick('profile', 'профіль', 'profil')}</a>`]);
     if (!rows.length) {
-      note.textContent = uk ? 'Учасник ще не відкрив свої контакти для членів клубу.' : 'This member has not shared contacts with club members yet.';
+      note.textContent = cpick('This member has not shared contacts with club members yet.', 'Учасник ще не відкрив свої контакти для членів клубу.', 'Dette medlem har endnu ikke delt sine kontaktoplysninger med klubmedlemmer.');
       return;
     }
-    note.textContent = uk ? 'Контакти для членів клубу' : 'Contacts for club members';
+    note.textContent = cpick('Contacts for club members', 'Контакти для членів клубу', 'Kontaktoplysninger for klubmedlemmer');
     list.innerHTML = rows.map(([k, v]) => `<div class="flex flex-wrap gap-x-3"><dt class="w-32 text-soft">${k}</dt><dd>${v}</dd></div>`).join('');
     list.hidden = false;
   }

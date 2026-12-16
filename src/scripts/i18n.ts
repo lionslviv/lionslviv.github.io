@@ -1,8 +1,12 @@
 // Рядки для клієнтських скриптів. Мова береться з <html lang>.
 import { ukPlural } from '../i18n';
-export type CLang = 'en' | 'uk';
-export const clang = (): CLang => (document.documentElement.lang === 'uk' ? 'uk' : 'en');
-export const cprefix = () => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${clang() === 'uk' ? '/uk' : ''}`;
+export type CLang = 'en' | 'uk' | 'da';
+export const clang = (): CLang => { const l = document.documentElement.lang; return l === 'uk' || l === 'da' ? l : 'en'; };
+export const cprefix = () => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${clang() === 'en' ? '' : `/${clang()}`}`;
+/** Рядок трьома мовами в клієнтських скриптах */
+export const cpick = (en: string, uk: string, da: string) => { const l = clang(); return l === 'uk' ? uk : l === 'da' ? da : en; };
+/** Поле запису з бази потрібною мовою (title_en/title_uk): данської в базі немає, тож англійська */
+export const cfield = (en: string | null | undefined, uk: string | null | undefined) => (clang() === 'uk' ? uk || en : en || uk) || '';
 
 const en = {
   signIn: 'Sign in', admin: 'Admin', account: 'My account',
@@ -163,6 +167,43 @@ const uk: D = {
     },
   },
 };
-export const ct = () => (clang() === 'uk' ? uk : en);
+
+// Данська: усе, що бачать відвідувачі й члени клубу. Адмінка (a) лишається англійською.
+const da: D = {
+  ...en,
+  signIn: 'Log ind', admin: 'Admin', account: 'Min konto',
+  roles: { user: 'Registreret bruger', member: 'Klubmedlem', editor: 'Redaktør', admin: 'Administrator' },
+  commentPending: 'Kommentaren er sendt. Den vises efter godkendelse.', commentPublished: 'Kommentaren er offentliggjort.', moderation: 'afventer godkendelse',
+  fromAdmin: 'ny', notFound: 'Indlægget blev ikke fundet', notFoundText: 'Det er muligvis blevet trukket tilbage.', loading: 'Indlæser…',
+  addedInAdmin: 'Også planlagt',
+  rsvpYes: 'Du deltager. Afmeld', rsvpGo: 'Jeg deltager', rsvpMembers: 'Tilmelding er åben for klubmedlemmer, når de er logget ind.', rsvpSaved: 'Gemt. Tak!',
+  photoOf: (i: number, n: number) => `Billede ${i} af ${n}`,
+  reviewThanks: 'Tak! Din anmeldelse vises efter godkendelse.', reviewInvalid: 'Skriv venligst dit navn og din anmeldelse.',
+  formInvalid: 'Udfyld alle felter, og giv samtykke til behandling af data.', joinSent: 'Anmodningen er sendt. Klubbens sekretær svarer snart.', contactSent: 'Beskeden er sendt. Vi svarer pr. e-mail.',
+  sendError: 'Det lykkedes ikke at sende. Prøv igen, eller skriv til os pr. e-mail.',
+  copied: 'Kopieret', copyFail: 'Kunne ikke kopiere', copy: 'Kopiér', copyText: 'Kopiér tekst',
+  current: 'Logget ind som', signOut: 'Log ud', back: 'Tilbage til siden',
+  linkSent: (e: string) => `Vi har sendt et login-link til ${e}. Åbn det på denne enhed. Linket gælder i en time.`,
+  linkError: 'Linket kunne ikke sendes. Tjek adressen, eller prøv igen om et minut.',
+  googleError: 'Google-login kunne ikke åbnes. Prøv igen, eller brug linket via e-mail.',
+  profileSaved: 'Profilen er gemt.', uploadSent: (n: number) => `${n} ${n === 1 ? 'billede' : 'billeder'} sendt til godkendelse.`, uploading: 'Uploader…', uploadError: 'Upload mislykkedes. Prøv en JPG eller PNG på op til 10 MB.',
+  needMember: 'Du er registreret. Medlemsfunktioner bliver tilgængelige, når en administrator har bekræftet dit medlemskab.',
+  fb: {
+    remove: 'Fjern', invalid: 'Skriv en besked, og giv samtykke til behandling af data. Hvis du vedhæfter filer, skal du også bekræfte, at du har rettighederne til dem.',
+    tooBig: (n: string) => `For stor (over 20 MB): ${n}`, uploading: 'Uploader filer…',
+    thanks: 'Tak! Holdet bag hjemmesiden har modtaget din besked.', thanksReply: 'Tak! Holdet bag hjemmesiden har modtaget din besked og svarer pr. e-mail.',
+  },
+  chat: {
+    thinking: 'Leder efter svaret på hjemmesiden…', you: 'Dig', bot: 'Assistent', empty: 'Skriv først et spørgsmål.',
+    tooLong: (n: number) => `Hold venligst spørgsmålet under ${n} tegn.`,
+    rateIp: 'For mange spørgsmål på kort tid. Prøv igen om et par minutter.',
+    rateDay: 'Assistenten har besvaret mange spørgsmål i dag. Prøv igen i morgen, eller kontakt os direkte.',
+    busy: 'Tjenesten har travlt lige nu. Prøv igen om et minut.',
+    error: 'Der kunne ikke hentes et svar. Prøv igen, eller kontakt os:',
+    contacts: 'Kontakt',
+  },
+  kinds: { partner: 'Partner', beneficiary: 'Modtager af hjælp', volunteer: 'Frivillig', guest: 'Gæst' },
+};
+export const ct = () => { const l = clang(); return l === 'uk' ? uk : l === 'da' ? da : en; };
 export const cfmt = (iso: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) =>
-  new Intl.DateTimeFormat(clang() === 'uk' ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', ...o }).format(new Date(iso));
+  new Intl.DateTimeFormat(clang() === 'uk' ? 'uk-UA' : clang() === 'da' ? 'da-DK' : 'en-GB', { timeZone: 'Europe/Kyiv', ...o }).format(new Date(iso));

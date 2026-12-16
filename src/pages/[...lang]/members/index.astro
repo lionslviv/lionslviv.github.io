@@ -3,11 +3,11 @@ import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
 import MemberCard from '../../../components/MemberCard.astro';
 import { members } from '../../../data/content';
-import { langPaths, langOf, lp, t, ukPlural } from '../../../i18n';
+import { langPaths, langOf, lp, t, ukPlural, pick } from '../../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 // Поки учасників небагато, показуємо всіх разом. Поділ на правління і членів додамо, коли їх стане більше.
 const published = members.filter((m) => m.real);
 const open = members.filter((m) => !m.real);
@@ -25,6 +25,7 @@ const open = members.filter((m) => !m.real);
       <p class="text-soft">{s(
         `${open.length} more club ${open.length === 1 ? 'member has' : 'members have'} not published ${open.length === 1 ? 'a profile' : 'their profiles'} yet.`,
         `Ще ${open.length} ${ukPlural(open.length, 'член', 'члени', 'членів')} клубу поки не ${ukPlural(open.length, 'опублікував профіль', 'опублікували профілі', 'опублікували профілі')}.`,
+        `${open.length} ${open.length === 1 ? 'klubmedlem mere har' : 'klubmedlemmer mere har'} endnu ikke offentliggjort ${open.length === 1 ? 'sin profil' : 'deres profiler'}.`,
       )}</p>
       <ul class="mt-6 flex flex-wrap gap-3">
         {open.map(() => (

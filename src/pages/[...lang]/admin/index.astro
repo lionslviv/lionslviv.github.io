@@ -1,10 +1,11 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { langPaths, langOf, lp, t } from '../../../i18n';
-export const getStaticPaths = langPaths;
+import { langPaths, langOf, lp, t, pick } from '../../../i18n';
+// Адмінка англійською й українською; з данської версії сайту посилання ведуть в англійську
+export const getStaticPaths = () => langPaths().filter((p) => p.params.lang !== 'da');
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
-const s = (en: string, uk: string) => (lang === 'uk' ? uk : en);
+const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const tabs = [
   ['overview', s('Overview', 'Огляд')],
   ['posts', T.nav.news],
