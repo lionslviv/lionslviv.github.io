@@ -257,6 +257,15 @@ function regularMeetings(from: string, until: string): Event[] {
   return out;
 }
 
+// Зустріч 17.12.2026 перенесено з готелю Leopolis до Львівської політехніки (повідомив Віктор 16.12.2026)
+const meeting20261217: Partial<Event> = {
+  location: { en: 'Lviv Polytechnic National University, Zachariewicz Hall, main building, 12 Stepana Bandery St, Lviv', uk: 'Національний університет «Львівська політехніка», зала Захарієвича, головний корпус, вул. Степана Бандери, 12, Львів' },
+  description: {
+    en: 'This club meeting takes place at Lviv Polytechnic National University in Zachariewicz Hall, not at Hotel Leopolis. It opens with a welcome speech by Nataliya Shakhovska, Rector of Lviv Polytechnic. Club President Lars Vestbjerg will then look back at what we achieved this year and share our plans for next year. Guests interested in joining are welcome: write to us for the details.',
+    uk: 'Цього разу зустріч клубу відбудеться не в готелі Leopolis, а в Національному університеті «Львівська політехніка», у залі Захарієвича. Відкриє зустріч вітальним словом ректорка Політехніки Наталія Шаховська. Потім президент клубу Lars Vestbjerg підсумує, що ми зробили цього року, і розповість про плани на наступний. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.',
+  },
+};
+
 export const events: Event[] = [
   // Реальний розклад клубу (підтвердив клуб 26.11.2026). Час і місце, де невідомі, уточнюються.
   { slug: 'druha-zustrich', title: { en: 'Second club meeting', uk: 'Друга зустріч клубу' }, start: '2026-11-19T18:00:00+02:00', end: '2026-11-19T21:00:00+02:00', location: leopolis, visibility: 'public', kind: 'meeting', description: { en: 'Our second meeting, with special guest Lion Serhii Denisenko from Lions Club Kyiv Ecology: the structure, history and projects of Lions Clubs International, new members and collaboration between Lions clubs.', uk: 'Друга зустріч клубу з особливим гостем Lion Сергієм Денисенком з Lions Club Kyiv Ecology: структура, історія і проєкти Lions Clubs International, нові члени клубу та співпраця між Lions клубами.' }, timeUnknown: true },
@@ -264,7 +273,7 @@ export const events: Event[] = [
   { slug: 'tretia-zustrich', title: { en: 'Third club meeting', uk: 'Третя зустріч клубу' }, start: '2026-12-03T18:00:00+02:00', end: '2026-12-03T21:00:00+02:00', location: leopolis, visibility: 'public', kind: 'meeting', description: { en: 'Our next club meeting with talks by Club President Lars Vestbjerg and Vice President Oleksiy Druhov. Guests interested in joining are welcome: write to us for the details.', uk: 'Наступна зустріч клубу, на якій виступлять президент клубу Lars Vestbjerg і віцепрезидент Олексій Другов. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' }, timeUnknown: true },
   { slug: 'novorichna-zustrich-2026', title: { en: 'New Year club gathering', uk: 'Новорічна зустріч клубу' }, start: '2026-12-12T18:00:00+02:00', end: '2026-12-12T22:00:00+02:00', location: leopolis, visibility: 'public', kind: 'gala', description: { en: 'A festive New Year gathering of club members to celebrate the start of our journey together.', uk: 'Святкова новорічна зустріч членів клубу, щоб разом відзначити початок нашого шляху.' }, timeUnknown: true },
   // 31.12.2026 зустрічі немає (переддень Нового року)
-  ...regularMeetings('2026-12-17', '2027-06-30').filter((e) => e.slug !== 'zustrich-2026-12-31'),
+  ...regularMeetings('2026-12-17', '2027-06-30').filter((e) => e.slug !== 'zustrich-2026-12-31').map((e) => (e.slug === 'zustrich-2026-12-17' ? { ...e, ...meeting20261217 } : e)),
 ];
 
 export const kindLabel: Record<Event['kind'], L> = {
