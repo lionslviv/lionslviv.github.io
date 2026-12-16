@@ -10,6 +10,7 @@ import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
 import { buildAlbums } from '../src/lib/albums.ts';
 import { birthdaysBetween, birthdayIn, addMonths } from '../src/lib/birthdays.ts';
 import { members } from '../src/data/content.ts';
+import * as joinNotify from '../supabase/functions/join-notify/lib.ts';
 import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock, splitStats, pageSection, TOPICS } from '../supabase/functions/chat/lib.ts';
 
 const O = 'https://lionslviv.github.io';
@@ -427,4 +428,57 @@ test('ICS: щорічна подія на весь день', () => {
   assert.match(ev, /DTSTART;VALUE=DATE:20240229\r\n/);
   assert.match(ev, /DTEND;VALUE=DATE:20240301\r\n/);
   assert.match(ev, /RRULE:FREQ=YEARLY/);
+});
+
+// ---------- join-notify: лист про заявку на вступ ----------
+const JN_ENV = { WEBHOOK_SECRET: 's3cret-value', RESEND_API_KEY: 're_test', JOIN_NOTIFY_TO: 'lars@example.com', JOIN_NOTIFY_FROM: 'Club <noreply@example.org>' };
+const jnReq = (body, secret = 's3cret-value') => new Request('https://x/functions/v1/join-notify', { method: 'POST', headers: { 'x-webhook-secret': secret, 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const jnPayload = (rec) => ({ type: 'INSERT', table: 'contact_requests', schema: 'public', record: { id: '1', kind: 'join', name: 'Anna', email: 'anna@example.com', message: 'Hello', created_at: '2026-12-16T10:00:00Z', ...rec } });
+function jnDeps(env = JN_ENV, status = 200) {
+  const calls = [];
+  return { calls, deps: { env: (k) => env[k], fetch: async (url, init) => { calls.push({ url: String(url), init }); return new Response('{}', { status }); }, log: () => {} } };
+}
+
+test('join-notify: без правильного секрету 401 і листа немає', async () => {
+  const { calls, deps } = jnDeps();
+  assert.equal((await joinNotify.handle(jnReq(jnPayload({}), 'wrong'), deps)).status, 401);
+  assert.equal((await joinNotify.handle(jnReq(jnPayload({}), ''), jnDeps({ ...JN_ENV, WEBHOOK_SECRET: '' }).deps)).status, 401);
+  assert.equal(calls.length, 0);
+});
+
+test('join-notify: заявка на вступ іде листом на адресу з секрету, відповідь заявнику', async () => {
+  const { calls, deps } = jnDeps();
+  const res = await joinNotify.handle(jnReq(jnPayload({})), deps);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.resend.com/emails');
+  assert.equal(calls[0].init.headers.authorization, 'Bearer re_test');
+  const m = JSON.parse(calls[0].init.body);
+  assert.deepEqual(m.to, ['lars@example.com']);
+  assert.equal(m.reply_to, 'anna@example.com');
+  assert.match(m.subject, /Anna/);
+  assert.match(m.text, /Hello/);
+});
+
+test('join-notify: звичайне повідомлення (contact) не надсилається', async () => {
+  const { calls, deps } = jnDeps();
+  const res = await joinNotify.handle(jnReq(jnPayload({ kind: 'contact' })), deps);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 0);
+});
+
+test('join-notify: HTML екранується, тема в один рядок, погана адреса не стає reply_to', () => {
+  const m = joinNotify.buildEmail({ kind: 'join', name: 'Eve\r\nBcc: x@y.z <b>', email: 'bad address', message: '<script>alert(1)</script>' }, { from: 'f@x.org', to: ['t@x.org'], siteUrl: 'https://s.org/' });
+  assert.ok(!/[\r\n]/.test(m.subject));
+  assert.ok(!m.html.includes('<script>'));
+  assert.ok(!m.html.includes('<b>Eve'));
+  assert.equal(m.reply_to, undefined);
+});
+
+test('join-notify: без налаштувань 500, помилка Resend 502, не той payload 400', async () => {
+  assert.equal((await joinNotify.handle(jnReq(jnPayload({})), jnDeps({ ...JN_ENV, JOIN_NOTIFY_TO: '' }).deps)).status, 500);
+  assert.equal((await joinNotify.handle(jnReq(jnPayload({})), jnDeps(JN_ENV, 422).deps)).status, 502);
+  assert.equal((await joinNotify.handle(jnReq({ type: 'DELETE', table: 'contact_requests', record: null }), jnDeps().deps)).status, 400);
+  assert.equal((await joinNotify.handle(jnReq('not json'), jnDeps().deps)).status, 400);
+  assert.deepEqual(joinNotify.recipients('a@b.co, bad, c@d.org'), ['a@b.co', 'c@d.org']);
 });
