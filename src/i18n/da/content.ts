@@ -78,7 +78,7 @@ export const content: Record<string, string> = {
   "## Why it matters": "## Hvorfor det er vigtigt",
   "A stove means more than warmth. It gives people a way to heat their space and prepare a hot meal when electricity or central heating is unavailable. This project will help soldiers and vulnerable households get through the cold winter months.": "En ovn betyder mere end varme. Den giver mennesker mulighed for at varme deres rum op og lave et varmt måltid, når der ikke er strøm eller centralvarme. Projektet hjælper soldater og sårbare husstande gennem de kolde vintermåneder.",
   "## Support needed": "## Der er brug for støtte",
-  "100 stoves and their distribution.": "100 ovne og uddelingen af dem.",
+  "250 stoves and their distribution.": "250 ovne og uddelingen af dem.",
   "Medical care in war-affected areas": "Lægehjælp i krigsramte områder",
   "Bring essential medical services closer to communities affected by the war.": "Bringe basale lægetjenester tættere på lokalsamfund, der er ramt af krigen.",
   "Lions Help Centre in Lviv": "Lions’ hjælpecenter i Lviv",
