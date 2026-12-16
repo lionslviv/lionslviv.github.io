@@ -140,6 +140,15 @@ body {
 .badge-gold { background: var(--color-gold-soft); color: #6b5300; }
 .badge-blue { background: color-mix(in srgb, var(--color-lions) 12%, transparent); color: var(--accent); }
 
+/* Прапор країни біля імені: висота трохи менша за висоту великих літер, вирівняно по тексту */
+.flag {
+  display: inline-block; flex: none; width: auto; height: .72em; aspect-ratio: 4 / 3;
+  margin-left: .4em; vertical-align: .02em; border-radius: 2px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg, #000) 14%, transparent);
+}
+/* У великому заголовку профілю прапор лишається акуратною позначкою, а не другим акцентом */
+h1 .flag { height: .38em; margin-left: .35em; vertical-align: .32em; }
+
 /* ---------------- Форми ---------------- */
 .field { display: grid; gap: .4rem; }
 .field label { font-size: 15px; font-weight: 580; }

@@ -295,7 +295,9 @@ export const albums: Album[] = [
 ];
 
 // birthday: 'MM-DD' без року; публічно в календарі подій і в ICS-фіді (рішення Віктора 05.12.2026).
-export type Member = { slug: string; name: L; role: L; since: number; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string; birthday?: string };
+// Країна походження для прапора біля імені; якщо не вказано, Україна.
+export type Country = 'UA' | 'DK';
+export type Member = { slug: string; name: L; role: L; since: number; country?: Country; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string; birthday?: string };
 
 
 // Реальні профілі: відкриті професійні дані з Facebook (26.11.2026), фото надав клуб.
@@ -312,6 +314,7 @@ export const members: Member[] = [
       en: 'Danish entrepreneur based in Lviv, working in Ukraine since 2003. Founder and President of the Danish Business Association since 2010, connecting Danish companies with business opportunities in Ukraine. Established the European Business Association’s presence in western Ukraine and chaired its regional board, including in 2005-2009. For 22 years (2003-2025) General Manager of Sika Footwear in Ukraine, a Danish-owned manufacturer of safety and occupational footwear. Worked for about eight years as an investment adviser to the Danish Investment Fund, supporting Danish investment in Ukraine. Since 2023 co-owner of Service Ukraine, a company set up to help Ukraine during the war, which supports the Ministry of Health and the army. Has held advisory board roles at companies investing in Ukraine.',
       uk: 'Данський підприємець, який живе у Львові і працює в Україні з 2003 року. Засновник і президент Danish Business Association з 2010 року: допомагає данським компаніям знаходити бізнес-можливості в Україні. Започаткував представництво European Business Association на заході України і очолював його регіональне правління, зокрема у 2005-2009 роках. 22 роки (2003-2025) був генеральним директором Sika Footwear в Україні, данського виробника захисного і професійного взуття. Близько восьми років працював інвестиційним радником Danish Investment Fund і підтримував данські інвестиції в Україні. З 2023 року співвласник компанії Service Ukraine, створеної, щоб допомагати Україні під час війни: вона підтримує Міністерство охорони здоров’я та армію. Входив до консультативних рад компаній, що інвестують в Україну.',
     },
+    country: 'DK',
     board: true, real: true, photo: '/members/lars-vestbjerg.jpg', birthday: '01-31',
   },
   {
@@ -363,6 +366,7 @@ export const members: Member[] = [
       en: 'Charter member of the club. Danish entrepreneur, CEO of MatchOffice.com, which he co-founded in 2004, and of Lokalebasen.dk. Holds an MSc in Finance and Accounting from Copenhagen Business School. Moved to Lviv in 2018, co-founded the Ukrainian-Danish Center for Scientific and Technological Cooperation at Tech StartUp School and mentors young entrepreneurs. Since 2022 he has devoted about half of his time to humanitarian and support projects for Ukraine.',
       uk: 'Член-засновник клубу. Данський підприємець, CEO MatchOffice.com, яку співзаснував у 2004 році, і Lokalebasen.dk. Магістр фінансів і обліку Copenhagen Business School. У 2018 році переїхав до Львова, співзаснував Українсько-данський центр науково-технічного співробітництва при Tech StartUp School і менторить молодих підприємців. З 2022 року приділяє близько половини свого часу гуманітарним проєктам і підтримці України.',
     },
+    country: 'DK',
     board: false, real: true, photo: '/members/jakob-dalhoff.jpg', birthday: '05-01',
   },
   {

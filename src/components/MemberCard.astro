@@ -1,6 +1,7 @@
 ---
 import type { Member } from '../data/content';
 import { u } from '../lib/url';
+import Flag from './Flag.astro';
 import { lp, tr, langFromUrl } from '../i18n';
 interface Props { m: Member }
 const { m } = Astro.props;
@@ -19,7 +20,7 @@ const lang = langFromUrl(Astro.url);
     )}
     {m.real ? (
       <>
-        <p class="mt-4 text-[19px] font-[650] leading-tight group-hover:text-[var(--accent)]">{tr(lang, m.name)}</p>
+        <p class="mt-4 text-[19px] font-[650] leading-tight group-hover:text-[var(--accent)]"><Flag name={tr(lang, m.name)} country={m.country ?? 'UA'} /></p>
         <p class="mt-1 text-[15px] font-[600] text-accent">{tr(lang, m.role)}</p>
         <p class="t-small mt-1">{tr(lang, m.field)}</p>
       </>
