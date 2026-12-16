@@ -528,14 +528,14 @@ export const members: Member[] = [
     name: { en: 'Jason Hishmeh', uk: 'Jason Hishmeh' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з інтерв'ю TechBullion (techbullion.com)
-    field: { en: 'Varyence', uk: 'Varyence' },
+    // Біо 16.12.2026 з інтерв'ю TechBullion і Techronicler; фото з профілю на connectively.us
+    field: { en: 'Varyence, Equet', uk: 'Varyence, Equet' },
     bio: {
-      en: 'Partner and CTO of Varyence, a software company that helps non-technical founders launch and scale SaaS products and has most of its team in Lviv. Has more than 20 years of experience leading technology teams, application development, cybersecurity and cloud infrastructure. Originally from New York, he spends much of his time at the company’s Lviv office.',
-      uk: 'Партнер і CTO компанії Varyence, яка допомагає нетехнічним засновникам запускати й масштабувати SaaS-продукти і більшість команди якої працює у Львові. Має понад 20 років досвіду керування технологічними командами, розробки застосунків, кібербезпеки і хмарної інфраструктури. Родом із Нью-Йорка, значну частину часу проводить у львівському офісі компанії.',
+      en: 'Co-founder, partner and CTO of Varyence and Equet. Varyence is a software company that helps non-technical founders launch and scale SaaS products and has most of its team in Lviv. Has more than 20 years of experience leading technology teams, application development, cybersecurity and cloud infrastructure. Originally from New York, he spends much of his time at the company’s Lviv office.',
+      uk: 'Співзасновник, партнер і CTO компаній Varyence та Equet. Varyence допомагає нетехнічним засновникам запускати й масштабувати SaaS-продукти, більшість її команди працює у Львові. Має понад 20 років досвіду керування технологічними командами, розробки застосунків, кібербезпеки і хмарної інфраструктури. Родом із Нью-Йорка, значну частину часу проводить у львівському офісі компанії.',
     },
     country: 'US',
-    board: false, real: true, birthday: '05-31',
+    board: false, real: true, photo: '/members/jason-hishmeh.jpg', birthday: '05-31',
   },
   {
     slug: 'maksym-ivanyshyn',
@@ -562,6 +562,12 @@ export const members: Member[] = [
     name: { en: 'Pavlo Fishchuk', uk: 'Павло Фіщук' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 16.12.2026 з реєстру YouControl (керівник ХК «Укрбуд-1»; збігається з поштою office.ukrbud)
+    field: { en: 'Ukrbud-1', uk: '«Укрбуд-1»' },
+    bio: {
+      en: 'Director of the Ukrbud-1 holding company in the Lviv region.',
+      uk: 'Директор холдингової компанії «Укрбуд-1» на Львівщині.',
+    },
     board: false, real: true, birthday: '09-07',
   },
   {
@@ -569,6 +575,12 @@ export const members: Member[] = [
     name: { en: 'Vira Druhova', uk: 'Віра Другова' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 16.12.2026 зі статей у Banks and Bank Systems (businessperspectives.org) і Bezpieczny Bank (ojs.bfg.pl, пошта збігається)
+    field: { en: 'Banking and finance research', uk: 'Дослідження банківської справи і фінансів' },
+    bio: {
+      en: 'Researcher in banking and finance. Co-author of studies of the Ukrainian banking system published in Banks and Bank Systems and the Polish journal Bezpieczny Bank, including joint work with Polish colleagues.',
+      uk: 'Досліджує банківську справу і фінанси. Співавторка праць про банківську систему України, опублікованих у журналах Banks and Bank Systems і польському Bezpieczny Bank, зокрема спільних із польськими колегами.',
+    },
     board: false, real: true, birthday: '09-08',
   },
   {
