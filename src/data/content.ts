@@ -357,6 +357,19 @@ export const members: Member[] = [
     board: false, real: true, photo: '/members/jakob-dalhoff.jpg', birthday: '05-01',
   },
   {
+    slug: 'nataliya-shakhovska',
+    name: { en: 'Nataliya Shakhovska', uk: 'Наталія Шаховська' },
+    role: { en: 'Club member', uk: 'Член клубу' },
+    since: 2026,
+    // Біо 16.12.2026 з відкритих джерел (lpnu.ua, forbes.ua, dou.ua) на прохання Віктора; фото ще чекаємо
+    field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
+    bio: {
+      en: 'Rector of Lviv Polytechnic National University since 2025, the first woman to lead the university. Doctor of Technical Sciences, Professor and Corresponding Member of the National Academy of Sciences of Ukraine. Has worked at Lviv Polytechnic since 2001 and founded its Department of Artificial Intelligence Systems. Author of more than 350 scientific and teaching works on artificial intelligence and computer science, and named among the world’s top 2% most-cited scientists. Co-founder of the NGO Tech StartUp School.',
+      uk: 'Ректорка Національного університету «Львівська політехніка» з 2025 року, перша жінка на цій посаді. Докторка технічних наук, професорка, членкиня-кореспондентка Національної академії наук України. Працює в Політехніці з 2001 року, заснувала кафедру систем штучного інтелекту. Авторка понад 350 наукових і навчально-методичних праць зі штучного інтелекту та комп’ютерних наук, входить до 2% найцитованіших науковців світу. Співзасновниця ГО «Tech StartUp School».',
+    },
+    board: false, real: true,
+  },
+  {
     slug: 'oleh-duma',
     name: { en: 'Oleh Duma', uk: 'Олег Дума' },
     role: { en: 'Club member', uk: 'Член клубу' },
