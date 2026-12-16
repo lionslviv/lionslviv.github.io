@@ -473,7 +473,8 @@ export const members: Member[] = [
       en: 'Co-owner of TEC3.',
       uk: 'Співвласник компанії TEC3.',
     },
-    board: false, real: true, birthday: '09-17',
+    // Фото надав Віктор 16.12.2026
+    board: false, real: true, photo: '/members/vasyl-mikula.jpg', birthday: '09-17',
   },
   {
     slug: 'olena-makarenko',
@@ -498,7 +499,8 @@ export const members: Member[] = [
       en: 'Director of Partnerships and Growth at AVR Development, working on projects for the reconstruction and development of Ukraine. Has 20 years of experience in senior roles in investment banking, project management, finance and communications.',
       uk: 'Директорка з партнерств і розвитку в AVR Development, працює над проєктами відбудови і розвитку України. Має 20 років досвіду на керівних посадах в інвестиційному банкінгу, управлінні проєктами, фінансах і комунікаціях.',
     },
-    board: false, real: true, birthday: '06-01',
+    // Фото надав Віктор 16.12.2026
+    board: false, real: true, photo: '/members/olha-syvak.jpg', birthday: '06-01',
   },
   {
     slug: 'orest-vachkov',
