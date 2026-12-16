@@ -370,7 +370,7 @@ export const members: Member[] = [
     name: { en: 'Nataliya Shakhovska', uk: 'Наталія Шаховська' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з відкритих джерел (lpnu.ua, forbes.ua, dou.ua) на прохання Віктора; фото з forbes.ua
+    // Біо 16.12.2026 з відкритих джерел (lpnu.ua, forbes.ua, dou.ua) на прохання Віктора; фото з forbes.ua (Forbes University 2026)
     field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
     bio: {
       en: 'Rector of Lviv Polytechnic National University since 2025, the first woman to lead the university. Doctor of Technical Sciences, Professor and Corresponding Member of the National Academy of Sciences of Ukraine. Has worked at Lviv Polytechnic since 2001 and founded its Department of Artificial Intelligence Systems. Author of more than 350 scientific and teaching works on artificial intelligence and computer science, and named among the world’s top 2% most-cited scientists. Co-founder of the NGO Tech StartUp School.',
