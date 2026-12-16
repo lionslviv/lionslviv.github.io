@@ -93,13 +93,27 @@ export const projectIdeas: { title: L; text: L }[] = [
 
 export const news: Post[] = [
   {
-    // Новина з допису клубу в LinkedIn (ID 7534590609895006209) про третю зустріч 03.12.2026; фото додаються через адмінку
+    // Новина з допису клубу в LinkedIn (ID 7534590609895006209) про третю зустріч 03.12.2026; 13 фото з допису завантажено через адмінку 16.12.2026
     slug: 'tretia-zustrich-klubu',
     type: 'news',
     title: { en: 'Our third club meeting: new members and a new website', uk: 'Третя зустріч клубу: нові члени і новий сайт' },
     excerpt: { en: 'On 3 December we welcomed new members, presented the club’s new website and discussed our humanitarian projects, including 250 stoves for the military and civilians.', uk: '3 грудня ми привітали нових членів, презентували новий сайт клубу й обговорили гуманітарні проєкти, зокрема 250 печей для військових і цивільних.' },
     date: '2026-12-03',
-    cover: { seed: 'third-meeting', motif: 'event' },
+    cover: { seed: 'third-meeting', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/2fd0309d-33ad-440a-8994-ca9e2a66d73c.jpg', w: 900, h: 1600 },
+    photos: [
+      { seed: 'third-meeting-2', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/12c40171-1b3f-46de-94ab-423c9ee305ee.jpg', w: 1280, h: 960 },
+      { seed: 'third-meeting-3', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/24f09251-36cf-4846-8634-d3edd48347ec.jpg', w: 1280, h: 960 },
+      { seed: 'third-meeting-4', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/4ddd06b1-bdf4-4c24-b4e4-e8653c3b10b7.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-5', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/766f0134-1e3f-46ed-ab85-5ebcdc76af77.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-6', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/e25ddb82-327c-4e74-8d7c-e1052afe3d53.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-7', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/e4511ba9-797c-4eb9-96e5-a9ce040465ea.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-8', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/645ecae7-7457-426b-b6d8-8fc68ce13ff0.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-9', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/c89660b3-12a4-4313-9af3-ab7680ed8c85.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-10', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/5b015bc7-e3c6-46fa-8d57-75be6e8c4bba.jpg', w: 480, h: 853 },
+      { seed: 'third-meeting-11', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/11155407-6580-405a-85ae-051f6f539415.jpg', w: 800, h: 1066 },
+      { seed: 'third-meeting-12', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/70416759-ebf8-4587-bb7d-e8e619d7694f.jpg', w: 1280, h: 960 },
+      { seed: 'third-meeting-13', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/b055c8f6-b0c0-48aa-86f5-6379b70eae45.jpg', w: 480, h: 853 },
+    ],
     tags: ['club'],
     source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
     body: {
