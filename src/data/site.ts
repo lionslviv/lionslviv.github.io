@@ -23,7 +23,6 @@ export const club = {
   } as L,
   email: 'lv@dba-Ukraine.com',
   phone: '+380 67 674 6866',
-  phoneDisplay: '067 674 6866',
   meetingPlace: { en: 'Hotel Leopolis, 16 Teatralna St, Lviv', uk: 'Готель Leopolis, вул. Театральна, 16, Львів' } as L,
   meetingRule: { en: 'Meetings in English, schedule in Events', uk: 'Зустрічі англійською, розклад публікуємо в «Подіях»' } as L,
   social: [

@@ -10,6 +10,7 @@ import { parseAnswer, safeHref } from '../src/lib/chat-format.ts';
 import { buildAlbums } from '../src/lib/albums.ts';
 import { birthdaysBetween, birthdayIn, addMonths } from '../src/lib/birthdays.ts';
 import { members } from '../src/data/content.ts';
+import { phoneDisplay, phoneHref } from '../src/lib/phone.ts';
 import * as joinNotify from '../supabase/functions/join-notify/lib.ts';
 import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock, splitStats, pageSection, TOPICS } from '../supabase/functions/chat/lib.ts';
 
@@ -481,4 +482,14 @@ test('join-notify: без налаштувань 500, помилка Resend 502,
   assert.equal((await joinNotify.handle(jnReq({ type: 'DELETE', table: 'contact_requests', record: null }), jnDeps().deps)).status, 400);
   assert.equal((await joinNotify.handle(jnReq('not json'), jnDeps().deps)).status, 400);
   assert.deepEqual(joinNotify.recipients('a@b.co, bad, c@d.org'), ['a@b.co', 'c@d.org']);
+});
+
+test('phoneDisplay: український номер завжди у форматі +380 XX XXX XXXX', () => {
+  for (const raw of ['+380968350489', '+380 (63) 216 26 12', '+38 067 945 4004', '067 674 6866', '0676746866', '380676746866', '80676746866', ' +38(067)-674-68-66 ']) {
+    assert.match(phoneDisplay(raw), /^\+380 \d{2} \d{3} \d{4}$/, raw);
+  }
+  assert.equal(phoneDisplay('067 674 6866'), '+380 67 674 6866');
+  assert.equal(phoneHref('067 674 6866'), 'tel:+380676746866');
+  assert.equal(phoneDisplay('+45 12 34 56 78'), '+45 12 34 56 78');
+  assert.equal(phoneHref('+45 12 34 56 78'), 'tel:+4512345678');
 });

@@ -77,6 +77,7 @@ const targets = [
   import { getProfile, updateProfile, signOut, can, displayName, uploadPhotos } from '../../scripts/api';
   import { ct, cprefix } from '../../scripts/i18n';
   import { safeNext } from '../../lib/safe';
+  import { phoneDisplay } from '../../lib/phone';
   async function paint() {
     const root = document.querySelector<HTMLElement>('[data-account]');
     if (!root) return;
@@ -96,7 +97,7 @@ const targets = [
     (f.elements.namedItem('is_public') as HTMLInputElement).checked = !!user.is_public;
     const c = root.querySelector<HTMLFormElement>('[data-contacts]')!;
     const setC = (n: string, v: string) => ((c.elements.namedItem(n) as HTMLInputElement).value = v);
-    setC('phone', user.phone ?? ''); setC('contact_email', user.contact_email ?? user.email ?? ''); setC('telegram', user.telegram ?? ''); setC('linkedin', user.linkedin ?? '');
+    setC('phone', user.phone ? phoneDisplay(user.phone) : ''); setC('contact_email', user.contact_email ?? user.email ?? ''); setC('telegram', user.telegram ?? ''); setC('linkedin', user.linkedin ?? '');
     (c.elements.namedItem('show_contacts') as HTMLInputElement).checked = !!user.show_contacts;
     const uk = document.documentElement.lang === 'uk';
     root.querySelector('[data-contacts-link]')!.textContent = user.member_slug
@@ -131,7 +132,8 @@ const targets = [
       const d = new FormData(c); const st = root.querySelector('[data-contacts-saved]')!;
       const val = (n: string) => String(d.get(n) ?? '').trim() || null;
       try {
-        await updateProfile({ phone: val('phone'), contact_email: val('contact_email'), telegram: val('telegram'), linkedin: val('linkedin'), show_contacts: d.get('show_contacts') === 'on' });
+        const phone = val('phone');
+        await updateProfile({ phone: phone && phoneDisplay(phone), contact_email: val('contact_email'), telegram: val('telegram'), linkedin: val('linkedin'), show_contacts: d.get('show_contacts') === 'on' });
         st.textContent = ct().profileSaved;
       } catch (err) { st.textContent = `${ct().a.error}: ${(err as Error).message}`; }
     };

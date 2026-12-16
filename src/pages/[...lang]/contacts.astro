@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import RequestForm from '../../components/RequestForm.astro';
 import { club } from '../../data/site';
+import { phoneDisplay, phoneHref } from '../../lib/phone';
 import { members } from '../../data/content';
 import { langPaths, langOf, lp, tr, t } from '../../i18n';
 export const getStaticPaths = langPaths;
@@ -17,7 +18,7 @@ const leader = members.find((m) => m.real && m.board);
     <dl class="grid content-start gap-7 text-[19px]">
       {leader && <div><dt class="t-small">{s('Contact person', 'Контактна особа')}</dt><dd><a class="link" href={lp(lang, `/members/${leader.slug}`)}>{tr(lang, leader.name)}</a>, {lang === 'uk' ? tr(lang, leader.role).toLowerCase() : tr(lang, leader.role)}</dd></div>}
       <div><dt class="t-small">Email</dt><dd><a class="link" href={`mailto:${club.email}`}>{club.email}</a></dd></div>
-      <div><dt class="t-small">{s('Phone', 'Телефон')}</dt><dd><a class="link" href={`tel:${club.phone.replace(/\s/g, '')}`}>{club.phoneDisplay}</a></dd></div>
+      <div><dt class="t-small">{s('Phone', 'Телефон')}</dt><dd><a class="link" href={phoneHref(club.phone)}>{phoneDisplay(club.phone)}</a></dd></div>
       <div><dt class="t-small">{s('Club meetings', 'Зустрічі клубу')}</dt><dd>{tr(lang, club.meetingRule)}</dd><dd class="text-soft">{tr(lang, club.meetingPlace)}</dd></div>
       <div><dt class="t-small">{s('Organisation', 'Організація')}</dt><dd>{tr(lang, club.district)}</dd><dd><a class="link text-[15px]" href={lp(lang, '/lions')}>{s('Lions in Ukraine', 'Lions в Україні')}</a></dd></div>
       <div><dt class="t-small">Facebook</dt><dd><a class="link" href={club.social[0].href} target="_blank" rel="noopener">{club.facebookName}</a></dd></div>

@@ -43,6 +43,7 @@ const role = tr(lang, m.role);
 
 <script>
   import { getProfile, can, memberContacts, esc } from '../../../scripts/api';
+  import { phoneDisplay, phoneHref } from '../../../lib/phone';
   // Контакти показуємо лише члену клубу; база сама перевіряє роль і згоду власника.
   async function paintContacts() {
     const box = document.querySelector<HTMLElement>('[data-contacts]');
@@ -58,7 +59,7 @@ const role = tr(lang, m.role);
     }
     const c = await memberContacts(box.dataset.contacts!);
     const rows: [string, string][] = [];
-    if (c?.phone) rows.push([uk ? 'Телефон' : 'Phone', `<a class="link" href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>`]);
+    if (c?.phone) rows.push([uk ? 'Телефон' : 'Phone', `<a class="link" href="${esc(phoneHref(c.phone))}">${esc(phoneDisplay(c.phone))}</a>`]);
     if (c?.contact_email) rows.push(['Email', `<a class="link" href="mailto:${esc(c.contact_email)}">${esc(c.contact_email)}</a>`]);
     if (c?.telegram) { const u = c.telegram.replace(/^@|^https?:\/\/t\.me\//, ''); rows.push(['Telegram', `<a class="link" href="https://t.me/${encodeURIComponent(u)}" target="_blank" rel="noopener">@${esc(u)}</a>`]); }
     if (c?.birthday && /^\d\d-\d\d$/.test(c.birthday)) rows.push([uk ? 'День народження' : 'Birthday', esc(new Intl.DateTimeFormat(uk ? 'uk-UA' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2000-${c.birthday}T00:00:00Z`)))]);
