@@ -56,7 +56,7 @@ export const projects: Post[] = [
     title: { en: 'Stoves for winter: warmth, hot food, dignity', uk: 'Печі на зиму: тепло, гаряча їжа, гідність' },
     excerpt: { en: 'Practical heating and cooking stoves for soldiers and families in need as temperatures drop.', uk: 'Практичні печі для обігріву і приготування їжі для військових і родин, які потребують допомоги, коли надворі холоднішає.' },
     date: '2026-12-05',
-    cover: { seed: 'winter-stoves', motif: 'care', src: '/projects/winter-stoves/01.jpg', w: 1600, h: 1211 },
+    cover: { seed: 'winter-stoves', motif: 'care', src: '/projects/winter-stoves/cover.jpg', w: 1200, h: 800 },
     photos: [{ seed: 'winter-stoves-2', motif: 'care', src: '/projects/winter-stoves/02.jpg', w: 1200, h: 1602 }, { seed: 'winter-stoves-3', motif: 'care', src: '/projects/winter-stoves/03.jpg', w: 1200, h: 1600 }],
     tags: ['humanitarian'],
     status: 'active',
