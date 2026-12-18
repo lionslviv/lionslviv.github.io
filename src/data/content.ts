@@ -387,7 +387,7 @@ export const albums: Album[] = [
 // birthday: 'MM-DD' без року; публічно в календарі подій і в ICS-фіді (рішення Віктора 05.12.2026).
 // Країна походження для прапора біля імені; якщо не вказано, Україна.
 export type Country = 'UA' | 'DK' | 'PL' | 'US';
-export type Member = { slug: string; name: L; role: L; since: number; country?: Country; field?: L; bio?: L; board: boolean; real?: boolean; photo?: string; birthday?: string };
+export type Member = { slug: string; name: L; role: L; since: number; country?: Country; field?: L; bio?: L; bioLinks?: { text: string; href: string }[]; board: boolean; real?: boolean; photo?: string; birthday?: string };
 
 
 // Реальні профілі: відкриті професійні дані з Facebook (26.11.2026), фото надав клуб.
@@ -456,6 +456,8 @@ export const members: Member[] = [
       en: 'Charter member of the club. Danish entrepreneur, CEO of MatchOffice.com, which he co-founded in 2004, and of Lokalebasen.dk. Holds an MSc in Finance and Accounting from Copenhagen Business School. Moved to Lviv in 2018, co-founded the Ukrainian-Danish Center for Scientific and Technological Cooperation at Tech StartUp School and mentors young entrepreneurs. Since 2022 he has devoted about half of his time to humanitarian and support projects for Ukraine.',
       uk: 'Член-засновник клубу. Данський підприємець, CEO MatchOffice.com, яку співзаснував у 2004 році, і Lokalebasen.dk. Магістр фінансів і обліку Copenhagen Business School. У 2018 році переїхав до Львова, співзаснував Українсько-данський центр науково-технічного співробітництва при Tech StartUp School і менторить молодих підприємців. З 2022 року приділяє близько половини свого часу гуманітарним проєктам і підтримці України.',
     },
+    // 18.12.2026: Якоб попросив зробити назву компанії посиланням
+    bioLinks: [{ text: 'MatchOffice.com', href: 'https://www.matchoffice.com/' }],
     country: 'DK',
     board: false, real: true, photo: '/members/jakob-dalhoff.jpg', birthday: '05-01',
   },

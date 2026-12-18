@@ -524,3 +524,13 @@ test('withSlash: сторінки зі скісною рискою, файли �
   assert.equal(withSlash('/events.ics'), '/events.ics');
   assert.equal(withSlash('/news/post?slug=x'), '/news/post/?slug=x');
 });
+
+import { bioParts } from '../src/lib/bio-links.ts';
+test('bioParts: фрази з bioLinks стають посиланнями, лише https', () => {
+  assert.deepEqual(bioParts('CEO of MatchOffice.com and X', [{ text: 'MatchOffice.com', href: 'https://www.matchoffice.com/' }]),
+    [{ text: 'CEO of ' }, { text: 'MatchOffice.com', href: 'https://www.matchoffice.com/' }, { text: ' and X' }]);
+  assert.deepEqual(bioParts('a b', [{ text: 'b', href: 'javascript:alert(1)' }]), [{ text: 'a b' }]);
+  assert.deepEqual(bioParts('plain'), [{ text: 'plain' }]);
+  const j = members.find((m) => m.slug === 'jakob-dalhoff');
+  assert.ok(j.bioLinks.every((l) => j.bio.en.includes(l.text) && j.bio.uk.includes(l.text)));
+});
