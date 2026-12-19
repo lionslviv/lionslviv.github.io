@@ -648,6 +648,7 @@ export const members: Member[] = [
       en: 'Academic, technology entrepreneur and software development professional based in Poland. Associate Professor in the Department of Banking at Wrocław University of Economics and Business, where he has worked since 1997, and co-founder and CEO of SophScope Ltd., a company specialising in SAP development and mobile applications. His academic interests are banking information systems, information security and risk management.',
       uk: 'Науковець, технологічний підприємець і фахівець з розробки програмного забезпечення з Польщі. Доцент кафедри банківської справи Вроцлавського економічного університету, де працює з 1997 року, співзасновник і CEO компанії SophScope Ltd., яка спеціалізується на розробці для SAP і мобільних застосунках. Наукові інтереси: банківські інформаційні системи, інформаційна безпека та управління ризиками.',
     },
+    country: 'PL',
     board: false, real: true, photo: '/members/dariusz-wawrzyniak.jpg', birthday: '11-02',
   },
   {
