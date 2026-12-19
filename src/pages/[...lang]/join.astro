@@ -10,7 +10,7 @@ const lang = langOf(Astro.params.lang);
 const T = t(lang);
 const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const now = new Date(); // час збірки; сайт перезбирається за розкладом
-const openNight = events.filter((e) => e.kind === 'meeting' && e.visibility === 'public' && !e.demo && new Date(e.start) > now).sort((a, b) => a.start.localeCompare(b.start))[0];
+const openNight = events.filter((e) => e.kind === 'meeting' && e.visibility === 'public' && new Date(e.start) > now).sort((a, b) => a.start.localeCompare(b.start))[0];
 // Без крапки в кінці («2026 р.»), щоб після дати не було двох крапок
 const when = (iso: string, unknown?: boolean) => (unknown ? dateLong(iso, lang) : `${dateLong(iso, lang)}, ${time(iso, lang)}`).replace(/\.$/, '');
 const steps = [

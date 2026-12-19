@@ -43,7 +43,7 @@ export function switchPath(pathname: string, to: Lang): string {
   let p = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
   p = p.replace(/^\/(uk|da)(?=\/|$)/, '') || '/';
   // Службові сторінки існують лише в одній версії: ведемо на головну іншою мовою
-  if (/^\/(404|styleguide|og-card)(\/|\.html)?$/.test(p)) p = '/';
+  if (/^\/(404|og-card)(\/|\.html)?$/.test(p)) p = '/';
   // Адмінки данською немає: ведемо на головну данської версії
   if (to === 'da' && /^\/admin(\/|$)/.test(p)) p = '/';
   return lp(to, p);
@@ -53,9 +53,6 @@ export const locale = (lang: Lang) => (lang === 'uk' ? 'uk-UA' : lang === 'da' ?
 
 // ---------------- Словник інтерфейсу ----------------
 const en = {
-  demoBanner: 'Demo version of the site. Content is illustrative.',
-  demoBannerLink: 'Sign in as an editor',
-  demoBannerTail: 'to try the admin panel.',
   skip: 'Skip to content',
   menu: 'Menu',
   signIn: 'Sign in',
@@ -71,9 +68,6 @@ const en = {
   footerFeedback: 'Suggest a website improvement',
   footerMember: 'Member of Lions Clubs International.',
   footerTm: 'Lions names and emblems are trademarks of Lions Clubs International.',
-  demo: 'demo',
-  demoData: 'demo data',
-  demoExample: 'demo example',
   forMembers: 'members only',
   done: 'completed',
   allNews: 'All news',
@@ -100,9 +94,6 @@ const en = {
 type Dict = typeof en;
 
 const uk: Dict = {
-  demoBanner: 'Демо-версія сайту. Контент умовний.',
-  demoBannerLink: 'Увійти як редактор',
-  demoBannerTail: 'щоб спробувати адмінку.',
   skip: 'Перейти до змісту',
   menu: 'Меню',
   signIn: 'Увійти',
@@ -118,9 +109,6 @@ const uk: Dict = {
   footerFeedback: 'Запропонувати зміни до сайту',
   footerMember: 'Член Lions Clubs International.',
   footerTm: 'Назви та емблеми Lions є торговельними марками Lions Clubs International.',
-  demo: 'демо',
-  demoData: 'демо-дані',
-  demoExample: 'демо-приклад',
   forMembers: 'для членів клубу',
   done: 'завершено',
   allNews: 'Усі новини',
@@ -145,9 +133,6 @@ const uk: Dict = {
 };
 
 const daUi: Dict = {
-  demoBanner: 'Demoversion af hjemmesiden. Indholdet er kun et eksempel.',
-  demoBannerLink: 'Log ind som redaktør',
-  demoBannerTail: 'for at prøve administrationen.',
   skip: 'Gå til indhold',
   menu: 'Menu',
   signIn: 'Log ind',
@@ -163,9 +148,6 @@ const daUi: Dict = {
   footerFeedback: 'Foreslå en forbedring af hjemmesiden',
   footerMember: 'Medlem af Lions Clubs International.',
   footerTm: 'Lions-navne og -emblemer er varemærker tilhørende Lions Clubs International.',
-  demo: 'demo',
-  demoData: 'demodata',
-  demoExample: 'demoeksempel',
   forMembers: 'kun for medlemmer',
   done: 'afsluttet',
   allNews: 'Alle nyheder',

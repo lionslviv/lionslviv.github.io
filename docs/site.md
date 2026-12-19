@@ -22,13 +22,13 @@
 | Події | `/events`, `/events/<slug>` | Список, календар, підписка, RSVP, дні народження | Supabase `events` + `members` |
 | Галерея | `/gallery`, `/gallery/<slug>` | Альбоми за подіями і проєктами, обкладинка, підписи до фото | статичні фото + Supabase `albums`, `photos` |
 | Учасники | `/members`, `/members/<slug>` | Профілі, контакти лише для членів | `content.ts` + Supabase |
-| Відгуки | `/reviews` | Схвалені відгуки і форма | Supabase `reviews` |
+| Відгуки | `/reviews` | Схвалені відгуки і форма; з 19.12.2026 прихована (`showReviews = false` у `site.ts`: немає в меню і карті сайту, noindex) | Supabase `reviews` |
 | Підтримати | `/support` | Monobank-банка, картка, QR | `site.ts` (`club.donate`) |
 | Приєднатися, Контакти | `/join`, `/contacts` | Як долучитись, форма заявки | Supabase `contact_requests` |
 | Побажання до сайту | `/feedback` (посилання у футері з `?page=` поточної сторінки) | Ідеї, помилки, фото й матеріали для розміщення; файли після входу | Supabase `site_feedback`, бакет `feedback-files` |
 | Бренд, Конфіденційність | `/brand`, `/privacy` | Матеріали бренду, політика даних | статичні |
 | Вхід, кабінет, адмінка | `/login`, `/account`, `/admin` | Закрита частина (noindex) | Supabase |
-| Службові | `/events.ics`, `/uk/events.ics`, `/sitemap.xml`, `/robots.txt`, `/styleguide` | Календарний фід, SEO, перевірка дизайну | генеруються |
+| Службові | `/events.ics`, `/uk/events.ics`, `/sitemap.xml`, `/robots.txt` | Календарний фід, SEO | генеруються |
 
 ## 3. Ролі і доступ
 

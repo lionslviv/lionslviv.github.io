@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = 'dist';
-const SKIP = /^(admin|styleguide|og-card|404)/;
+const SKIP = /^(admin|og-card|404)/;
 // Імена, назви і технічні рядки, які не перекладаються
 const KEEP = /^(Lions|Lviv International Lions Club|Lions Clubs International|LinkedIn|Facebook|Instagram|Telegram|Email|E-mail|Google|GoatCounter|Claude|Anthropic|AI Leo|ICS|EN|UA|DA|English|Українська|Dansk|Leopolis|Menu|Admin|demo|Partner|[A-Z]{2,6}|[\d\s.,:+/–-]+)$/;
 

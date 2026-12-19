@@ -1,6 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { nav, DEMO } from '../data/site';
+import { nav } from '../data/site';
 import { isActive } from '../lib/url';
 import { langFromUrl, t, lp, pick, switchPath, LANGS, LANG_NAMES } from '../i18n';
 const path = Astro.url.pathname;
@@ -10,14 +10,6 @@ const T = t(lang);
 const others = LANGS.filter((l) => l !== lang).map((l) => ({ code: l, href: switchPath(path, l), ...LANG_NAMES[l] }));
 const switchLabel = (name: string) => pick(lang, `Switch to ${name}`, `Перейти: ${name}`, `Skift til ${name}`);
 ---
-{DEMO && (
-  <div class="bg-[var(--color-gold-soft)] text-[#5c4700] dark:bg-[#2a2200] dark:text-[#f3d97a]">
-    <p class="wrap py-2 text-center text-[13.5px] font-[520]">
-      {T.demoBanner}{' '}
-      <a href={lp(lang, '/login')} class="underline underline-offset-2">{T.demoBannerLink}</a> {T.demoBannerTail}
-    </p>
-  </div>
-)}
 <header class="site-header" transition:persist={`site-header-${lang}`}>
   <a href="#main" class="sr-only-focusable absolute left-3 top-3 z-50 rounded-lg bg-white px-3 py-2 text-black">{T.skip}</a>
   <div class="wrap flex h-[60px] items-center justify-between gap-2 sm:gap-6">
@@ -91,7 +83,7 @@ const switchLabel = (name: string) => pick(lang, `Switch to ${name}`, `Пере�
     const cur = document.documentElement.lang;
     let p = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname;
     p = p.replace(/^\/(uk|da)(?=\/|$)/, '') || '/';
-    if (/^\/(404|styleguide|og-card)(\/|\.html)?$/.test(p) || document.title.startsWith('Page not found')) p = '/';
+    if (/^\/(404|og-card)(\/|\.html)?$/.test(p) || document.title.startsWith('Page not found')) p = '/';
     document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
       const to = a.dataset.langSwitch === 'uk' || a.dataset.langSwitch === 'da' ? `/${a.dataset.langSwitch}` : '';
       const q = to === '/da' && /^\/admin(\/|$)/.test(p) ? '/' : p; // адмінки данською немає

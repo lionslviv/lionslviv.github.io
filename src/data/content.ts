@@ -1,4 +1,4 @@
-// Контент сайту двома мовами (en основна, uk). Поле demo: true = умовний приклад.
+// Контент сайту двома мовами (en основна, uk; данська через словник src/i18n/da/).
 // Реальні дані позначені коментарями з джерелом.
 import type { L } from '../i18n';
 
@@ -20,7 +20,6 @@ export type Post = {
   body: LList; // абзаци; "## " = підзаголовок, "> " = цитата
   stats?: { value: string; label: L }[];
   status?: 'active' | 'done';
-  demo?: boolean;
   source?: string;
 };
 
@@ -304,7 +303,6 @@ export type Event = {
   kind: 'meeting' | 'service' | 'gala';
   description: L;
   timeUnknown?: boolean;
-  demo?: boolean;
   // Регулярна зустріч із розкладу в коді: показується завжди, навіть коли події беруться з бази
   regular?: boolean;
 };
@@ -312,7 +310,7 @@ export type Event = {
 // Усі зустрічі клубу відбуваються в готелі Leopolis
 export const leopolis: L = { en: 'Hotel Leopolis, 16 Teatralna St, Lviv', uk: 'Готель Leopolis, вул. Театральна, 16, Львів' };
 
-// Регулярні зустрічі: перший і третій четвер кожного місяця до кінця червня 2027
+// Регулярні зустрічі: перший і третій четвер кожного місяця о 18:30 (час підтвердив Віктор 19.12.2026) до кінця червня 2027
 // (17.12.2026, 7.01, 21.01, 4.02, 18.02, 4.03, 18.03.2027, ...; повідомив Віктор 16.12.2026).
 // Перші три зустрічі описані нижче окремо, тут наступні.
 const kyivOffset = (d: Date) => {
@@ -335,13 +333,12 @@ function regularMeetings(from: string, until: string): Event[] {
     out.push({
       slug: `zustrich-${day}`,
       title: { en: 'Club meeting', uk: 'Зустріч клубу' },
-      start: `${day}T18:00:00${off}`,
-      end: `${day}T21:00:00${off}`,
+      start: `${day}T18:30:00${off}`,
+      end: `${day}T21:30:00${off}`,
       location: leopolis,
       visibility: 'public',
       kind: 'meeting',
-      description: { en: 'Regular club meeting, held on the first and third Thursday of each month. Guests interested in joining are welcome: write to us for the details.', uk: 'Регулярна зустріч клубу, яка відбувається в перший і третій четвер кожного місяця. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' },
-      timeUnknown: true,
+      description: { en: 'Regular club meeting at 18:30, held on the first and third Thursday of each month. Guests interested in joining are welcome: write to us for the details.', uk: 'Регулярна зустріч клубу о 18:30, яка відбувається в перший і третій четвер кожного місяця. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' },
       regular: true,
     });
   }
@@ -378,7 +375,16 @@ export type Album = { slug: string; title: L; date: string; eventSlug?: string; 
 const real = (dir: string, files: [string, number, number][]): Art[] =>
   files.map(([f, w, h]) => ({ seed: `${dir}-${f}`, motif: 'event', src: `/gallery/${dir}/${f}`, w, h }));
 
+// Альбом з фото новини (обкладинка + фото під текстом), щоб ті самі фото були і в галереї
+const fromNews = (slug: string): Art[] => {
+  const n = news.find((x) => x.slug === slug);
+  return n ? [n.cover, ...(n.photos ?? [])].filter((x) => x.src) : [];
+};
+
 export const albums: Album[] = [
+  // 19.12.2026 (рішення Віктора): фото третьої зустрічі і новорічної зустрічі з новин клубу (дописи LinkedIn)
+  { slug: 'novorichna-zustrich-2026', title: { en: 'New Year club gathering', uk: 'Новорічна зустріч клубу' }, date: '2026-12-12', eventSlug: 'novorichna-zustrich-2026', photos: fromNews('rizdviana-vechirka-klubu') },
+  { slug: 'tretia-zustrich', title: { en: 'Third club meeting', uk: 'Третя зустріч клубу' }, date: '2026-12-03', eventSlug: 'tretia-zustrich', photos: fromNews('tretia-zustrich-klubu') },
   // Реальні альбоми: фото надав клуб (метадані й геолокацію прибрано)
   { slug: 'druha-zustrich', title: { en: 'Second club meeting', uk: 'Друга зустріч клубу' }, date: '2026-11-19', eventSlug: 'druha-zustrich', photos: real('druha-zustrich', [['01.jpg', 1600, 900], ['02.jpg', 1200, 1600], ['03.jpg', 900, 1600], ['04.jpg', 1200, 1600], ['05.jpg', 1200, 1600]]) },
   { slug: 'persha-zustrich', title: { en: 'First club meeting', uk: 'Перша зустріч клубу' }, date: '2026-11-05', eventSlug: 'persha-zustrich', photos: real('persha-zustrich', [['01.jpg', 1600, 1200], ['02.jpg', 1600, 1200], ['03.jpg', 900, 1600], ['04.jpg', 900, 1600], ['05.jpg', 900, 1600], ['06.jpg', 900, 1600]]) },

@@ -2,12 +2,13 @@ import type { APIRoute } from 'astro';
 import { projects, members } from '../data/content';
 import { news, events, albums } from '../data/live';
 import { withSlash } from '../lib/seo';
+import { showReviews } from '../data/site';
 
 // Карта сайту для всіх мов з hreflang-альтернативами (EN основна, UK під /uk, DA під /da).
 export const GET: APIRoute = ({ site }) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const paths = [
-    '/', '/about', '/projects', '/news', '/events', '/gallery', '/members', '/support', '/join', '/reviews', '/contacts', '/privacy', '/brand', '/lions', '/feedback',
+    '/', '/about', '/projects', '/news', '/events', '/gallery', '/members', '/support', '/join', ...(showReviews ? ['/reviews'] : []), '/contacts', '/privacy', '/brand', '/lions', '/feedback',
     ...projects.map((p) => `/projects/${p.slug}`),
     ...news.map((p) => `/news/${p.slug}`),
     ...events.filter((e) => e.visibility === 'public').map((e) => `/events/${e.slug}`),

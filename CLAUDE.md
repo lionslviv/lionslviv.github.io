@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Сайт Lviv International Lions Club (робоча назва для демонстрації, може змінитися; запис LCI погоджується з Lions International; District 134 розформовано в березні 2026). Другий Lions club у Львові: ніколи не позиціонуй його як єдиний чи головний.
+Сайт Lviv International Lions Club (запис LCI погоджується з Lions International; District 134 розформовано в березні 2026). Другий Lions club у Львові: ніколи не позиціонуй його як єдиний чи головний.
 Повне ТЗ: документ «ТЗ: сайт Lviv International Lions Club» (розділ 0: стан реалізації і план). Документація: `docs/site.md` (технічна), `docs/editor-guide.md` (для редакторів). Оновлюй їх разом зі змінами функціоналу.
 
 ## Стан
@@ -55,7 +55,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - UA: звертання на «ви» в інтерфейсі, узгодження числівників (`ukPlural`: 1 член, 2-4 члени, 5+ членів), апостроф ’, лапки «», без русизмів і активних дієприкметників на -уч/-юч, без конструкції «X це Y» (замість тире пиши «X є Y» або перебудуй речення).
   - Без подвійних крапок після «р.», пробілів перед розділовими знаками і повторів на кшталт «з Lions International ... Lions International».
   - `npm run test:ui` перевіряє типові огріхи автоматично (тест «без типових граматичних огріхів»).
-- Не вигадувати факти, імена, цифри, партнерів. Демо-контент позначати.
+- Не вигадувати факти, імена, цифри, партнерів. Демо-режиму і тестового контенту на сайті немає (прибрано 19.12.2026), не додавати.
 - Усі внутрішні посилання через `u()` з `src/lib/url.ts` (підтримка BASE_PATH для GitHub Pages).
 - CSP: `scripts/csp.mjs` після збірки додає `<meta http-equiv="Content-Security-Policy">` у кожну сторінку (вбудовані скрипти за хешем, без `'unsafe-inline'`). Нові атрибути `on*=` у розмітці і `javascript:` посилання не працюватимуть; новий зовнішній скрипт чи API додавати в `policy()`. Smoke-тест ловить порушення CSP у консолі.
 - Дату створення і автора записів задає база (тригери `stamp_created_at`, `set_comment_author`, `set_audit_actor`): ліміти рахуються за `created_at`, тож нова таблиця з лімітом теж має отримати тригер `a_stamp_created_at`. Значення з jsonb (наприклад, `site_feedback.files`) перед виводом приводити до типів (`feedbackFiles` у `src/lib/safe.ts`).

@@ -1,15 +1,12 @@
-// Глобальні налаштування сайту. DEMO = true вмикає банер "демо-версія"
-// і позначки біля умовного контенту. Вимкнути перед релізом.
+// Глобальні налаштування сайту.
 import type { L, Lang } from '../i18n';
 import { tr } from '../i18n';
-export const DEMO = false;
 
 // Реальні дані: сторінка клубу у Facebook (перевірено 26.11.2026)
 // https://www.facebook.com/people/Lviv-International-Lions-Club/61595416070045/
 export const club = {
   name: 'Lviv International Lions Club',
-  // Назва для демонстрації членам клубу; остаточну погоджуємо після обговорення
-  // і з Lions International. Змінюється тут: name, shortName, heroWord.
+  // Назва клубу на сайті. Змінюється тут: name, shortName, heroWord.
   // З березня 2026 District 134 (Україна) розформовано: клуби України підтримує Lions International напряму.
   shortName: 'Lviv International',
   heroWord: 'Lviv', // велике слово в hero між шарами силуету міста (було: 'Leopolis')
@@ -61,13 +58,18 @@ export const nav = [
   { href: '/members', key: 'members' },
 ] as const;
 
-export const navSecondary = [
+// Сторінку «Відгуки» приховано, доки немає жодного схваленого відгуку (рішення Віктора 19.12.2026):
+// її немає в меню і в карті сайту, вона закрита від пошуковиків, але працює за прямою адресою,
+// а модерація відгуків в адмінці лишається. Щоб показати сторінку, постав showReviews = true.
+export const showReviews = false;
+
+export const navSecondary = ([
   { href: '/reviews', key: 'reviews' },
   { href: '/join', key: 'join' },
   { href: '/contacts', key: 'contacts' },
   { href: '/brand', key: 'brand' },
   { href: '/privacy', key: 'privacy' },
-] as const;
+] as const).filter((n) => showReviews || n.key !== 'reviews');
 
 // Вісім глобальних напрямів служіння Lions International (lionsclubs.org, Our global causes, перевірено 27.11.2026).
 export const causes: { key: string; label: L; text: L }[] = [

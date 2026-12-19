@@ -111,7 +111,6 @@ import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
                   <p class="flex flex-wrap items-center gap-2">
                     <span class="text-[21px] font-[650] tracking-[-0.015em] group-hover:text-[var(--accent)]">{tr(lang, e.title)}</span>
                     {e.visibility === 'members' && <span class="badge">{T.forMembers}</span>}
-                    {e.demo && <span class="badge badge-gold">{T.demo}</span>}
                   </p>
                   <p class="text-soft">{when(e)}. {tr(lang, e.location)}</p>
                   <p class="hidden max-w-[60ch] pt-1 text-[15px] text-soft md:block">{tr(lang, e.description)}</p>

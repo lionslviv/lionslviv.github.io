@@ -28,7 +28,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, st
     <div class="wrap grid gap-10 pb-16 pt-[clamp(3rem,7vw,6rem)] md:grid-cols-[1.5fr_1fr] md:items-end">
       <div>
         <a href={lp(lang, '/events')} class="text-[15px] font-[560] text-white/70 hover:text-white">{T.allEvents}</a>
-        {(e.visibility === 'members' || e.demo) && <p class="mt-6 flex gap-2">{e.visibility === 'members' && <span class="badge">{T.forMembers}</span>}{e.demo && <span class="badge badge-gold">{T.demoExample}</span>}</p>}
+        {e.visibility === 'members' && <p class="mt-6 flex gap-2"><span class="badge">{T.forMembers}</span></p>}
         <h1 class="t-h1 mt-5">{title}</h1>
         <p class="mt-5 max-w-[46ch] text-[19px] text-white/75">{description}</p>
       </div>

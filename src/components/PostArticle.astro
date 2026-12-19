@@ -30,7 +30,6 @@ const openLabel = (i: number) => pick(lang, `Open photo ${i} of ${total}`, `Ві
       <time class="t-small" datetime={post.date}>{dateLong(post.date, lang)}</time>
       {post.tags.filter((g) => g !== 'club' && g !== 'event').map((g) => <span class="badge badge-blue">{causeIcon[g] && <BrandAsset name={causeIcon[g]} alt="" height={18} />}{causeLabel(g, lang)}</span>)}
       {post.status === 'done' && <span class="badge">{T.done}</span>}
-      {post.demo && <span class="badge badge-gold">{T.demoExample}</span>}
     </div>
     <h1 class="t-h1 mt-4" transition:name={`title-${post.slug}`}>{title}</h1>
     <p class="t-lead mt-5">{tr(lang, post.excerpt)}</p>
