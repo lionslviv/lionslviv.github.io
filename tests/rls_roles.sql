@@ -16,6 +16,7 @@ delete from public.site_feedback where message like 'RLS TEST%';
 do $$ begin delete from public.chat_usage where ip_hash = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'; exception when undefined_table then null; end $$;
 do $$ begin delete from public.form_usage where form = 'rls-test' or ip_hash in (public.form_ip_hash('203.0.113.9'), public.form_ip_hash('203.0.113.10')); exception when undefined_table or undefined_function then null; end $$;
 do $$ begin delete from public.member_directory where slug like 'rls-test%'; exception when undefined_table then null; end $$;
+do $$ begin delete from public.member_bios where slug like 'rls-test%'; exception when undefined_table then null; end $$;
 delete from auth.users where email like 'rls-test-%@example.test';
 
 begin;
@@ -314,6 +315,60 @@ begin
 end $$;
 reset role;
 
+-- ========== детальні біографії лише для членів (member_bios) ==========
+-- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a4","role":"authenticated"}', true);
+do $$
+begin
+  begin insert into public.member_bios (slug, bio_en, bio_uk) values ('rls-test-bio', 'RLS TEST bio', 'RLS TEST біо'); perform set_config('t.admin_manages_bios', 'PASS', false);
+  exception when others then perform set_config('t.admin_manages_bios', 'FAIL: ' || sqlerrm, false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare v text; n int;
+begin
+  select bio_en into v from public.member_bios where slug = 'rls-test-bio';
+  perform set_config('t.member_reads_bio', case when v = 'RLS TEST bio' then 'PASS' else 'FAIL: ' || coalesce(v, 'null') end, false);
+  begin insert into public.member_bios (slug, bio_en) values ('rls-test-bio-m', 'x'); perform set_config('t.member_cannot_write_bio', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.member_cannot_write_bio', 'PASS', false); end;
+  update public.member_bios set bio_en = 'hacked' where slug = 'rls-test-bio';
+  get diagnostics n = row_count;
+  perform set_config('t.member_cannot_update_bio', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}', true);
+do $$
+begin
+  begin insert into public.member_bios (slug, bio_en) values ('rls-test-bio-e', 'x'); perform set_config('t.editor_cannot_write_bio', 'FAIL: inserted', false);
+  exception when others then perform set_config('t.editor_cannot_write_bio', 'PASS', false); end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a5","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.member_bios; perform set_config('t.user_cannot_read_bios', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+end $$;
+reset role;
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+declare n int;
+begin
+  begin select count(*) into n from public.member_bios; perform set_config('t.anon_cannot_read_bios', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
+  exception when others then perform set_config('t.anon_cannot_read_bios', 'PASS', false); end;
+end $$;
+reset role;
+
 -- ========== побажання до сайту (site_feedback) ==========
 -- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
 set local role anon;
@@ -548,6 +603,7 @@ delete from public.site_feedback where message like 'RLS TEST%';
 do $$ begin delete from public.chat_usage where ip_hash = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'; exception when undefined_table then null; end $$;
 do $$ begin delete from public.form_usage where form = 'rls-test' or ip_hash in (public.form_ip_hash('203.0.113.9'), public.form_ip_hash('203.0.113.10')); exception when undefined_table or undefined_function then null; end $$;
 do $$ begin delete from public.member_directory where slug like 'rls-test%'; exception when undefined_table then null; end $$;
+do $$ begin delete from public.member_bios where slug like 'rls-test%'; exception when undefined_table then null; end $$;
 delete from auth.users where email like 'rls-test-%@example.test';
 with r as (select name as test, current_setting('t.' || name, true) as result
 from unnest(array[
@@ -574,7 +630,8 @@ from unnest(array[
   'service_chat_stat_counts', 'chat_stat_unknown_topic_is_other', 'anon_cannot_call_chat_stat', 'anon_cannot_read_chat_topics',
   'member_cannot_call_chat_stat', 'member_cannot_read_chat_topics', 'member_cannot_write_chat_topics', 'editor_reads_chat_topics', 'editor_cannot_change_chat_topics',
   'admin_manages_directory', 'directory_birthday_format', 'editor_cannot_read_directory', 'editor_cannot_write_directory', 'member_cannot_read_directory',
-  'member_sees_directory_contacts', 'member_sees_birthdays', 'user_cannot_see_directory', 'anon_cannot_read_directory', 'anon_cannot_see_birthdays', 'anon_cannot_see_directory_contacts'
+  'member_sees_directory_contacts', 'member_sees_birthdays', 'user_cannot_see_directory', 'anon_cannot_read_directory', 'anon_cannot_see_birthdays', 'anon_cannot_see_directory_contacts',
+  'admin_manages_bios', 'member_reads_bio', 'member_cannot_write_bio', 'member_cannot_update_bio', 'editor_cannot_write_bio', 'user_cannot_read_bios', 'anon_cannot_read_bios'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,
   coalesce(string_agg(test || ': ' || coalesce(result, 'not run'), '; ') filter (where result is distinct from 'PASS'), 'none') as failures

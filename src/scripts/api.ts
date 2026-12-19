@@ -378,6 +378,15 @@ export async function memberContacts(slug: string): Promise<MemberContacts | nul
   return data[0] as MemberContacts;
 }
 
+// Детальне біо для членів клубу: таблиця member_bios, RLS віддає рядок лише ролі member і вище.
+// null = гість, немає доступу, немає тексту або таблиці ще немає.
+export type MemberBio = { bio_en: string | null; bio_uk: string | null; bio_da: string | null };
+export async function memberBio(slug: string): Promise<MemberBio | null> {
+  const { data, error } = await sb.from('member_bios').select('bio_en, bio_uk, bio_da').eq('slug', slug).maybeSingle();
+  if (error || !data) return null;
+  return data as MemberBio;
+}
+
 export async function invites() {
   const { data } = await sb.from('role_invites').select('*').order('created_at', { ascending: false });
   return (data ?? []) as { email: string; role: Role; created_at: string }[];

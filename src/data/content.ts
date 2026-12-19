@@ -466,11 +466,11 @@ export const members: Member[] = [
     name: { en: 'Nataliya Shakhovska', uk: 'Наталія Шаховська' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з відкритих джерел (lpnu.ua, forbes.ua, dou.ua) на прохання Віктора; фото з forbes.ua (Forbes University 2026)
+    // Біо 20.12.2026 за CV, яке Наталія надіслала клубу 18.12.2026 (детальна версія лише для членів у member_bios); фото з forbes.ua (Forbes University 2026)
     field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
     bio: {
-      en: 'Rector of Lviv Polytechnic National University since 2025, the first woman to lead the university. Doctor of Technical Sciences, Professor and Corresponding Member of the National Academy of Sciences of Ukraine. Has worked at Lviv Polytechnic since 2001 and founded its Department of Artificial Intelligence Systems. Author of more than 350 scientific and teaching works on artificial intelligence and computer science, and named among the world’s top 2% most-cited scientists. Co-founder of the NGO Tech StartUp School.',
-      uk: 'Ректорка Національного університету «Львівська політехніка» з 2025 року, перша жінка на цій посаді. Докторка технічних наук, професорка, членкиня-кореспондентка Національної академії наук України. Працює в Політехніці з 2001 року, заснувала кафедру систем штучного інтелекту. Авторка понад 350 наукових і навчально-методичних праць зі штучного інтелекту та комп’ютерних наук, входить до 2% найцитованіших науковців світу. Співзасновниця ГО «Tech StartUp School».',
+      en: 'Rector of Lviv Polytechnic National University since 2025, the first woman to lead the university. Doctor of Sciences in Information Technology, Professor and Corresponding Member of the National Academy of Sciences of Ukraine. Previously headed the university’s Department of Artificial Intelligence Systems and its Institute of Computer Science and Information Technologies. Also Principal Scientist in artificial intelligence at Blackthorn.ai and a member of the Coordinating Council on Artificial Intelligence of the Ministry of Digital Transformation of Ukraine.',
+      uk: 'Ректорка Національного університету «Львівська політехніка» з 2025 року, перша жінка на цій посаді. Докторка наук з інформаційних технологій, професорка, членкиня-кореспондентка Національної академії наук України. До того очолювала в Політехніці кафедру систем штучного інтелекту та Інститут комп’ютерних наук та інформаційних технологій. Також головна наукова співробітниця зі штучного інтелекту в Blackthorn.ai і членкиня Координаційної ради з питань штучного інтелекту Міністерства цифрової трансформації України.',
     },
     board: false, real: true, photo: '/members/nataliya-shakhovska.jpg', birthday: '12-02',
   },
@@ -636,14 +636,13 @@ export const members: Member[] = [
     name: { en: 'Dariusz Wawrzyniak', uk: 'Dariusz Wawrzyniak' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з businessperspectives.org і science.lpnu.ua
-    field: { en: 'Wroclaw University of Economics and Business', uk: 'Вроцлавський економічний університет' },
+    // Біо і фото 20.12.2026 з листа, який Dariusz надіслав клубу 18.12.2026 (повний текст лише для членів у member_bios)
+    field: { en: 'Wrocław University of Economics and Business, SophScope', uk: 'Вроцлавський економічний університет, SophScope' },
     bio: {
-      en: 'PhD, Professor and Head of the Department of Banking at Wroclaw University of Economics and Business in Poland. His research covers banking, systemic risk and banking supervision, including joint studies of the Ukrainian banking sector with Ukrainian colleagues.',
-      uk: 'PhD, професор, завідувач кафедри банківської справи Вроцлавського економічного університету (Польща). Досліджує банківську справу, системний ризик і банківський нагляд, зокрема разом з українськими колегами вивчає банківську систему України.',
+      en: 'Academic, technology entrepreneur and software development professional based in Poland. Associate Professor in the Department of Banking at Wrocław University of Economics and Business, where he has worked since 1997, and co-founder and CEO of SophScope Ltd., a company specialising in SAP development and mobile applications. His academic interests are banking information systems, information security and risk management.',
+      uk: 'Науковець, технологічний підприємець і фахівець з розробки програмного забезпечення з Польщі. Доцент кафедри банківської справи Вроцлавського економічного університету, де працює з 1997 року, співзасновник і CEO компанії SophScope Ltd., яка спеціалізується на розробці для SAP і мобільних застосунках. Наукові інтереси: банківські інформаційні системи, інформаційна безпека та управління ризиками.',
     },
-    country: 'PL',
-    board: false, real: true, birthday: '11-02',
+    board: false, real: true, photo: '/members/dariusz-wawrzyniak.jpg', birthday: '11-02',
   },
   {
     slug: 'vickie-hishmeh',

@@ -34,6 +34,13 @@ const role = tr(lang, m.role);
       {m.field && m.real && <p class="text-[19px] font-[560]">{tr(lang, m.field)}</p>}
       {m.bio ? <p class="max-w-[58ch] text-[19px] leading-[1.6]">{bioParts(tr(lang, m.bio), m.bioLinks).map((p) => p.href ? <a href={p.href} class="link" target="_blank" rel="noopener">{p.text}</a> : p.text)}</p> : <p class="max-w-[52ch] text-soft">{s('A short bio of up to 300 characters, field of work and a LinkedIn link will appear here. Members edit their profile in their account and decide whether to show it publicly.', 'Тут буде коротке біо до 300 символів, сфера діяльності та посилання на LinkedIn. Член клубу редагує профіль у кабінеті і сам вирішує, чи показувати його публічно.')}</p>}
       {m.real && (
+        <div class="max-w-[58ch] space-y-4 border-l-4 border-[var(--color-lions-sky)] pl-5" data-bio-more={m.slug} hidden>
+          <h2 class="text-[21px] font-[640]">{s(`More about ${name}`, `Більше про ${name}`, `Mere om ${name}`)}</h2>
+          <div class="space-y-4 text-[17px] leading-[1.6]" data-bio-more-text></div>
+          <p class="text-[14px] text-soft">{s('Visible to club members only.', 'Бачать лише члени клубу.', 'Kun synligt for klubmedlemmer.')}</p>
+        </div>
+      )}
+      {m.real && (
         <div class="panel max-w-[52ch] p-5 text-[15px]" data-contacts={m.slug}>
           <p data-contacts-note>{s('Contacts are visible to club members after signing in.', 'Контакти бачать лише члени клубу після входу.')} <a href={lp(lang, '/login')} class="link" data-contacts-login>{T.signIn}</a></p>
           <dl class="mt-3 grid gap-2" data-contacts-list hidden></dl>
@@ -44,7 +51,7 @@ const role = tr(lang, m.role);
 </Base>
 
 <script>
-  import { getProfile, can, memberContacts, esc } from '../../../scripts/api';
+  import { getProfile, can, memberContacts, memberBio, esc } from '../../../scripts/api';
   import { phoneDisplay, phoneHref } from '../../../lib/phone';
   import { cpick } from '../../../scripts/i18n';
   // Контакти показуємо лише члену клубу; база сама перевіряє роль і згоду власника.
@@ -74,6 +81,21 @@ const role = tr(lang, m.role);
     list.innerHTML = rows.map(([k, v]) => `<div class="flex flex-wrap gap-x-3"><dt class="w-32 text-soft">${k}</dt><dd>${v}</dd></div>`).join('');
     list.hidden = false;
   }
-  document.addEventListener('astro:page-load', paintContacts);
-  window.addEventListener('llp:change', paintContacts);
+  // Детальне біо: лише члену клубу, текст з бази виводимо через textContent, абзаци за порожнім рядком.
+  async function paintBio() {
+    const box = document.querySelector<HTMLElement>('[data-bio-more]');
+    if (!box) return;
+    box.hidden = true;
+    const me = await getProfile();
+    if (!me || !can.memberArea(me)) return;
+    const b = await memberBio(box.dataset.bioMore!);
+    const text = b ? cpick(b.bio_en || b.bio_uk || '', b.bio_uk || b.bio_en || '', b.bio_da || b.bio_en || '') : '';
+    if (!text.trim()) return;
+    const holder = box.querySelector<HTMLElement>('[data-bio-more-text]')!;
+    holder.replaceChildren(...text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    box.hidden = false;
+  }
+  function paint() { paintContacts(); paintBio(); }
+  document.addEventListener('astro:page-load', paint);
+  window.addEventListener('llp:change', paint);
 </script>
