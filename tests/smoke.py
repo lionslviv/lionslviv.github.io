@@ -158,6 +158,8 @@ async def main():
         check('помічник: база знань зібрана', len(kn_urls) > 10 and {x['lang'] for x in kn['pages']} == {'en', 'uk'}, str(len(kn_urls)))
         check('помічник: без службових сторінок і закритих подій', not [u for u in kn_urls if re.search(r'/(admin|account|login)/', u)]
               and not any('data-visibility="members"' in x['text'] for x in kn['pages']))
+        noindex = [u for u in kn_urls if 'name="robots" content="noindex"' in open(os.path.join(ROOT, *[x for x in re.sub(r'^https?://[^/]+/', '', u).split('/') if x], 'index.html'), encoding='utf-8').read()]
+        check('помічник: без сторінок, закритих від пошуковиків (noindex)', not noindex, str(noindex))
         if 'data-chat' in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read():
             check('помічник: немає на службових сторінках', 'data-chat' not in open(os.path.join(ROOT, 'admin', 'index.html'), encoding='utf-8').read())
             async def fake_chat(r):

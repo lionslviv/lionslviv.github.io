@@ -88,6 +88,8 @@ export function htmlToText(html, siteUrl) {
 }
 
 export function pageFromHtml(html, path, siteUrl, siteName) {
+  // Сторінки, закриті від пошуковиків (noindex), помічник теж не пропонує: наприклад, прихована сторінка «Відгуки» (showReviews)
+  if (/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html)) return null;
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
   if (!main) return null;
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(` | ${siteName}`, '').trim();

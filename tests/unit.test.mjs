@@ -534,3 +534,8 @@ test('bioParts: фрази з bioLinks стають посиланнями, ли
   const j = members.find((m) => m.slug === 'jakob-dalhoff');
   assert.ok(j.bioLinks.every((l) => j.bio.en.includes(l.text) && j.bio.uk.includes(l.text)));
 });
+
+test('база знань помічника: сторінки з noindex (прихована «Відгуки») не потрапляють', () => {
+  assert.equal(pageFromHtml('<head><meta name="robots" content="noindex"></head><main><p>Відгуки</p></main>', '/reviews/', 'https://lions.lviv-international.com/', 'X'), null);
+  assert.ok(pageFromHtml('<head></head><main><p>Про клуб</p></main>', '/about/', 'https://lions.lviv-international.com/', 'X'));
+});
