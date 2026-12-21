@@ -92,6 +92,41 @@ export const projectIdeas: { title: L; text: L }[] = [
 
 export const news: Post[] = [
   {
+    // Новина з допису клубу в LinkedIn (ID 7540710764215566337) про зустріч 17.12.2026 у Львівській політехніці; 9 фото з допису завантажено через адмінку 21.12.2026
+    slug: 'zustrich-u-politekhnitsi',
+    type: 'news',
+    title: { en: 'Leadership, education and service: our club meeting at Lviv Polytechnic', uk: 'Лідерство, освіта і служіння: зустріч клубу у Львівській політехніці' },
+    excerpt: { en: 'On 17 December we held our regular club meeting at Lviv Polytechnic National University, hosted by our fellow Lion, Rector Nataliya Shakhovska.', uk: '17 грудня ми провели регулярну зустріч клубу в Національному університеті «Львівська політехніка», де нас приймала членкиня нашого клубу, ректорка Наталія Шаховська.' },
+    date: '2026-12-17',
+    cover: { seed: 'politekhnika', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/fe1eb0c1-61eb-48f4-851e-3dbdb34ebedd.jpg', w: 1280, h: 960 },
+    photos: [
+      { seed: 'politekhnika-2', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/9434be1f-bf81-429a-b656-dd46989aef64.jpg', w: 1280, h: 960 },
+      { seed: 'politekhnika-3', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/37667228-cda8-46a0-8cc4-5038bb9dda23.jpg', w: 800, h: 1067 },
+      { seed: 'politekhnika-4', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/babe5998-83b2-4b6a-8448-b699f60e6ea6.jpg', w: 480, h: 853 },
+      { seed: 'politekhnika-5', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/c443f565-8e02-4b21-aeb8-f589da46ae18.jpg', w: 480, h: 853 },
+      { seed: 'politekhnika-6', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/f9b4266b-a662-4c68-bf7a-523d1a801826.jpg', w: 480, h: 853 },
+      { seed: 'politekhnika-7', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/c1edd4ce-0c0c-4817-a7c9-00bd845f8936.jpg', w: 480, h: 853 },
+      { seed: 'politekhnika-8', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/32a2cc8c-c48e-4fb9-9050-d7cb0041a629.jpg', w: 800, h: 1066 },
+      { seed: 'politekhnika-9', motif: 'event', src: 'https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/public/public-media/posts/834fb97b-b7e2-4348-aea8-c009bca1e87d.jpg', w: 480, h: 853 },
+    ],
+    tags: ['club'],
+    source: 'https://www.linkedin.com/company/lviv-international-lions-club/',
+    body: {
+      en: [
+        'Leadership, education and service came together at our latest gathering. On Thursday, 17 December, Lviv International Lions Club held its regular meeting at Lviv Polytechnic National University, hosted by our fellow Lion, Rector Nataliya Shakhovska.',
+        'Nataliya told us about the university’s work and development. We also talked about how to strengthen our club, develop new initiatives and do more for Ukraine and its people.',
+        'The evening ended with a small birthday celebration for Nataliya.',
+        'We are proud to be part of a community that brings people together around a shared commitment to service and positive change.',
+      ],
+      uk: [
+        'Лідерство, освіта і служіння поєдналися на нашій останній зустрічі. У четвер, 17 грудня, Lviv International Lions Club провів регулярну зустріч у Національному університеті «Львівська політехніка». Приймала нас членкиня нашого клубу, ректорка Наталія Шаховська.',
+        'Наталія розповіла про роботу і розвиток університету. Ми також обговорили, як зміцнити клуб, розвивати нові ініціативи і робити більше для України та її людей.',
+        'Вечір завершився невеликим святкуванням дня народження Наталії.',
+        'Ми пишаємося тим, що належимо до спільноти, яка об’єднує людей навколо спільного прагнення служити і змінювати життя на краще.',
+      ],
+    },
+  },
+  {
     slug: 'rizdviana-vechirka-klubu',
     type: 'news',
     title: { en: 'Our Lions Christmas party: friendship and festive cheer', uk: 'Різдвяна вечірка клубу: дружба і святковий настрій' },
@@ -348,9 +383,11 @@ function regularMeetings(from: string, until: string): Event[] {
 // Зустріч 17.12.2026 перенесено з готелю Leopolis до Львівської політехніки (повідомив Віктор 16.12.2026)
 const meeting20261217: Partial<Event> = {
   location: { en: 'Lviv Polytechnic National University, Zachariewicz Hall, main building, 12 Stepana Bandery St, Lviv', uk: 'Національний університет «Львівська політехніка», зала Захарієвича, головний корпус, вул. Степана Бандери, 12, Львів' },
+  // 21.12.2026: зустріч відбулась, короткий підсумок з допису клубу в LinkedIn (новина zustrich-u-politekhnitsi)
+  title: { en: 'Club meeting at Lviv Polytechnic', uk: 'Зустріч клубу у Львівській політехніці' },
   description: {
-    en: 'This club meeting takes place at Lviv Polytechnic National University in Zachariewicz Hall, not at Hotel Leopolis. It opens with a welcome speech by Nataliya Shakhovska, Rector of Lviv Polytechnic. Club President Lars Vestbjerg will then look back at what we achieved this year and share our plans for next year. Guests interested in joining are welcome: write to us for the details.',
-    uk: 'Цього разу зустріч клубу відбудеться не в готелі Leopolis, а в Національному університеті «Львівська політехніка», у залі Захарієвича. Відкриє зустріч вітальним словом ректорка Політехніки Наталія Шаховська. Потім президент клубу Lars Vestbjerg підсумує, що ми зробили цього року, і розповість про плани на наступний. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.',
+    en: 'We met at Lviv Polytechnic National University, hosted by Rector Nataliya Shakhovska: we heard about the university’s work, discussed new initiatives for the club and celebrated Nataliya’s birthday. More in our news.',
+    uk: 'Ми зустрілися у Львівській політехніці, де нас приймала ректорка Наталія Шаховська: послухали про роботу університету, обговорили нові ініціативи клубу і відсвяткували день народження Наталії. Докладніше в новинах.',
   },
 };
 
@@ -382,6 +419,8 @@ const fromNews = (slug: string): Art[] => {
 };
 
 export const albums: Album[] = [
+  // 21.12.2026: фото зустрічі 17.12 у Львівській політехніці з новини клубу (допис LinkedIn)
+  { slug: 'zustrich-u-politekhnitsi', title: { en: 'Club meeting at Lviv Polytechnic', uk: 'Зустріч клубу у Львівській політехніці' }, date: '2026-12-17', eventSlug: 'zustrich-2026-12-17', photos: fromNews('zustrich-u-politekhnitsi') },
   // 19.12.2026 (рішення Віктора): фото третьої зустрічі і новорічної зустрічі з новин клубу (дописи LinkedIn)
   { slug: 'novorichna-zustrich-2026', title: { en: 'New Year club gathering', uk: 'Новорічна зустріч клубу' }, date: '2026-12-12', eventSlug: 'novorichna-zustrich-2026', photos: fromNews('rizdviana-vechirka-klubu') },
   { slug: 'tretia-zustrich', title: { en: 'Third club meeting', uk: 'Третя зустріч клубу' }, date: '2026-12-03', eventSlug: 'tretia-zustrich', photos: fromNews('tretia-zustrich-klubu') },

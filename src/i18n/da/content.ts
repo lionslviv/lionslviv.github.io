@@ -132,6 +132,8 @@ export const content: Record<string, string> = {
   "First club meeting": "Første klubmøde",
   "The first meeting and the start of Lviv International Lions Club: dinner, member introductions, club structure, humanitarian projects and commemorative diplomas.": "Det første møde og starten på Lviv International Lions Club: middag, præsentation af medlemmerne, klubbens struktur, humanitære projekter og erindringsdiplomer.",
   "Third club meeting": "Tredje klubmøde",
+  "Club meeting at Lviv Polytechnic": "Klubmøde på Lviv Polytechnic",
+  "We met at Lviv Polytechnic National University, hosted by Rector Nataliya Shakhovska: we heard about the university’s work, discussed new initiatives for the club and celebrated Nataliya’s birthday. More in our news.": "Vi mødtes på Lviv Polytechnic National University med rektor Nataliya Shakhovska som vært: vi hørte om universitetets arbejde, drøftede nye initiativer for klubben og fejrede Nataliyas fødselsdag. Læs mere i nyhederne.",
   "Our next club meeting with talks by Club President Lars Vestbjerg and Vice President Oleksiy Druhov. Guests interested in joining are welcome: write to us for the details.": "Vores næste klubmøde med oplæg af klubbens præsident Lars Vestbjerg og vicepræsident Oleksiy Druhov. Gæster, der er interesserede i at blive medlemmer, er velkomne: skriv til os for at få detaljerne.",
   "New Year club gathering": "Klubbens nytårssammenkomst",
   "A festive New Year gathering of club members to celebrate the start of our journey together.": "En festlig nytårssammenkomst for klubbens medlemmer for at fejre starten på vores fælles rejse.",
