@@ -179,7 +179,7 @@ const da: D = {
   rsvpYes: 'Du deltager. Afmeld', rsvpGo: 'Jeg deltager', rsvpMembers: 'Tilmelding er åben for klubmedlemmer, når de er logget ind.', rsvpSaved: 'Gemt. Tak!',
   photoOf: (i: number, n: number) => `Billede ${i} af ${n}`,
   reviewThanks: 'Tak! Din anmeldelse vises efter godkendelse.', reviewInvalid: 'Skriv venligst dit navn og din anmeldelse.',
-  formInvalid: 'Udfyld alle felter, og giv samtykke til behandling af data.', joinSent: 'Anmodningen er sendt. Klubbens sekretær svarer snart.', contactSent: 'Beskeden er sendt. Vi svarer pr. e-mail.',
+  formInvalid: 'Udfyld alle felter, og giv samtykke til behandling af data.', joinSent: 'Anmodningen er sendt. Klubbens præsident svarer snart.', contactSent: 'Beskeden er sendt. Vi svarer pr. e-mail.',
   sendError: 'Det lykkedes ikke at sende. Prøv igen, eller skriv til os pr. e-mail.',
   copied: 'Kopieret', copyFail: 'Kunne ikke kopiere', copy: 'Kopiér', copyText: 'Kopiér tekst',
   current: 'Logget ind som', signOut: 'Log ud', back: 'Tilbage til siden',
