@@ -97,6 +97,13 @@ async def main():
         # підтримка: копіювання номера картки
         await pg.goto(B + '/support/')
         check('підтримка: номер банки', '4874 1000 3541 7933' in await pg.inner_text('[data-card]'))
+        # «Обрати файли»: input прихований (sr-only), тож обводку фокусу з клавіатури показує сама кнопка
+        await pg.goto(B + '/feedback/'); await pg.wait_for_timeout(300)
+        off = await pg.evaluate("(() => { const i = document.querySelector('label.btn > input[type=file]'); i.disabled = false; for (let e = i; e; e = e.parentElement) e.hidden = false; return getComputedStyle(i.parentElement).outlineStyle })()")
+        await pg.keyboard.press('Tab')
+        await pg.focus('label.btn > input[type=file]')
+        on = await pg.evaluate("getComputedStyle(document.querySelector('label.btn:has(> input[type=file])')).outlineStyle")
+        check('побажання: видимий фокус на «Обрати файли»', off == 'none' and on == 'solid', f'{off} -> {on}')
         # вхід: форма є, без пароля
         await pg.goto(B + '/login/'); await pg.wait_for_timeout(500)
         check('вхід: форма email', await pg.is_visible('[data-login] input[type=email]') and await pg.locator('input[type=password]').count() == 0)

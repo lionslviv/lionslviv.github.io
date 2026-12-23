@@ -64,7 +64,7 @@ Open **/admin**. Tabs:
 
 - Admin → **Albums**: all gallery albums with their cover, date and number of photos, including photos waiting for moderation.
 - **Edit** an album to change its title (both languages), date or linked event, or to pick the **Cover** from its published photos ("First photo" if none is chosen).
-- **Hide from the website** hides the album and all its photos. An album for an event visible to club members only is created hidden: publish it only if everyone in the photos agrees.
+- **Hide from the website** hides the album and all its photos, including albums built into the website. The news story about the event keeps its own photos. An album for an event visible to club members only is created hidden: publish it only if everyone in the photos agrees.
 - **New album** without an event (for example, a service project): fill in the title and date and save. Members can then choose it in My account → Add photos after the next website update (up to 30 minutes).
 
 ### Assistant
@@ -165,7 +165,7 @@ Open **/admin**. Tabs:
 
 - Адмінка → **Альбоми**: усі альбоми галереї з обкладинкою, датою і кількістю фото, зокрема тих, що чекають модерації.
 - **Редагувати** альбом: назва (обома мовами), дата, повʼязана подія і **Обкладинка** з опублікованих фото («Перше фото», якщо не обрано).
-- **Приховати на сайті** ховає альбом і всі його фото. Альбом події «лише для членів клубу» створюється прихованим: публікуй його, лише якщо всі люди на фото згодні.
+- **Приховати на сайті** ховає альбом і всі його фото, зокрема альбоми, вбудовані в код сайту. Новина про подію зберігає свої фото. Альбом події «лише для членів клубу» створюється прихованим: публікуй його, лише якщо всі люди на фото згодні.
 - **Новий альбом** без події (наприклад, проєкт служіння): заповни назву й дату і збережи. Члени клубу зможуть обрати його в кабінеті → «Додати фото» після найближчого оновлення сайту (до 30 хвилин).
 
 ### Помічник

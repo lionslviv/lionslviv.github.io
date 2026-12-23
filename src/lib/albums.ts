@@ -14,6 +14,7 @@ export function buildAlbums(o: {
   code: Album[];
   rows: DbAlbumRow[] | null;
   photos: DbPhotoRow[] | null;
+  hidden?: string[]; // альбоми з коду, приховані в адмінці: анонім не бачить їхнього рядка в таблиці albums
   events: EventRef[];
   mediaUrl: (path: string) => string;
   warn?: (msg: string) => void;
@@ -23,7 +24,8 @@ export function buildAlbums(o: {
     const en = clean(p.caption_en); const uk = clean(p.caption_uk);
     return { seed: p.storage_path, motif: 'event', src: o.mediaUrl(p.storage_path), caption: en || uk ? both(en, uk) : undefined };
   });
-  const slugs = [...new Set([...o.code.map((a) => a.slug), ...rows.map((a) => a.slug), ...photos.map((p) => p.album_slug)])];
+  const hidden = new Set(o.hidden ?? []);
+  const slugs = [...new Set([...o.code.map((a) => a.slug), ...rows.map((a) => a.slug), ...photos.map((p) => p.album_slug)])].filter((s) => !hidden.has(s));
   const albums: Album[] = []; const empty: { slug: string; title: L; date: string }[] = [];
   for (const slug of slugs) {
     const st = o.code.find((a) => a.slug === slug);

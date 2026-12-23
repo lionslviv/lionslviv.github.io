@@ -34,6 +34,28 @@ async function get<T>(path: string, optional = false): Promise<T[] | null> {
   return null;
 }
 
+// Чи приховано альбом в адмінці. Рядок прихованого альбому анонім не бачить, тож питаємо album_visible(slug)
+// лише про альбоми з коду (їхні slug і так публічні). Без міграції 20261203000000 (404) альбом видно.
+async function albumHidden(slug: string): Promise<boolean> {
+  const tries = REQUIRE_LIVE ? 3 : 1;
+  let last = '';
+  for (let i = 1; i <= tries; i++) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/album_visible?p_slug=${encodeURIComponent(slug)}`, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) });
+      if (r.status === 404) return false;
+      if (!r.ok) throw new Error(`${r.status}`);
+      return (await r.json()) === false;
+    } catch (e) {
+      last = (e as Error).message;
+      if (i < tries) await new Promise((res) => setTimeout(res, 2000 * i));
+    }
+  }
+  // Не публікуємо альбом, який редактор міг приховати
+  if (REQUIRE_LIVE) throw new Error(`[live] Не вдалося перевірити, чи приховано альбом ${slug} (${last}). Деплой зупинено, на сайті лишається попередня версія.`);
+  console.warn(`[live] Не вдалося перевірити, чи приховано альбом ${slug}: ${last}. Показуємо його.`);
+  return false;
+}
+
 type DbPost = { slug: string; title_en: string; title_uk: string; excerpt_en: string | null; excerpt_uk: string | null; body_en: string | null; body_uk: string | null; cover_url: string | null; published_at: string };
 type DbEvent = { slug: string; title_en: string; title_uk: string; description_en: string | null; description_uk: string | null; starts_at: string; time_unknown: boolean; location_en: string | null; location_uk: string | null; visibility: 'public' | 'members' };
 type DbPhoto = DbPhotoRow & { created_at: string };
@@ -45,11 +67,12 @@ const coverSrc = (u: string | null) => (!u ? undefined : /^https?:/.test(u) ? u 
 
 // Фото беремо через select=*, щоб збірка працювала і до міграції 20261203000000 (колонок підписів ще немає).
 // Альбоми прихованих подій і їхні фото анонім не бачить (RLS), тож вони в статичний HTML не потрапляють.
-const [rawPosts, rawEvents, rawPhotos, rawAlbums] = await Promise.all([
+const [rawPosts, rawEvents, rawPhotos, rawAlbums, codeHidden] = await Promise.all([
   get<DbPost>('posts?select=*&status=eq.published&order=published_at.desc'),
   get<DbEvent>('events?select=*&status=eq.published&visibility=eq.public&order=starts_at'),
   get<DbPhoto>('photos?select=*&status=eq.approved&order=created_at'),
   get<DbAlbum>('albums?select=*', true),
+  Promise.all(staticAlbums.map(async (a) => ((await albumHidden(a.slug)) ? a.slug : ''))),
 ]);
 
 // slug стає адресою статичної сторінки: запис з некоректним slug пропускаємо, щоб він не зламав збірку
@@ -111,7 +134,7 @@ export const events: Event[] = (fromDb ? [...fromDb, ...staticEvents.filter((s) 
 
 // ---------- альбоми: код + таблиця albums + схвалені фото з бази (логіка в src/lib/albums.ts) ----------
 // Альбом показується, якщо в ньому є фото і відома назва (з бази, з коду або з події з тим самим slug).
-const built = buildAlbums({ code: staticAlbums, rows: dbAlbums, photos: dbPhotos, events, mediaUrl, warn: (m) => console.warn(`[live] ${m}`) });
+const built = buildAlbums({ code: staticAlbums, rows: dbAlbums, photos: dbPhotos, hidden: codeHidden.filter(Boolean), events, mediaUrl, warn: (m) => console.warn(`[live] ${m}`) });
 export const albums: Album[] = built.albums;
 // Альбоми з адмінки без фото: на сайті їх не видно, але члени клубу можуть завантажити в них фото в кабінеті.
 export const emptyAlbums = built.empty;

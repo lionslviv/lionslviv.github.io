@@ -23,7 +23,7 @@ export const ui: Record<string, string> = {
   "Official club record": "Klubbens officielle registrering",
   "Who the Lions are": "Hvem er Lions?",
   "Lions Clubs International was founded in Chicago in 1917. Today it is the world’s largest network of service clubs: more than 1.4 million people in over 200 countries and territories. Our motto: We Serve.": "Lions Clubs International blev grundlagt i Chicago i 1917. I dag er det verdens største netværk af serviceklubber: mere end 1,4 millioner mennesker i over 200 lande og territorier. Vores motto: We Serve.",
-  "Lions clubs have worked in Ukraine since 1993. Guests from other clubs join our meetings, including Lions Club Kyiv Ecology.": "Lions-klubber har arbejdet i Ukraine siden 1993. Gæster fra andre klubber deltager i vores møder, blandt andet fra Lions Club Kyiv Ecology.",
+  "Lions clubs have worked in Ukraine since 1993. Guests from other clubs join our meetings.": "Lions-klubber har arbejdet i Ukraine siden 1993. Gæster fra andre klubber deltager i vores møder.",
   "History of Lions, clubs in Ukraine and Lion AI": "Lions’ historie, klubber i Ukraine og Lion AI",
   "An English-speaking club in Lviv": "En engelsktalende klub i Lviv",
   "We speak English, so joining is easy for people from different countries who live or work in Lviv and for Lviv residents who want to serve in an international circle.": "Vi taler engelsk, så det er let at være med for mennesker fra forskellige lande, der bor eller arbejder i Lviv, og for Lvivs indbyggere, der vil gøre en indsats i en international kreds.",

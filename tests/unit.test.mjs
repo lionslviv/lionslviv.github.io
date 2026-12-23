@@ -360,6 +360,13 @@ test('підписи до фото: обидві мови, порожній пі
   assert.equal(albums[0].photos[1].caption, undefined);
 });
 
+test('buildAlbums: альбом з коду, прихований в адмінці, не потрапляє на сайт', () => {
+  const o = { code: [codeAlbum], rows: [], photos: [], events: [], mediaUrl: media };
+  assert.equal(buildAlbums(o).albums.length, 1);
+  const r = buildAlbums({ ...o, hidden: ['persha-zustrich'] });
+  assert.deepEqual([r.albums, r.empty], [[], []]);
+});
+
 test('альбом без назви пропускається, альбом без фото йде в порожні', () => {
   const warns = [];
   const r = buildAlbums({ code: [], events: [], mediaUrl: media, warn: (m) => warns.push(m),

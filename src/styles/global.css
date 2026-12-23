@@ -73,6 +73,8 @@ body {
   outline-offset: 3px;
   border-radius: 6px;
 }
+/* Кнопка-мітка з прихованим input (Обрати файли, Обрати фото): фокус отримує input, обводку показує кнопка */
+.btn:has(> input:focus-visible) { outline: 3px solid var(--color-gold); outline-offset: 3px; }
 
 .wrap { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
 .wrap-narrow { width: min(760px, 100% - 2.5rem); margin-inline: auto; }

@@ -6,7 +6,9 @@
 # Потрібні змінні середовища:
 #   SUPABASE_DB_URL     рядок підключення Session pooler (з паролем бази)
 #   BACKUP_PASSPHRASE   пароль для шифрування архіву
-# Необовʼязкові: OUT_DIR (backup-out), MEDIA_BASE, MEDIA_BUCKET (public-media)
+# Необовʼязкові: OUT_DIR (backup-out), MEDIA_BASE, MEDIA_BUCKET (public-media),
+#   SUPABASE_SECRET_KEY   секретний ключ Supabase для файлів побажань (приватний бакет feedback-files).
+#                         Без нього копія створюється, але без цих файлів.
 set -euo pipefail
 
 : "${SUPABASE_DB_URL:?Немає SUPABASE_DB_URL: додай секрет у GitHub (див. docs/backup.md)}"
@@ -71,6 +73,31 @@ while IFS= read -r path; do
   fi
 done < <(db -c "select name from storage.objects where bucket_id = '$MEDIA_BUCKET' order by name")
 
+# 3б. Файли побажань (приватний бакет): лише з секретним ключем.
+#     Логи публічні: назв цих файлів не друкуємо, ключ передаємо файлом, а не аргументом.
+PRIVATE_BUCKET=feedback-files
+STORAGE_API=${STORAGE_API:-https://lyoicjdpqzvsfluromvo.supabase.co/storage/v1/object/authenticated}
+private_total=$(db -c "select count(*) from storage.objects where bucket_id = '$PRIVATE_BUCKET'")
+private_ok=0; private_fail=0; private_note=""
+if [ -n "${SUPABASE_SECRET_KEY:-}" ]; then
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$SUPABASE_SECRET_KEY"
+  printf 'apikey: %s\nAuthorization: Bearer %s\n' "$SUPABASE_SECRET_KEY" "$SUPABASE_SECRET_KEY" > "$work/headers"
+  while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    case "$path" in /*|*..*) private_fail=$((private_fail + 1)); continue ;; esac
+    enc=$(python3 -c 'import sys, urllib.parse; print("/".join(urllib.parse.quote(p) for p in sys.argv[1].split("/")))' "$path")
+    mkdir -p "$dir/$PRIVATE_BUCKET/$(dirname "$path")"
+    if curl -fsS --retry 3 -H @"$work/headers" -o "$dir/$PRIVATE_BUCKET/$path" "$STORAGE_API/$PRIVATE_BUCKET/$enc" 2>/dev/null; then
+      private_ok=$((private_ok + 1))
+    else
+      private_fail=$((private_fail + 1))
+    fi
+  done < <(db -c "select name from storage.objects where bucket_id = '$PRIVATE_BUCKET' order by name")
+  rm -f "$work/headers"
+elif [ "$private_total" -gt 0 ]; then
+  private_note=", пропущено: немає SUPABASE_SECRET_KEY"
+fi
+
 # 4. Міграції з репозиторію (якщо скрипт запущено з кореня проєкту)
 [ -d supabase/migrations ] && cp -r supabase/migrations "$dir/migrations"
 
@@ -79,6 +106,7 @@ done < <(db -c "select name from storage.objects where bucket_id = '$MEDIA_BUCKE
   echo "Lviv International Lions Club: резервна копія від $STAMP (UTC)"
   echo "Сервер PostgreSQL: $server_version"
   echo "Файлів сховища: $media_ok (помилок: $media_fail)"
+  echo "Файлів побажань: $private_ok з $private_total (помилок: $private_fail$private_note)"
   echo
   echo "Кількість рядків:"
   for t in $(db -c "select format('%I.%I', table_schema, table_name) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by 1") auth.users; do
@@ -97,4 +125,6 @@ tar -C "$work" -czf - "$NAME" \
 echo "Готово: $file ($(du -h "$file" | cut -f1))"
 [ -n "${GITHUB_OUTPUT:-}" ] && echo "name=$NAME" >> "$GITHUB_OUTPUT"
 if [ "$media_fail" -gt 0 ]; then echo "::warning::Не всі файли сховища збережено ($media_fail)"; fi
+if [ "$private_fail" -gt 0 ]; then echo "::warning::Не всі файли побажань збережено ($private_fail)"; fi
+if [ -n "$private_note" ]; then echo "::warning::Файли побажань ($private_total) не в копії: додай секрет SUPABASE_SECRET_KEY (docs/backup.md)"; fi
 exit 0

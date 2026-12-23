@@ -254,16 +254,16 @@ begin
 end $$;
 reset role;
 
--- ========== контакти і дні народження з анкет (member_directory) ==========
+-- ========== контакти з анкет (member_directory) ==========
+-- Днів народження в базі немає (міграція 20261223000000): єдине джерело content.ts.
+select set_config('t.directory_has_no_birthdays', case when not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'member_directory' and column_name = 'birthday') and to_regprocedure('public.member_birthdays()') is null then 'PASS' else 'FAIL' end, false);
 -- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a4","role":"authenticated"}', true);
 do $$
 begin
-  begin insert into public.member_directory (slug, phone, contact_email, birthday) values ('rls-test-dir', '+380 11 111 1111', 'rls-dir@example.test', '03-16'); perform set_config('t.admin_manages_directory', 'PASS', false);
+  begin insert into public.member_directory (slug, phone, contact_email) values ('rls-test-dir', '+380 11 111 1111', 'rls-dir@example.test'); perform set_config('t.admin_manages_directory', 'PASS', false);
   exception when others then perform set_config('t.admin_manages_directory', 'FAIL: ' || sqlerrm, false); end;
-  begin insert into public.member_directory (slug, birthday) values ('rls-test-bad', '1973-03-16'); perform set_config('t.directory_birthday_format', 'FAIL: inserted', false);
-  exception when others then perform set_config('t.directory_birthday_format', 'PASS', false); end;
 end $$;
 reset role;
 
@@ -281,23 +281,21 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
 do $$
-declare n int; v text; b text;
+declare n int; v text;
 begin
   select count(*) into n from public.member_directory; perform set_config('t.member_cannot_read_directory', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
-  select phone, birthday into v, b from public.member_contacts('rls-test-dir');
-  perform set_config('t.member_sees_directory_contacts', case when v = '+380 11 111 1111' and b = '03-16' then 'PASS' else 'FAIL: ' || coalesce(v, 'null') || ' ' || coalesce(b, 'null') end, false);
-  select count(*) into n from public.member_birthdays() where slug = 'rls-test-dir' and birthday = '03-16'; perform set_config('t.member_sees_birthdays', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
+  select phone into v from public.member_contacts('rls-test-dir');
+  perform set_config('t.member_sees_directory_contacts', case when v = '+380 11 111 1111' then 'PASS' else 'FAIL: ' || coalesce(v, 'null') end, false);
 end $$;
 reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a5","role":"authenticated"}', true);
 do $$
-declare n int; m int;
+declare n int;
 begin
   select count(*) into n from public.member_contacts('rls-test-dir');
-  select count(*) into m from public.member_birthdays();
-  perform set_config('t.user_cannot_see_directory', case when n = 0 and m = 0 then 'PASS' else 'FAIL: ' || n || '/' || m end, false);
+  perform set_config('t.user_cannot_see_directory', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
 end $$;
 reset role;
 
@@ -308,8 +306,6 @@ declare n int;
 begin
   begin select count(*) into n from public.member_directory; perform set_config('t.anon_cannot_read_directory', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
   exception when others then perform set_config('t.anon_cannot_read_directory', 'PASS', false); end;
-  begin select count(*) into n from public.member_birthdays(); perform set_config('t.anon_cannot_see_birthdays', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
-  exception when others then perform set_config('t.anon_cannot_see_birthdays', 'PASS', false); end;
   begin select count(*) into n from public.member_contacts('rls-test-dir'); perform set_config('t.anon_cannot_see_directory_contacts', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
   exception when others then perform set_config('t.anon_cannot_see_directory_contacts', 'PASS', false); end;
 end $$;
@@ -633,8 +629,8 @@ from unnest(array[
   'auto_album_from_event', 'auto_album_without_event',
   'service_chat_stat_counts', 'chat_stat_unknown_topic_is_other', 'chat_stat_accepts_danish', 'anon_cannot_call_chat_stat', 'anon_cannot_read_chat_topics',
   'member_cannot_call_chat_stat', 'member_cannot_read_chat_topics', 'member_cannot_write_chat_topics', 'editor_reads_chat_topics', 'editor_cannot_change_chat_topics',
-  'admin_manages_directory', 'directory_birthday_format', 'editor_cannot_read_directory', 'editor_cannot_write_directory', 'member_cannot_read_directory',
-  'member_sees_directory_contacts', 'member_sees_birthdays', 'user_cannot_see_directory', 'anon_cannot_read_directory', 'anon_cannot_see_birthdays', 'anon_cannot_see_directory_contacts',
+  'admin_manages_directory', 'directory_has_no_birthdays', 'editor_cannot_read_directory', 'editor_cannot_write_directory', 'member_cannot_read_directory',
+  'member_sees_directory_contacts', 'user_cannot_see_directory', 'anon_cannot_read_directory', 'anon_cannot_see_directory_contacts',
   'admin_manages_bios', 'member_reads_bio', 'member_cannot_write_bio', 'member_cannot_update_bio', 'editor_cannot_write_bio', 'user_cannot_read_bios', 'anon_cannot_read_bios'
 ]) as name)
 select count(*) filter (where result = 'PASS') as passed, count(*) as total,

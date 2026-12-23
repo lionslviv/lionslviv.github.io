@@ -41,7 +41,7 @@ const role = tr(lang, m.role);
         </div>
       )}
       {m.real && (
-        <div class="panel max-w-[52ch] p-5 text-[15px]" data-contacts={m.slug}>
+        <div class="panel max-w-[52ch] p-5 text-[15px]" data-contacts={m.slug} data-birthday={m.birthday}>
           <p data-contacts-note>{s('Contacts are visible to club members after signing in.', 'Контакти бачать лише члени клубу після входу.')} <a href={lp(lang, '/login')} class="link" data-contacts-login>{T.signIn}</a></p>
           <dl class="mt-3 grid gap-2" data-contacts-list hidden></dl>
         </div>
@@ -71,7 +71,9 @@ const role = tr(lang, m.role);
     if (c?.phone) rows.push([cpick('Phone', 'Телефон', 'Telefon'), `<a class="link" href="${esc(phoneHref(c.phone))}">${esc(phoneDisplay(c.phone))}</a>`]);
     if (c?.contact_email) rows.push([cpick('Email', 'Email', 'E-mail'), `<a class="link" href="mailto:${esc(c.contact_email)}">${esc(c.contact_email)}</a>`]);
     if (c?.telegram) { const u = c.telegram.replace(/^@|^https?:\/\/t\.me\//, ''); rows.push(['Telegram', `<a class="link" href="https://t.me/${encodeURIComponent(u)}" target="_blank" rel="noopener">@${esc(u)}</a>`]); }
-    if (c?.birthday && /^\d\d-\d\d$/.test(c.birthday)) rows.push([cpick('Birthday', 'День народження', 'Fødselsdag'), esc(new Intl.DateTimeFormat(cpick('en-GB', 'uk-UA', 'da-DK'), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2000-${c.birthday}T00:00:00Z`)))]);
+    // День народження з коду (content.ts), як і в календарі: одне джерело для всього сайту
+    const bd = box.dataset.birthday;
+    if (bd) rows.push([cpick('Birthday', 'День народження', 'Fødselsdag'), esc(new Intl.DateTimeFormat(cpick('en-GB', 'uk-UA', 'da-DK'), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2000-${bd}T00:00:00Z`)))]);
     if (c?.linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(c.linkedin)) rows.push(['LinkedIn', `<a class="link" href="${esc(c.linkedin)}" target="_blank" rel="noopener">${cpick('profile', 'профіль', 'profil')}</a>`]);
     if (!rows.length) {
       note.textContent = cpick('This member has not shared contacts with club members yet.', 'Учасник ще не відкрив свої контакти для членів клубу.', 'Dette medlem har endnu ikke delt sine kontaktoplysninger med klubmedlemmer.');
