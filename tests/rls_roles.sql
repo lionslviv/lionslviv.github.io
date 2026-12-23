@@ -255,7 +255,7 @@ end $$;
 reset role;
 
 -- ========== контакти з анкет (member_directory) ==========
--- Днів народження в базі немає (міграція 20261223000000): єдине джерело content.ts.
+-- Днів народження в базі немає (міграція 20261223100000): єдине джерело content.ts.
 select set_config('t.directory_has_no_birthdays', case when not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'member_directory' and column_name = 'birthday') and to_regprocedure('public.member_birthdays()') is null then 'PASS' else 'FAIL' end, false);
 -- На цей момент: a1 = member, a2 = editor, a3 = editor, a4 = admin, a5 = user.
 set local role authenticated;
