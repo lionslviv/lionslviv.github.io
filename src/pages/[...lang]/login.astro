@@ -26,7 +26,7 @@ const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
         <p class="t-small text-soft">{s('Or get a sign-in link by email:', 'Або отримайте посилання для входу на email:')}</p>
       </div>
       <form class="grid gap-4" data-login novalidate>
-        <div class="field"><label for="ml">Email</label><input id="ml" name="email" class="input" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required /></div>
+        <div class="field"><label for="ml">{s('Email', 'Email')}</label><input id="ml" name="email" class="input" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required /></div>
         <button class="btn btn-blue w-full sm:w-auto" type="submit">{s('Send sign-in link', 'Надіслати посилання для входу')}</button>
         <p class="text-[15px]" role="status" data-status></p>
       </form>

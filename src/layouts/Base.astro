@@ -22,7 +22,7 @@ const lang = langFromUrl(Astro.url);
 const defaults = {
   en: `${club.name}: an English-speaking Lions club in Lviv, Ukraine. Healthcare, humanitarian aid and service to the community.`,
   uk: `${club.name}: англомовний клуб Lions у Львові. Охорона здоров’я, гуманітарна допомога і служіння громаді.`,
-  da: `${club.name}: en engelsktalende Lions-klub i Lviv, Ukraine. Sundhed, humanitær hjælp og tjeneste for lokalsamfundet.`,
+  da: `${club.name}: en engelsktalende Lions-klub i Lviv, Ukraine. Sundhed, humanitær hjælp og frivilligt arbejde i lokalsamfundet.`,
 };
 const { title, description: rawDescription = defaults[lang], noindex = false, jsonLd, bare = false } = Astro.props;
 // Пошуковики показують близько 160 символів опису: довший обрізаємо по слову

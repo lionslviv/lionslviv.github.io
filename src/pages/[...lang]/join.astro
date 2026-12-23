@@ -14,7 +14,7 @@ const openNight = events.filter((e) => e.kind === 'meeting' && e.visibility === 
 // Без крапки в кінці («2026 р.»), щоб після дати не було двох крапок
 const when = (iso: string, unknown?: boolean) => (unknown ? dateLong(iso, lang) : `${dateLong(iso, lang)}, ${time(iso, lang)}`).replace(/\.$/, '');
 const steps = [
-  [s('Come to a club meeting', 'Прийдіть на зустріч клубу'), openNight ? s(`Next one: ${when(openNight.start, openNight.timeUnknown)}. Write to us to get the details.`, `Найближча: ${when(openNight.start, openNight.timeUnknown)}. Напишіть нам, щоб отримати деталі.`, `Næste møde: ${when(openNight.start, openNight.timeUnknown)}. Skriv til os for at få detaljerne.`) : s('We will announce the date in Events.', 'Дату оголосимо в розділі «Події».')],
+  [s('Come to a club meeting', 'Прийдіть на зустріч клубу'), openNight ? s(`Next one: ${when(openNight.start, openNight.timeUnknown)}. Write to us to get the details.`, `Найближча: ${when(openNight.start, openNight.timeUnknown)}. Напишіть нам, щоб отримати деталі.`, `Næste møde: ${when(openNight.start, openNight.timeUnknown).replace(/, (?=\d\d\.\d\d$)/, ' kl. ')}. Skriv til os for at få detaljerne.`) : s('We will announce the date in Events.', 'Дату оголосимо в розділі «Події».')],
   [s('Try service', 'Спробуйте служіння'), s('Volunteer on one of our projects to see how we work.', 'Долучіться волонтером до одного з проєктів, щоб відчути, як ми працюємо.')],
   [s('Get a sponsor', 'Отримайте рекомендацію'), s('A club member sponsors you, the board approves, and you take the Lions oath.', 'Член клубу рекомендує вас, правління погоджує, і ви складаєте присягу Lions.')],
 ];

@@ -7,8 +7,8 @@
 import type { L } from '../i18n';
 
 export const today: { value: L; label: L }[] = [
-  { value: { en: '1.4M', uk: '1,4 млн' }, label: { en: 'members worldwide', uk: 'членів у світі' } },
-  { value: { en: '50,000', uk: '50 000' }, label: { en: 'clubs', uk: 'клубів' } },
+  { value: { en: '1.4M', uk: '1,4 млн', da: '1,4 mio.' }, label: { en: 'members worldwide', uk: 'членів у світі' } },
+  { value: { en: '50,000', uk: '50 000', da: '50.000' }, label: { en: 'clubs', uk: 'клубів' } },
   { value: { en: '200+', uk: '200+' }, label: { en: 'countries and geographic areas', uk: 'країн і територій' } },
 ];
 

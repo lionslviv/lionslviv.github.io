@@ -62,7 +62,7 @@ const when = (e: (typeof events)[number]) => (e.timeUnknown ? s('Time to be conf
 import { birthdaysBetween, addMonths } from '../../../lib/birthdays';
 ---
 <Base title={T.nav.events} description={s('Meetings and events of Lviv International Lions Club.', 'Розклад зустрічей і подій Lviv International Lions Club.')}>
-  <PageHead title={s('Events and meetings', 'Події та зустрічі')} lead={s(`Our meetings are held in English at ${tr('en', club.meetingPlace)}. Guests are welcome: write to us before you come.`, `Зустрічі проходять англійською в готелі Leopolis, вул. Театральна, 16, Львів. Гостям раді: напишіть нам перед візитом.`, `Vores møder holdes på engelsk på Hotel Leopolis, Teatralna-gaden 16, Lviv. Gæster er velkomne: skriv til os, før du kommer.`)}>
+  <PageHead title={s('Events and meetings', 'Події та зустрічі')} lead={s(`Our meetings are held in English at ${tr('en', club.meetingPlace)}. Guests are welcome: write to us before you come.`, `Зустрічі проходять англійською в готелі Leopolis, вул. Театральна, 16, Львів. Гостям раді: напишіть нам перед візитом.`, `Vores møder holdes på engelsk på Hotel Leopolis, Teatralna 16, Lviv. Gæster er velkomne: skriv til os, før du kommer.`)}>
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <div class="inline-flex rounded-full bg-[var(--bg-alt)] p-1" role="tablist" aria-label={s('View', 'Вигляд')}>
         <button type="button" class="btn btn-sm bg-[var(--surface)] shadow-sm" role="tab" aria-selected="true" aria-controls="pane-list" data-view="list">{s('List', 'Список')}</button>

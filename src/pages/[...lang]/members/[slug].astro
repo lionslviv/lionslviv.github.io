@@ -69,7 +69,7 @@ const role = tr(lang, m.role);
     const c = await memberContacts(box.dataset.contacts!);
     const rows: [string, string][] = [];
     if (c?.phone) rows.push([cpick('Phone', 'Телефон', 'Telefon'), `<a class="link" href="${esc(phoneHref(c.phone))}">${esc(phoneDisplay(c.phone))}</a>`]);
-    if (c?.contact_email) rows.push(['Email', `<a class="link" href="mailto:${esc(c.contact_email)}">${esc(c.contact_email)}</a>`]);
+    if (c?.contact_email) rows.push([cpick('Email', 'Email', 'E-mail'), `<a class="link" href="mailto:${esc(c.contact_email)}">${esc(c.contact_email)}</a>`]);
     if (c?.telegram) { const u = c.telegram.replace(/^@|^https?:\/\/t\.me\//, ''); rows.push(['Telegram', `<a class="link" href="https://t.me/${encodeURIComponent(u)}" target="_blank" rel="noopener">@${esc(u)}</a>`]); }
     if (c?.birthday && /^\d\d-\d\d$/.test(c.birthday)) rows.push([cpick('Birthday', 'День народження', 'Fødselsdag'), esc(new Intl.DateTimeFormat(cpick('en-GB', 'uk-UA', 'da-DK'), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2000-${c.birthday}T00:00:00Z`)))]);
     if (c?.linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(c.linkedin)) rows.push(['LinkedIn', `<a class="link" href="${esc(c.linkedin)}" target="_blank" rel="noopener">${cpick('profile', 'профіль', 'profil')}</a>`]);

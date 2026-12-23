@@ -9,8 +9,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Службові сторінки і технічні файли, яких у базі знань не має бути.
-// Данська версія (/da/) теж не потрапляє: помічник працює англійською й українською, а данський текст дублює англійський.
-const SKIP = /^da\/|^(uk\/)?(admin|account|login|news\/post|og-card|404)(\/|\.html$)|^404\.html$/;
+const SKIP = /^((?:uk|da)\/)?(admin|account|login|news\/post|og-card|404)(\/|\.html$)|^404\.html$/;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', laquo: '«', raquo: '»', hellip: '…', mdash: '-', ndash: '-' };
 export const decode = (s) =>
@@ -93,7 +92,7 @@ export function pageFromHtml(html, path, siteUrl, siteName) {
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
   if (!main) return null;
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(` | ${siteName}`, '').trim();
-  const lang = /^\/?uk(\/|$)/.test(path.replace(/^\/+/, '')) ? 'uk' : 'en';
+  const lang = path.replace(/^\/+/, '').match(/^(uk|da)(?:\/|$)/)?.[1] ?? 'en';
   const url = new URL(path, siteUrl).toString();
   const text = htmlToText(main, siteUrl);
   return text ? { url, lang, title, text } : null;
@@ -108,7 +107,7 @@ function htmlFiles(dir) {
 
 const ORDER = ['', 'about', 'events', 'news', 'members', 'join', 'support', 'contacts', 'projects', 'lions', 'gallery', 'reviews'];
 const rank = (url) => {
-  const p = new URL(url).pathname.replace(/^\/(uk\/)?/, '').split('/')[0];
+  const p = new URL(url).pathname.replace(/^\/((?:uk|da)\/)?/, '').split('/')[0];
   const i = ORDER.indexOf(p);
   return i === -1 ? ORDER.length : i;
 };
@@ -152,7 +151,7 @@ export function chatKnowledgeIntegration() {
         const json = JSON.stringify(k);
         writeFileSync(join(out, 'chat-knowledge.json'), json);
         const chars = (lang) => k.pages.filter((p) => p.lang === lang).reduce((n, p) => n + p.text.length, 0);
-        logger.info(`База знань чату: ${k.pages.length} сторінок, EN ${chars('en')} і UA ${chars('uk')} символів`);
+        logger.info(`База знань чату: ${k.pages.length} сторінок, EN ${chars('en')}, UA ${chars('uk')} і DA ${chars('da')} символів`);
       },
     },
   };

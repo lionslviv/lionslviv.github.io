@@ -155,7 +155,7 @@ async def main():
         kn_path = os.path.join(ROOT, 'chat-knowledge.json')
         kn = json.load(open(kn_path, encoding='utf-8')) if os.path.isfile(kn_path) else {'pages': []}
         kn_urls = [x['url'] for x in kn['pages']]
-        check('помічник: база знань зібрана', len(kn_urls) > 10 and {x['lang'] for x in kn['pages']} == {'en', 'uk'}, str(len(kn_urls)))
+        check('помічник: база знань зібрана', len(kn_urls) > 10 and {x['lang'] for x in kn['pages']} == {'en', 'uk', 'da'}, str(len(kn_urls)))
         check('помічник: без службових сторінок і закритих подій', not [u for u in kn_urls if re.search(r'/(admin|account|login)/', u)]
               and not any('data-visibility="members"' in x['text'] for x in kn['pages']))
         noindex = [u for u in kn_urls if 'name="robots" content="noindex"' in open(os.path.join(ROOT, *[x for x in re.sub(r'^https?://[^/]+/', '', u).split('/') if x], 'index.html'), encoding='utf-8').read()]

@@ -506,13 +506,17 @@ begin
   perform public.chat_stat('uk', 'events', true, 'rls-test');
   perform public.chat_stat('uk', 'events', true, 'rls-test');
   perform public.chat_stat('en', 'hacked', null, 'rls-test');
+  perform public.chat_stat('da', 'join', true, 'rls-test');
   select coalesce(sum(t.n), 0) into n from public.chat_topics t where t.section = 'rls-test' and t.topic = 'events' and t.lang = 'uk' and t.answered;
   perform set_config('t.service_chat_stat_counts', case when n = 2 then 'PASS' else 'FAIL: ' || n end, false);
   select count(*) into n from public.chat_topics t where t.section = 'rls-test' and t.topic = 'other' and t.answered is null;
   perform set_config('t.chat_stat_unknown_topic_is_other', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
+  select count(*) into n from public.chat_topics t where t.section = 'rls-test' and t.topic = 'join' and t.lang = 'da';
+  perform set_config('t.chat_stat_accepts_danish', case when n = 1 then 'PASS' else 'FAIL: ' || n end, false);
 exception when others then
   perform set_config('t.service_chat_stat_counts', 'FAIL: ' || sqlerrm, false);
   perform set_config('t.chat_stat_unknown_topic_is_other', 'FAIL: ' || sqlerrm, false);
+  perform set_config('t.chat_stat_accepts_danish', 'FAIL: ' || sqlerrm, false);
 end $$;
 reset role;
 
@@ -547,7 +551,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 do $$
 declare n int;
 begin
-  begin select coalesce(sum(t.n), 0) into n from public.chat_topics t where t.section = 'rls-test'; perform set_config('t.editor_reads_chat_topics', case when n = 3 then 'PASS' else 'FAIL: ' || n end, false);
+  begin select coalesce(sum(t.n), 0) into n from public.chat_topics t where t.section = 'rls-test'; perform set_config('t.editor_reads_chat_topics', case when n = 4 then 'PASS' else 'FAIL: ' || n end, false);
   exception when others then perform set_config('t.editor_reads_chat_topics', 'FAIL: ' || sqlerrm, false); end;
   begin update public.chat_topics set n = 0 where section = 'rls-test'; get diagnostics n = row_count; perform set_config('t.editor_cannot_change_chat_topics', case when n = 0 then 'PASS' else 'FAIL: ' || n end, false);
   exception when others then perform set_config('t.editor_cannot_change_chat_topics', 'PASS', false); end;
@@ -627,7 +631,7 @@ from unnest(array[
   'editor_creates_album', 'album_cover_format_enforced', 'album_cover_no_external', 'member_sees_only_own_rsvp', 'member_cannot_unhide_album',
   'anon_cannot_see_hidden_album_photos', 'anon_sees_public_album_photos', 'anon_sees_only_public_albums', 'anon_cannot_create_album',
   'auto_album_from_event', 'auto_album_without_event',
-  'service_chat_stat_counts', 'chat_stat_unknown_topic_is_other', 'anon_cannot_call_chat_stat', 'anon_cannot_read_chat_topics',
+  'service_chat_stat_counts', 'chat_stat_unknown_topic_is_other', 'chat_stat_accepts_danish', 'anon_cannot_call_chat_stat', 'anon_cannot_read_chat_topics',
   'member_cannot_call_chat_stat', 'member_cannot_read_chat_topics', 'member_cannot_write_chat_topics', 'editor_reads_chat_topics', 'editor_cannot_change_chat_topics',
   'admin_manages_directory', 'directory_birthday_format', 'editor_cannot_read_directory', 'editor_cannot_write_directory', 'member_cannot_read_directory',
   'member_sees_directory_contacts', 'member_sees_birthdays', 'user_cannot_see_directory', 'anon_cannot_read_directory', 'anon_cannot_see_birthdays', 'anon_cannot_see_directory_contacts',

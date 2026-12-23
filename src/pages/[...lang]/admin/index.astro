@@ -673,7 +673,7 @@ const siteEventData = siteEvents.map((e) => ({ slug: e.slug, title_en: e.title.e
       </tr>`).join('') + '</tbody>' : '';
     // Мова і розділ сайту
     const by = (key: (r: A.ChatTopicRow) => string) => { const m = new Map<string, number>(); for (const r of rows) m.set(key(r), (m.get(key(r)) ?? 0) + r.n); return [...m].sort((a, b) => b[1] - a[1]); };
-    $('[data-cs-langs]').innerHTML = meter(by((r) => (r.lang === 'uk' ? 'Українська' : 'English')), total);
+    $('[data-cs-langs]').innerHTML = meter(by((r) => (r.lang === 'uk' ? 'Українська' : r.lang === 'da' ? 'Dansk' : 'English')), total);
     $('[data-cs-sections]').innerHTML = meter(by((r) => (r.section === 'home' ? '/' : `/${r.section}/`)).slice(0, 8), total);
   }
 

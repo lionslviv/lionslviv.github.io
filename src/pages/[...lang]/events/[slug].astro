@@ -33,7 +33,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, st
         <p class="mt-5 max-w-[46ch] text-[19px] text-white/75">{description}</p>
       </div>
       <dl class="grid gap-5 text-[17px]">
-        <div><dt class="text-white/60">{s('When', 'Коли')}</dt><dd class="text-[21px] font-[620] first-letter:uppercase">{weekday(e.start, lang)}, {dateLong(e.start, lang)}</dd>{!e.timeUnknown && <dd>{time(e.start, lang)} {s('to', 'до')} {time(e.end, lang)}</dd>}</div>
+        <div><dt class="text-white/60">{s('When', 'Коли')}</dt><dd class="text-[21px] font-[620] first-letter:uppercase">{weekday(e.start, lang)}{lang === 'da' ? ' den ' : ', '}{dateLong(e.start, lang)}</dd>{!e.timeUnknown && <dd>{time(e.start, lang)} {s('to', 'до')} {time(e.end, lang)}</dd>}</div>
         <div><dt class="text-white/60">{s('Where', 'Де')}</dt><dd class="text-[21px] font-[620]">{location}</dd></div>
       </dl>
     </div>

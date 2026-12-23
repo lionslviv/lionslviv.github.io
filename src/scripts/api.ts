@@ -283,7 +283,7 @@ export async function saveAlbum(a: Omit<DbAlbum, 'updated_at'>, isNew: boolean) 
 }
 
 // ---------- статистика помічника (редактори; міграція 20261204000000_chat_topics.sql) ----------
-export type ChatTopicRow = { day: string; lang: 'en' | 'uk'; topic: string; section: string; answered: boolean | null; n: number };
+export type ChatTopicRow = { day: string; lang: 'en' | 'uk' | 'da'; topic: string; section: string; answered: boolean | null; n: number };
 export async function chatTopics(fromDay: string) {
   const { data, error } = await sb.from('chat_topics').select('day,lang,topic,section,answered,n').gte('day', fromDay).limit(5000);
   if (error) throw error;

@@ -147,7 +147,7 @@ const daUi: Dict = {
   footerCalendar: 'Kalender over arrangementer (ICS)',
   footerFeedback: 'Foreslå en forbedring af hjemmesiden',
   footerMember: 'Medlem af Lions Clubs International.',
-  footerTm: 'Lions-navne og -emblemer er varemærker tilhørende Lions Clubs International.',
+  footerTm: 'Lions-navne og -emblemer er varemærker, der tilhører Lions Clubs International.',
   forMembers: 'kun for medlemmer',
   done: 'afsluttet',
   allNews: 'Alle nyheder',

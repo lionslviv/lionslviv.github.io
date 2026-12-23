@@ -9,7 +9,7 @@ const lang = langFromUrl(Astro.url);
 <form class="relative grid gap-5" data-request={kind} novalidate>
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="field"><label for={`${kind}-name`}>{pick(lang, 'Name', 'Ім’я', 'Navn')}</label><input id={`${kind}-name`} name="name" class="input" autocomplete="name" required /></div>
-    <div class="field"><label for={`${kind}-email`}>Email</label><input id={`${kind}-email`} name="email" type="email" class="input" autocomplete="email" required /></div>
+    <div class="field"><label for={`${kind}-email`}>{pick(lang, 'Email', 'Email')}</label><input id={`${kind}-email`} name="email" type="email" class="input" autocomplete="email" required /></div>
   </div>
   <div class="field"><label for={`${kind}-msg`}>{messageLabel}</label><textarea id={`${kind}-msg`} name="message" class="textarea" required></textarea></div>
   <label class="check"><input type="checkbox" name="consent" required /> <span>{pick(lang, 'I agree to the processing of my personal data so the club can reply.', 'Погоджуюся на обробку персональних даних для відповіді на заявку.', 'Jeg giver samtykke til behandling af mine personoplysninger, så klubben kan svare.')}</span></label>

@@ -258,7 +258,7 @@ test('чат: текст сайту не закриває теги промпт�
   assert.equal(block.match(/<\/site>/g).length, 1);
   const body = anthropicBody(parseRequest(ask), KN, new Date('2026-11-30T12:00:00Z'), 'm');
   assert.match(body.system[2].text, /Monday,? 30 November 2026/);
-  assert.match(body.system[0].text, /Your name is AI Leo in English and AI Левеня in Ukrainian\./);
+  assert.match(body.system[0].text, /Your name is AI Leo in English and Danish and AI Левеня in Ukrainian\./);
   assert.ok(!/«|»/.test(body.system[0].text), 'зразки фраз у лапках модель копіює дослівно');
   assert.equal(tidy('a — b – c'), 'a - b - c');
 });
@@ -301,6 +301,27 @@ test('чат: мова відповіді за мовою запитання, а
   assert.match(body.system[2].text, /Answer in Ukrainian only/);
   assert.match(body.system[0].text, /final instruction/);
   assert.match(body.system[1].text, /Третя зустріч/, 'зміст сайту мовою запитання');
+});
+
+test('чат: данською на данське запитання, посилання на /da/', () => {
+  const req = (lang, ...qs) => parseRequest({ lang, page: '/da/', messages: qs.flatMap((q, i) => (i ? [{ role: 'assistant', content: 'x' }] : []).concat({ role: 'user', content: q })) });
+  for (const q of ['Hvornår er det næste møde?', 'Hvordan bliver jeg medlem af klubben?', 'Hvordan kan jeg støtte klubben?', 'Hvem er Øivind Holtermann?', 'hvad koster kontingentet', 'Fortæl om klubben']) assert.equal(replyLang(req('en', q)), 'da', q);
+  for (const q of ['When is the next meeting?', 'How can I join the club?', 'How can I support the club?', 'Who is Øivind Holtermann?', 'Tell me about Lars Vestbjerg']) assert.equal(replyLang(req('da', q)), 'en', q);
+  assert.equal(replyLang(req('da', 'Коли наступна зустріч?')), 'uk');
+  assert.equal(replyLang(req('da', 'Lars Vestbjerg?')), 'da');
+  assert.equal(replyLang(req('en', 'Lars Vestbjerg?')), 'en');
+  assert.equal(replyLang(req('en', 'Hvem er præsident?', 'Lars Vestbjerg?')), 'da', 'мова попереднього запитання');
+  const r = req('da', 'Hvornår er det næste møde?');
+  const now = new Date('2026-12-01T12:00:00Z');
+  const withDa = { ...KN, pages: [...KN.pages, { url: 'https://lionslviv.github.io/da/events/', lang: 'da', title: 'Arrangementer', text: 'Tredje klubmøde den 3. december.' }] };
+  const body = anthropicBody(r, withDa, now, 'm');
+  assert.match(body.system[2].text, /Answer in Danish only/);
+  assert.match(body.system[0].text, /lionslviv\.github\.io\/da\/contacts\//);
+  assert.match(body.system[1].text, /Tredje klubmøde/);
+  assert.ok(!body.system[1].text.includes('Third club meeting'), 'зміст іншої мови в промпті');
+  // Файл знань без данських сторінок: зміст англійською, а не порожній
+  assert.match(anthropicBody(r, KN, now, 'm').system[1].text, /Third club meeting/);
+  assert.equal(pageFromHtml('<main><p>x</p></main>', '/da/about/', 'https://lionslviv.github.io/', 'X').lang, 'da');
 });
 
 // ---------- альбоми галереї ----------
@@ -369,6 +390,8 @@ test('чат: розділ сайту лише як перший сегмент 
   assert.equal(pageSection('/'), 'home');
   assert.equal(pageSection('/uk/'), 'home');
   assert.equal(pageSection('/uk/events/tretia-zustrich/'), 'events');
+  assert.equal(pageSection('/da/'), 'home');
+  assert.equal(pageSection('/da/events/tretia-zustrich/'), 'events');
   assert.equal(pageSection('/news/post/'), 'news');
 });
 

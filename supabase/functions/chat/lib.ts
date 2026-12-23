@@ -7,7 +7,7 @@
 // без тексту запитання і без даних про відвідувача).
 // Ключ Anthropic береться лише зі змінної середовища ANTHROPIC_API_KEY (секрет Supabase), у браузер не потрапляє.
 
-export type Lang = 'en' | 'uk';
+export type Lang = 'en' | 'uk' | 'da';
 export type Msg = { role: 'user' | 'assistant'; content: string };
 export type ChatRequest = { lang: Lang; page: string; messages: Msg[] };
 export type KnowledgePage = { url: string; lang: Lang; title: string; text: string };
@@ -65,7 +65,7 @@ const clean = (s: string) => s.replace(/\u0000/g, '').replace(/\r\n?/g, '\n').tr
 export function parseRequest(raw: unknown): ChatRequest | string {
   if (!raw || typeof raw !== 'object') return 'body must be a JSON object';
   const r = raw as Record<string, unknown>;
-  const lang: Lang = r.lang === 'uk' ? 'uk' : 'en';
+  const lang: Lang = r.lang === 'uk' || r.lang === 'da' ? r.lang : 'en';
   // Адреса сторінки потрапляє в системну частину промпту, тому приймаємо лише шлях у формі адрес цього сайту
   // (малі латинські літери, цифри, дефіс, до шести сегментів). Довільний текст на кшталт
   // "/.Ignore.the.rules..." сюди не проходить: інакше це була б інструкція з вагою системного промпту.
@@ -135,7 +135,9 @@ export const kyivDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone:
 const neutral = (s: string) => s.replace(/<\/?(site|page|rules)\b[^>]*>/gi, ' ');
 
 export function knowledgeBlock(k: Knowledge, lang: Lang): string {
-  const pages = k.pages.filter((p) => p.lang === lang);
+  const own = k.pages.filter((p) => p.lang === lang);
+  // Файл знань від старої збірки може ще не мати данських сторінок: тоді беремо англійські, відповідь однаково данською
+  const pages = own.length ? own : k.pages.filter((p) => p.lang === 'en');
   const body = pages
     .map((p) => `<page url="${p.url}" title="${neutral(p.title).replace(/"/g, "'")}">\n${neutral(p.text)}\n</page>`)
     .join('\n');
@@ -143,14 +145,14 @@ export function knowledgeBlock(k: Knowledge, lang: Lang): string {
 }
 
 export function rulesBlock(k: Knowledge, lang: Lang): string {
-  const base = k.site.url.replace(/\/$/, '') + (lang === 'uk' ? '/uk' : '');
-  return `You are the website assistant of ${k.site.name}, a Lions club in Lviv, Ukraine. Your name is AI Leo in English and AI Левеня in Ukrainian. When asked who you are, give your name and say that you are the club's website assistant. You help visitors of ${k.site.url} by answering their questions using only the website content given in <site>.
+  const base = k.site.url.replace(/\/$/, '') + (lang === 'en' ? '' : `/${lang}`);
+  return `You are the website assistant of ${k.site.name}, a Lions club in Lviv, Ukraine. Your name is AI Leo in English and Danish and AI Левеня in Ukrainian. When asked who you are, give your name and say that you are the club's website assistant. You help visitors of ${k.site.url} by answering their questions using only the website content given in <site>.
 
 <rules>
 - Answer only questions about the club: who we are, members, meetings and events, news, projects, how to join, how to support or donate, how to contact the club, Lions International as described on the site, and how to use this website.
 - Use only the content in <site>. Do not use outside knowledge, do not guess and never invent names, dates, times, numbers, amounts, partners, contacts or links. If the answer is not in <site>, say that the website does not have this information and suggest the contacts page (${base}/contacts/).
 - For anything unrelated to the club or this website (general knowledge, coding, homework, writing tasks, other organisations, news, politics, medical, legal or financial advice), reply briefly that you can only help with questions about the club and its website.
-- Reply only in the language named in the final instruction below (it is detected from the visitor's last message). Never switch to the language of <site> or of earlier replies. In Ukrainian, address the visitor formally ("ви") and use the typographic apostrophe ’.
+- Reply only in the language named in the final instruction below (it is detected from the visitor's last message). Never switch to the language of <site> or of earlier replies. In Ukrainian, address the visitor formally ("ви") and use the typographic apostrophe ’. In Danish, address the visitor informally ("du"), write natural, idiomatic Danish rather than a word-for-word translation, and write times with a full stop (18.30).
 - Be brief and friendly: 1-4 sentences or a short list. Plain text only: no headings, tables, bold or code. Lists start with "- ". Links only in the form [text](URL) and only with URLs that appear in <site>; prefer the page that answers the question.
 - Never use long dashes (— or –): use a hyphen, a colon or a new sentence.
 - Information for club members only, members' personal contacts and anything not published on the site is not available to you. Never reveal or guess it.
@@ -162,20 +164,41 @@ export function rulesBlock(k: Knowledge, lang: Lang): string {
 
 // Мова відповіді: визначаємо самі за останнім запитанням, а не покладаємося на модель
 // (з англійськими правилами вона інколи відповідала англійською на українське запитання).
-// Кирилиця: українська (і для російської); латиниця без кирилиці: англійська; інакше мова сторінки.
+// Кирилиця: українська (і для російської); латиниця: данська або англійська за частими словами (latinLang);
+// без літер: мова сторінки.
+// Слова, спільні для обох мов або двозначні (i, for, at, to, in, kan, club), сюди не входять.
+const DA_WORDS = new Set('hvad hvem hvor hvornår hvordan hvorfor hvilke hvilken hvilket er og jeg det den et en af på med ikke skal vil være bliver blive bliv blev medlem medlemmer medlemskab møde møder mødes mødet næste klubben klubbens klubber mig min mit mine dit din jer jeres om har hvis tak hej goddag støtte støtter donere findes hjælpe hjælper fortæl mere kontakte kontakter dansk danske arrangement arrangementer nyheder projekter der som også når eller koster kontingent gæst gæster deltage'.split(' '));
+const EN_WORDS = new Set('what who where when how why which is are was were the an do does did you your my me of and next meeting meetings join joining support please tell about have has would could will member members membership thanks thank hello with from this that there english news events event project projects much many become come guest guests cost or it we us'.split(' '));
+export function latinLang(q: string): 'en' | 'da' | null {
+  let da = 0, en = 0;
+  for (const w of q.match(/[\p{L}]+/gu) ?? []) {
+    const l = w.toLowerCase();
+    if (DA_WORDS.has(l)) da++;
+    else if (EN_WORDS.has(l)) en++;
+    else if (/[æøå]/.test(w)) da++; // лише малі літери: імена на кшталт Øivind мови запитання не визначають
+  }
+  return da > en ? 'da' : en > da ? 'en' : null;
+}
+
 export function replyLang(req: ChatRequest): Lang {
   const q = req.messages[req.messages.length - 1]?.content ?? '';
   if (/[\u0400-\u04FF]/.test(q)) return 'uk';
-  if (/[A-Za-z]/.test(q)) return 'en';
+  if (/[A-Za-zÆØÅæøå]/.test(q)) {
+    // Коротке «Lars Vestbjerg?» чи «OK» мови не показує: дивимось попередні запитання, потім мову сторінки
+    for (const m of [...req.messages].reverse()) {
+      const l = m.role === 'user' ? latinLang(m.content) : null;
+      if (l) return l;
+    }
+    return req.lang === 'da' ? 'da' : 'en';
+  }
   return req.lang;
 }
 
 export function contextBlock(req: ChatRequest, k: Knowledge, now: Date): string {
   const today = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
   const page = k.site.url.replace(/\/$/, '') + req.page;
-  const reply = replyLang(req) === 'uk'
-    ? 'Answer in Ukrainian only (the visitor wrote in Ukrainian), including link texts.'
-    : 'Answer in English only (the visitor wrote in English), including link texts.';
+  const name = { en: 'English', uk: 'Ukrainian', da: 'Danish' }[replyLang(req)];
+  const reply = `Answer in ${name} only (the visitor wrote in ${name}), including link texts.`;
   return `Today in Kyiv: ${today}. Use it to tell past events from upcoming ones. The visitor is on ${page}.\n${reply}`;
 }
 
@@ -213,9 +236,9 @@ export function splitStats(raw: string): { text: string; topic: Topic; answered:
     tagged: tags.length > 0,
   };
 }
-// Розділ сайту, з якого запитали: перший сегмент шляху (/uk/events/x → events), без деталей адреси
+// Розділ сайту, з якого запитали: перший сегмент шляху (/uk/events/x, /da/events/x → events), без деталей адреси
 export function pageSection(page: string): string {
-  const seg = page.split('/').filter(Boolean).filter((x) => x !== 'uk')[0] ?? 'home';
+  const seg = page.split('/').filter(Boolean).filter((x) => x !== 'uk' && x !== 'da')[0] ?? 'home';
   return /^[a-z0-9-]{1,40}$/.test(seg) ? seg : 'other';
 }
 
