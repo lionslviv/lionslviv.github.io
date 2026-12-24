@@ -70,6 +70,17 @@
 
 Оновлювати функцію після змін у `supabase/functions/chat/`: Supabase → Edge Functions → chat → Code, замінити вміст файлу і натиснути Deploy (або командою з кроку 3). GitHub Pages функцію не розгортає.
 
+## Автоматичне розгортання (з 24.12.2026)
+
+`.github/workflows/functions.yml` розгортає обидві функції (`chat` за адресою `quick-api` і `join-notify`) після кожної зміни в `supabase/functions/` у `main` і вручну (Actions → Deploy Edge Functions → Run workflow). Спершу проходять модульні тести, після розгортання перевіряється, що помічник відповідає.
+
+Щоб це запрацювало, один раз:
+1. Supabase → аватар угорі праворуч → Account preferences → Access Tokens → Generate new token (назва, наприклад, `github-functions`). Токен показується один раз.
+2. GitHub → репозиторій → Settings → Secrets and variables → Actions → New repository secret: назва `SUPABASE_ACCESS_TOKEN`, значення токен.
+3. Actions → Deploy Edge Functions → Run workflow.
+
+Без секрету запуск завершується зеленим із приміткою «функції не розгорнуто», і функції оновлюються вручну, як описано вище. Токен дає доступ до керування проєктами акаунта Supabase, тому зберігати його лише в секретах GitHub; відкликати можна там само, де створено. Секрети функцій (`ANTHROPIC_API_KEY`, `RESEND_API_KEY` та інші) задаються в Supabase, як і раніше.
+
 ## Якщо щось не так
 
 | Симптом | Причина і що робити |

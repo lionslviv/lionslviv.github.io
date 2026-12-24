@@ -136,7 +136,7 @@
 - `.github/workflows/deploy-pages.yml`: збірка і публікація на GitHub Pages на кожен push у `main` і кожні 30 хвилин. Зі змінною `REQUIRE_LIVE_DATA=1` збірка падає, якщо база недоступна (щоб не опублікувати запасні дані); запуск вручну (Run workflow) цю вимогу знімає.
 - `.github/workflows/ci.yml`: перевірка типів, збірка, тести інтерфейсу на збірці з живими даними бази, тести доступу для аноніма і модульні тести, а також job `sql`: усі міграції і `tests/rls_roles.sql` на порожньому PostgreSQL 16 із заглушкою Supabase (`tests/local-db`). Токен CI лише для читання (`permissions: contents: read`). Дії закріплені за SHA (`.github/dependabot.yml` пропонує оновлення).
 - Нова міграція бази застосовується вручну в Supabase SQL Editor (по черзі, за датою в назві файлу).
-- Edge Function `chat` розгортається окремо: `npx supabase functions deploy quick-api --project-ref lyoicjdpqzvsfluromvo --no-verify-jwt` (docs/chat-assistant.md).
+- Edge Functions `chat` (адреса `quick-api`) і `join-notify` розгортає `.github/workflows/functions.yml` після змін у `supabase/functions/` і вручну з Actions, якщо задано секрет `SUPABASE_ACCESS_TOKEN`; без нього вручну в панелі Supabase (docs/chat-assistant.md, «Автоматичне розгортання»).
 - Власний домен: `public/CNAME` + змінні `BASE_PATH` і `SITE_URL` у GitHub, адреси в Supabase Auth.
 
 ## 9. Резервні копії
@@ -183,7 +183,7 @@
 - Проєкти і пріоритети поки заглушки, учасники редагуються в коді, а не в адмінці.
 - Підписи є лише у фото з бази; фото альбомів із коду (`public/gallery/`) підписів поки не мають. Прихований альбом ховає фото на сайті й в API, але файли альбому з коду лишаються в репозиторії й у новині про подію, а файл у публічному бакеті доступний за прямим (невгадуваним) посиланням.
 - Міграцію `20261203000000_albums_captions.sql` застосовують вручну: до неї альбоми будуються з подій, як раніше, а вкладка «Альбоми» і поля підписів показують підказку.
-- Регулярні зустрічі задаються в коді, а не в адмінці. Немає email-сповіщень, rich-text редактора, входу через Apple. Вхід через Google увімкнено 27.11.2026 (Google Cloud: проєкт `lviv-lions-site` на lions.lviv.admin@gmail.com, налаштування в [google-login.md](google-login.md)).
+- Регулярні зустрічі задаються в коді, а не в адмінці. Email-сповіщення лише про заявки на вступ і, за бажанням, побажання (join-notify). Немає rich-text редактора, входу через Apple. Вхід через Google увімкнено 27.11.2026 (Google Cloud: проєкт `lviv-lions-site` на lions.lviv.admin@gmail.com, налаштування в [google-login.md](google-login.md)).
 - Файли до побажань (приватний бакет `feedback-files`) входять у щомісячну резервну копію, лише якщо додано секрет GitHub `SUPABASE_SECRET_KEY` ([backup.md](backup.md)); без нього в запуску буде попередження.
 - Supabase Auth дозволяє реєстрацію з паролем через API, хоча сайт її не використовує. Роль із запрошення тепер дається лише після підтвердження email, але варто перевірити в Supabase (Authentication → Sign In / Providers → Email) мінімальну довжину пароля і ввімкнений «Secure email change».
 - Міграцію `20261202000000_forms_hardening.sql` застосовують вручну: доки її немає в базі, ліміти форм обходяться датою заднім числом, ліміту на одну адресу і квоти на файли побажань немає (код сайту працює і до, і після міграції).

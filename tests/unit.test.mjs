@@ -515,6 +515,79 @@ test('join-notify: без налаштувань 500, помилка Resend 502,
   assert.deepEqual(joinNotify.recipients('a@b.co, bad, c@d.org'), ['a@b.co', 'c@d.org']);
 });
 
+// Заглушка бази для денної межі: REST повертає content-range із кількістю рядків за добу.
+function jnDepsDb(count, env = {}) {
+  const calls = [];
+  const e = { ...JN_ENV, SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_x', ...env };
+  return { calls, deps: { env: (k) => e[k], log: () => {}, fetch: async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).startsWith('https://db.example')) return count === null ? new Response('{}', { status: 500 }) : new Response('[]', { status: 206, headers: { 'content-range': `0-0/${count}` } });
+    return new Response('{}', { status: 200 });
+  } } };
+}
+const sent = (calls) => calls.filter((c) => c.url === 'https://api.resend.com/emails');
+
+test('join-notify: денна межа листів: понад межу лист не йде, на межі з приміткою, без бази надсилаємо', async () => {
+  let t = jnDepsDb(5);
+  assert.equal((await joinNotify.handle(jnReq(jnPayload({})), t.deps)).status, 200);
+  assert.equal(sent(t.calls).length, 1);
+  assert.match(t.calls[0].url, /\/rest\/v1\/contact_requests\?kind=eq\.join&created_at=gte\./);
+  assert.equal(t.calls[0].init.headers.apikey, 'sb_secret_x');
+  assert.equal(t.calls[0].init.headers.authorization, undefined);
+  assert.ok(!JSON.parse(sent(t.calls)[0].init.body).text.includes('Daily email limit'));
+
+  t = jnDepsDb(30);
+  await joinNotify.handle(jnReq(jnPayload({})), t.deps);
+  assert.match(JSON.parse(sent(t.calls)[0].init.body).text, /Daily email limit reached/);
+
+  t = jnDepsDb(31);
+  const res = await joinNotify.handle(jnReq(jnPayload({})), t.deps);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).skipped, 'daily limit');
+  assert.equal(sent(t.calls).length, 0);
+
+  t = jnDepsDb(4, { JOIN_NOTIFY_DAILY: '3' });
+  await joinNotify.handle(jnReq(jnPayload({})), t.deps);
+  assert.equal(sent(t.calls).length, 0);
+
+  t = jnDepsDb(null);
+  await joinNotify.handle(jnReq(jnPayload({})), t.deps);
+  assert.equal(sent(t.calls).length, 1);
+  assert.equal(joinNotify.dailyLimit('abc'), 30);
+  assert.equal(joinNotify.dailyLimit('0'), 30);
+  assert.equal(joinNotify.dailyLimit('100'), 100);
+});
+
+const fbPayload = (rec) => ({ type: 'INSERT', table: 'site_feedback', schema: 'public', record: { id: '1', kind: 'bug', page: '/uk/events/', message: 'Broken <b>link</b>', name: 'Olha', email: 'olha@example.com', files: [{ path: 'u/a.png' }], created_at: '2026-12-24T10:00:00Z', ...rec } });
+
+test('join-notify: побажання до сайту йде листом лише з FEEDBACK_NOTIFY_TO і не на адресу заявок', async () => {
+  let t = jnDeps();
+  let res = await joinNotify.handle(jnReq(fbPayload({})), t.deps);
+  assert.equal(res.status, 200);
+  assert.equal(t.calls.length, 0);
+
+  t = jnDeps({ ...JN_ENV, FEEDBACK_NOTIFY_TO: 'admin@example.com' });
+  res = await joinNotify.handle(jnReq(fbPayload({})), t.deps);
+  assert.equal(res.status, 200);
+  const m = JSON.parse(t.calls[0].init.body);
+  assert.deepEqual(m.to, ['admin@example.com']);
+  assert.equal(m.reply_to, 'olha@example.com');
+  assert.match(m.subject, /^Website feedback \(bug\): Olha$/);
+  assert.match(m.text, /Page: \/uk\/events\//);
+  assert.match(m.text, /Attached files: 1/);
+  assert.ok(!m.html.includes('<b>link</b>'));
+
+  const anon = joinNotify.buildFeedbackEmail(joinNotify.parseFeedback(fbPayload({ name: null, email: null, files: [], page: null })), { from: 'f@x.org', to: ['t@x.org'], siteUrl: 'https://s.org' });
+  assert.match(anon.subject, /a visitor/);
+  assert.equal(anon.reply_to, undefined);
+  assert.ok(!/\n\n\n/.test(anon.text));
+
+  t = jnDepsDb(31, { FEEDBACK_NOTIFY_TO: 'admin@example.com' });
+  await joinNotify.handle(jnReq(fbPayload({})), t.deps);
+  assert.match(t.calls[0].url, /\/rest\/v1\/site_feedback\?created_at=gte\./);
+  assert.equal(sent(t.calls).length, 0);
+});
+
 test('phoneDisplay: український номер завжди у форматі +380 XX XXX XXXX', () => {
   for (const raw of ['+380968350489', '+380 (63) 216 26 12', '+38 067 945 4004', '067 674 6866', '0676746866', '380676746866', '80676746866', ' +38(067)-674-68-66 ']) {
     assert.match(phoneDisplay(raw), /^\+380 \d{2} \d{3} \d{4}$/, raw);
