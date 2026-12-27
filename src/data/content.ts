@@ -488,9 +488,11 @@ export const members: Member[] = [
     since: 2026,
     field: { en: 'International relations, Ivan Franko National University of Lviv', uk: 'Міжнародні відносини, ЛНУ імені Івана Франка' },
     bio: {
-      en: 'Club secretary. Graduate in International Relations from Ivan Franko National University of Lviv.',
-      uk: 'Секретар клубу. За освітою фахівчиня з міжнародних відносин, випускниця Львівського національного університету імені Івана Франка.',
+      en: 'Club secretary. Project manager at Mobile Clinics since 2023. In 2020-2023 she was a project manager for OpenExchange, Inc., running virtual conferences and results calls for major international banks, and in 2019-2020 she coordinated international projects at LAGOM INTL. Earlier she headed the lease and sales department of a Lviv real estate company. Graduate in International Relations from Ivan Franko National University of Lviv.',
+      uk: 'Секретар клубу. З 2023 року менеджерка проєктів у Mobile Clinics. У 2020-2023 роках була менеджеркою проєктів для OpenExchange, Inc.: організовувала віртуальні конференції та звітні дзвінки для великих міжнародних банків, у 2019-2020 роках координувала міжнародні проєкти в LAGOM INTL. Раніше очолювала відділ оренди і продажу у львівській компанії з нерухомості. За освітою фахівчиня з міжнародних відносин, випускниця Львівського національного університету імені Івана Франка.',
     },
+    // 27.12.2026 біо доповнено з її LinkedIn (посилання дав Віктор)
+    linkedin: 'https://www.linkedin.com/in/iryna-melnyk-011131188/',
     board: true, real: true, photo: '/members/iryna-melnyk.jpg', birthday: '01-09',
   },
   {
@@ -743,6 +745,7 @@ export const members: Member[] = [
       uk: 'Науковець, технологічний підприємець і фахівець з розробки програмного забезпечення з Польщі. Доцент кафедри банківської справи Вроцлавського економічного університету, де працює з 1997 року, співзасновник і CEO компанії SophScope Ltd., яка спеціалізується на розробці для SAP і мобільних застосунках. Наукові інтереси: банківські інформаційні системи, інформаційна безпека та управління ризиками.',
     },
     country: 'PL',
+    linkedin: 'https://www.linkedin.com/in/dariusz-wawrzyniak-771a0b4/',
     board: false, real: true, photo: '/members/dariusz-wawrzyniak.jpg', birthday: '11-02',
   },
   {
