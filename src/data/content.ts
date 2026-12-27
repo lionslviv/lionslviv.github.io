@@ -564,10 +564,11 @@ export const members: Member[] = [
     name: { en: 'Vasyl Mikula', uk: 'Василь Мікула' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    field: { en: 'TEC3', uk: 'TEC3' },
+    // Біо 27.12.2026 з його LinkedIn (linkedin.com/in/mvasyl)
+    field: { en: 'TEC3, Caritas Ukraine', uk: 'TEC3, «Карітас України»' },
     bio: {
-      en: 'Co-owner of TEC3.',
-      uk: 'Співвласник компанії TEC3.',
+      en: 'Co-owner of TEC3 since 2022, a Lviv sewing company that makes military and specialised equipment, from concept to finished product. Project manager at Caritas Ukraine since 2022 and director of Dy-Vo since 2020. Earlier spent more than 15 years as deputy head of the Rafail Metropolitan Pilgrimage Centre.',
+      uk: 'З 2022 року співвласник TEC3, львівської швейної компанії, яка виготовляє військове і спеціальне спорядження від задуму до готового виробу. З 2022 року проєктний менеджер у «Карітас України», з 2020 року директор Dy-Vo. Раніше понад 15 років був заступником керівника Митрополичого паломницького центру «Рафаїл».',
     },
     // Фото надав Віктор 16.12.2026
     board: false, real: true, photo: '/members/vasyl-mikula.jpg', birthday: '09-17',
@@ -655,11 +656,11 @@ export const members: Member[] = [
     name: { en: 'Lidiya Sydun', uk: 'Лідія Сидун' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з LinkedIn (linkedin.com/in/lidiya-sydun-473879261), лише посада
-    field: { en: 'IPL A/S', uk: 'IPL A/S' },
+    // Біо 27.12.2026 з її LinkedIn (linkedin.com/in/lidiya-sydun-473879261, посилання дав Віктор); фото з того ж профілю
+    field: { en: 'Linka Group', uk: 'Linka Group' },
     bio: {
-      en: 'Customer Service Manager at IPL A/S.',
-      uk: 'Менеджерка з обслуговування клієнтів у IPL A/S.',
+      en: 'Area Sales Manager in Ukraine at Linka Group (Linka Energy A/S), a Danish maker of biomass and waste-to-energy heating solutions, since January 2026. Helps Ukrainian businesses and communities produce heat and power from straw, wood chips and other local biomass. Previously headed the Ukrainian office and customer service of IPL A/S (2020-2025) and worked in import and export at NG Metal and Eney.',
+      uk: 'З січня 2026 року регіональна менеджерка з продажу в Україні в Linka Group (Linka Energy A/S), данському виробникові обладнання, що дає тепло й енергію з біомаси та відходів. Допомагає українським підприємствам і громадам виробляти тепло й електроенергію із соломи, деревної тріски та іншої місцевої біомаси. До того очолювала український офіс і службу підтримки клієнтів IPL A/S (2020-2025), працювала з імпортом та експортом у NG Metal і Eney.',
     },
     board: false, real: true, birthday: '08-16',
   },
