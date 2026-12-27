@@ -682,7 +682,8 @@ export const members: Member[] = [
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
     country: 'DK',
-    board: false, real: true, birthday: '03-03',
+    // Фото надав Віктор 27.12.2026
+    board: false, real: true, photo: '/members/oivind-holtermann.jpg', birthday: '03-03',
   },
   {
     slug: 'yuliia-boiko',
