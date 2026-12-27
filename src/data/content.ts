@@ -673,7 +673,7 @@ export const members: Member[] = [
       uk: 'З 2022 року фінансовий і юридичний директор Mobile Clinics. Випускник Львівського національного університету імені Івана Франка. У 2011-2016 роках працював в Advice Group у Львові, пройшов шлях від молодшого до старшого юриста: злиття і поглинання, корпоративне право, інтелектуальна власність, нерухомість і будівництво. У 2013-2015 роках також був директором ТОВ «Терра-Агронова».',
     },
     linkedin: 'https://www.linkedin.com/in/maksym-ivanyshyn-b79b7853/',
-    board: false, real: true, birthday: '08-11',
+    board: false, real: true, photo: '/members/maksym-ivanyshyn.jpg', birthday: '08-11',
   },
   {
     slug: 'lidiya-sydun',
@@ -687,7 +687,7 @@ export const members: Member[] = [
       uk: 'З січня 2026 року регіональна менеджерка з продажу в Україні в Linka Group (Linka Energy A/S), данському виробникові обладнання, що дає тепло й енергію з біомаси та відходів. Допомагає українським підприємствам і громадам виробляти тепло й електроенергію із соломи, деревної тріски та іншої місцевої біомаси. До того очолювала український офіс і службу підтримки клієнтів IPL A/S (2020-2025), працювала з імпортом та експортом у NG Metal і Eney.',
     },
     linkedin: 'https://www.linkedin.com/in/lidiya-sydun-473879261/',
-    board: false, real: true, birthday: '08-16',
+    board: false, real: true, photo: '/members/lidiya-sydun.jpg', birthday: '08-16',
   },
   {
     slug: 'pavlo-fishchuk',
@@ -701,7 +701,7 @@ export const members: Member[] = [
       uk: 'Засновник і директор холдингової компанії «Укрбуд-1» на Львівщині: її компанії будують житло в області, зокрема житлові комплекси у Винниках. Засновник UA Biogas Energy, яка розвиває біогазові заводи, виробника дронів FlyFish, агрокомпанії Li-tay і бізнесу з розробки баштових кранів. Співзасновник і член Ukrainian Business Brotherhood.',
     },
     linkedin: 'https://www.linkedin.com/in/pavlo-f-4161222bb/',
-    board: false, real: true, birthday: '09-07',
+    board: false, real: true, photo: '/members/pavlo-fishchuk.jpg', birthday: '09-07',
   },
   {
     slug: 'oivind-holtermann',
@@ -731,7 +731,7 @@ export const members: Member[] = [
       uk: 'Засновниця і CEO агенції нерухомості Compass у Львові, яку створила у 2020 році. Разом із командою допомагає українським та іноземним клієнтам знаходити комерційні приміщення і житло для довгострокової оренди у Львові, а також купувати нерухомість. У нерухомості з 2015 року, раніше працювала агенткою в Novyydim і Duokom. Випускниця Львівського національного університету імені Івана Франка.',
     },
     linkedin: 'https://www.linkedin.com/in/yuliia-boiko-5b6113231/',
-    board: false, real: true, birthday: '09-19',
+    board: false, real: true, photo: '/members/yuliia-boiko.jpg', birthday: '09-19',
   },
   {
     slug: 'dariusz-wawrzyniak',
@@ -761,7 +761,7 @@ export const members: Member[] = [
     },
     country: 'US',
     linkedin: 'https://www.linkedin.com/in/vickiehny/',
-    board: false, real: true, birthday: '12-30',
+    board: false, real: true, photo: '/members/vickie-hishmeh.jpg', birthday: '12-30',
   },
 ];
 
