@@ -649,6 +649,12 @@ export const members: Member[] = [
     name: { en: 'Maksym Ivanyshyn', uk: 'Максим Іванишин' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 27.12.2026 з його LinkedIn (linkedin.com/in/maksym-ivanyshyn-b79b7853, посилання дав Віктор); фото з того ж профілю
+    field: { en: 'Mobile Clinics', uk: 'Mobile Clinics' },
+    bio: {
+      en: 'Financial and Legal Director at Mobile Clinics since 2022. Graduate of Ivan Franko National University of Lviv. In 2011-2016 he worked at Advice Group in Lviv, rising from junior to senior lawyer, on mergers and acquisitions, corporate law, intellectual property, real estate and construction. In 2013-2015 he was also director of Terra-Agronova LLC.',
+      uk: 'З 2022 року фінансовий і юридичний директор Mobile Clinics. Випускник Львівського національного університету імені Івана Франка. У 2011-2016 роках працював в Advice Group у Львові, пройшов шлях від молодшого до старшого юриста: злиття і поглинання, корпоративне право, інтелектуальна власність, нерухомість і будівництво. У 2013-2015 роках також був директором ТОВ «Терра-Агронова».',
+    },
     board: false, real: true, birthday: '08-11',
   },
   {
@@ -682,6 +688,12 @@ export const members: Member[] = [
     name: { en: 'Øivind Holtermann', uk: 'Øivind Holtermann' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 27.12.2026 з його LinkedIn (linkedin.com/in/oivindholtermann, посилання дав Віктор)
+    field: { en: 'Communication adviser, former journalist', uk: 'Радник з комунікацій, у минулому журналіст' },
+    bio: {
+      en: 'Communication adviser and former journalist based in Copenhagen. For almost 11 years (2011-2022) he was editor, press contact and journalist at Danes Worldwide, the organisation for Danes living abroad, and earlier worked as a journalist at Nyhedsavisen, Finansforbundet and the Ministry of Foreign Affairs of Denmark. From 2022 to 2026 he was an independent public relations and communication adviser, and in 2024-2025 a board member of the NGO Help Ukrainian Children. Studied at the Danish School of Media and Journalism.',
+      uk: 'Радник з комунікацій і колишній журналіст із Копенгагена. Майже 11 років (2011-2022) був редактором, прессекретарем і журналістом Danes Worldwide, організації данців, які живуть за кордоном, а до того працював журналістом у Nyhedsavisen, Finansforbundet і Міністерстві закордонних справ Данії. У 2022-2026 роках незалежний радник зі зв’язків із громадськістю та комунікацій, у 2024-2025 роках член правління громадської організації Help Ukrainian Children. Навчався в Данській школі медіа та журналістики.',
+    },
     country: 'DK',
     // Фото надав Віктор 27.12.2026
     board: false, real: true, photo: '/members/oivind-holtermann.jpg', birthday: '03-03',
