@@ -21,6 +21,7 @@ export type Post = {
   stats?: { value: string; label: L }[];
   status?: 'active' | 'done';
   source?: string;
+  updated?: string; // коли запис востаннє змінено в базі (lastmod у sitemap)
 };
 
 // Проєкти клубу: за презентацією «Lions Club Lviv International: Humanitarian Projects, Ukraine 2026» (передав Віктор 05.12.2026).
@@ -407,7 +408,7 @@ export const kindLabel: Record<Event['kind'], L> = {
 };
 
 // cover: обкладинка, обрана в адмінці (Альбоми); без неї перше фото
-export type Album = { slug: string; title: L; date: string; eventSlug?: string; photos: Art[]; note?: L; cover?: Art };
+export type Album = { slug: string; title: L; date: string; eventSlug?: string; photos: Art[]; note?: L; cover?: Art; updated?: string };
 
 const real = (dir: string, files: [string, number, number][]): Art[] =>
   files.map(([f, w, h]) => ({ seed: `${dir}-${f}`, motif: 'event', src: `/gallery/${dir}/${f}`, w, h }));
@@ -428,6 +429,15 @@ export const albums: Album[] = [
   { slug: 'druha-zustrich', title: { en: 'Second club meeting', uk: 'Друга зустріч клубу' }, date: '2026-11-19', eventSlug: 'druha-zustrich', photos: real('druha-zustrich', [['01.jpg', 1600, 900], ['02.jpg', 1200, 1600], ['03.jpg', 900, 1600], ['04.jpg', 1200, 1600], ['05.jpg', 1200, 1600]]) },
   { slug: 'persha-zustrich', title: { en: 'First club meeting', uk: 'Перша зустріч клубу' }, date: '2026-11-05', eventSlug: 'persha-zustrich', photos: real('persha-zustrich', [['01.jpg', 1600, 1200], ['02.jpg', 1600, 1200], ['03.jpg', 900, 1600], ['04.jpg', 900, 1600], ['05.jpg', 900, 1600], ['06.jpg', 900, 1600]]) },
 ];
+
+// Новина про подію (slug події -> slug новини): на сторінках події й альбому показуємо її вступ і посилання.
+export const storyByEvent: Record<string, string> = {
+  'persha-zustrich': 'persha-zustrich-klubu',
+  'druha-zustrich': 'druha-zustrich-klubu',
+  'tretia-zustrich': 'tretia-zustrich-klubu',
+  'novorichna-zustrich-2026': 'rizdviana-vechirka-klubu',
+  'zustrich-2026-12-17': 'zustrich-u-politekhnitsi',
+};
 
 // birthday: 'MM-DD' без року; публічно в календарі подій і в ICS-фіді (рішення Віктора 05.12.2026).
 // Країна походження для прапора біля імені; якщо не вказано, Україна.

@@ -55,7 +55,7 @@ const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
       box.querySelector('[data-who]')!.innerHTML = `${ct().current}: <b></b> (${ct().roles[p.role]})`;
       box.querySelector('[data-who] b')!.textContent = displayName(p);
       const go = box.querySelector<HTMLAnchorElement>('[data-go]')!;
-      go.href = `${cprefix()}${can.admin(p) ? '/admin' : '/account'}`;
+      go.href = `${cprefix()}${can.admin(p) ? '/admin/' : '/account/'}`;
       go.textContent = can.admin(p) ? ct().admin : ct().account;
       const next = savedNext();
       if (next) { go.href = next; go.textContent = ct().back; }

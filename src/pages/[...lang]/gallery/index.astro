@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
 import Photo from '../../../components/Photo.astro';
-import { albums } from '../../../data/live';
+import { albums, events, storyOf } from '../../../data/live';
 import { dateLong } from '../../../lib/format';
 import { langPaths, langOf, lp, tr, t, photoCount, pick } from '../../../i18n';
 export const getStaticPaths = langPaths;
@@ -10,6 +10,8 @@ const lang = langOf(Astro.params.lang);
 const T = t(lang);
 const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const [first, ...rest] = albums;
+// Кілька слів про альбом: вступ новини про подію або опис самої події
+const about = (a: (typeof albums)[number]) => tr(lang, storyOf(a.eventSlug)?.excerpt ?? events.find((e) => e.slug === a.eventSlug)?.description);
 const ft = tr(lang, first.title);
 // Обкладинка (обрана в адмінці або перше фото) велика, решта фото альбому поруч
 const firstCover = first.cover ?? first.photos[0];
@@ -27,6 +29,7 @@ const firstRest = first.photos.filter((p) => p !== firstCover);
         <h2 class="t-h2 group-hover:text-[var(--accent)]">{ft}</h2>
         <p class="text-soft">{dateLong(first.date, lang)}, {photoCount(lang, first.photos.length)}</p>
       </div>
+      {about(first) && <p class="mt-3 max-w-[70ch] text-[17px] text-soft">{about(first)}</p>}
     </a>
     <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {rest.map((a) => (
@@ -35,6 +38,7 @@ const firstRest = first.photos.filter((p) => p !== firstCover);
           <div>
             <h2 class="text-[21px] font-[650] tracking-[-0.015em] group-hover:text-[var(--accent)]">{tr(lang, a.title)}</h2>
             <p class="t-small mt-1">{dateLong(a.date, lang)}, {photoCount(lang, a.photos.length)}</p>
+            {about(a) && <p class="mt-2 text-[16px] text-soft">{about(a)}</p>}
           </div>
         </a>
       ))}

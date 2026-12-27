@@ -11,7 +11,7 @@ import { buildAlbums } from '../src/lib/albums.ts';
 import { birthdaysBetween, birthdayIn, addMonths } from '../src/lib/birthdays.ts';
 import { members } from '../src/data/content.ts';
 import { phoneDisplay, phoneHref } from '../src/lib/phone.ts';
-import { clipText, withSlash } from '../src/lib/seo.ts';
+import { clipText, withSlash, lastmod } from '../src/lib/seo.ts';
 import * as joinNotify from '../supabase/functions/join-notify/lib.ts';
 import { handle, parseRequest, knowledgeBlock, anthropicBody, resetKnowledgeCache, tidy, DEFAULT_MODEL, clientIp, limitKey, replyLang, contextBlock, splitStats, pageSection, TOPICS } from '../supabase/functions/chat/lib.ts';
 
@@ -626,6 +626,13 @@ test('withSlash: сторінки зі скісною рискою, файли �
   assert.equal(withSlash('/about/'), '/about/');
   assert.equal(withSlash('/events.ics'), '/events.ics');
   assert.equal(withSlash('/news/post?slug=x'), '/news/post/?slug=x');
+  assert.equal(withSlash('/news?a=1#top'), '/news/?a=1#top');
+});
+
+test('lastmod: найновіша відома дата, без дат порожньо', () => {
+  assert.equal(lastmod(['2026-12-16T14:17:52.492+00:00', undefined, '2026-12-21T20:54:10.413+00:00']), '2026-12-21T20:54:10Z');
+  assert.equal(lastmod(['не дата', undefined]), undefined);
+  assert.equal(lastmod([]), undefined);
 });
 
 import { bioParts } from '../src/lib/bio-links.ts';

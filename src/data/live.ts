@@ -3,7 +3,7 @@
 // Сайт перезбирається автоматично (GitHub Actions за розкладом), тож зміни з адмінки потрапляють сюди.
 import { SUPABASE_URL, SUPABASE_KEY, mediaUrl } from '../lib/supabase-config';
 import { isSlug } from '../lib/safe';
-import { news as staticNews, events as staticEvents, albums as staticAlbums, type Post, type Event, type Album } from './content';
+import { news as staticNews, events as staticEvents, albums as staticAlbums, storyByEvent, type Post, type Event, type Album } from './content';
 import { buildAlbums, type DbAlbumRow, type DbPhotoRow } from '../lib/albums';
 
 // Деплой (REQUIRE_LIVE_DATA=1 у deploy-pages.yml) не публікує сайт на запасних даних: якщо база недоступна,
@@ -56,7 +56,7 @@ async function albumHidden(slug: string): Promise<boolean> {
   return false;
 }
 
-type DbPost = { slug: string; title_en: string; title_uk: string; excerpt_en: string | null; excerpt_uk: string | null; body_en: string | null; body_uk: string | null; cover_url: string | null; published_at: string };
+type DbPost = { slug: string; title_en: string; title_uk: string; excerpt_en: string | null; excerpt_uk: string | null; body_en: string | null; body_uk: string | null; cover_url: string | null; published_at: string; updated_at: string };
 type DbEvent = { slug: string; title_en: string; title_uk: string; description_en: string | null; description_uk: string | null; starts_at: string; time_unknown: boolean; location_en: string | null; location_uk: string | null; visibility: 'public' | 'members' };
 type DbPhoto = DbPhotoRow & { created_at: string };
 type DbAlbum = DbAlbumRow;
@@ -103,9 +103,16 @@ function mapPost(p: DbPost): Post {
     body: { en: paras(p.body_en || p.body_uk), uk: paras(p.body_uk || p.body_en) },
     source: st?.source,
     photos: st?.photos,
+    updated: p.updated_at,
   };
 }
 export const news: Post[] = (dbPosts ? dbPosts.map(mapPost) : staticNews).sort((a, b) => b.date.localeCompare(a.date));
+
+/** Опублікована новина про подію (storyByEvent у content.ts) */
+export const storyOf = (eventSlug?: string): Post | undefined => {
+  const slug = eventSlug && storyByEvent[eventSlug];
+  return slug ? news.find((n) => n.slug === slug) : undefined;
+};
 
 // ---------- події ----------
 function mapEvent(e: DbEvent): Event {

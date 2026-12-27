@@ -13,7 +13,7 @@ export const GET: APIRoute = ({ site, params }) => {
   const body = icsCalendar(
     events.filter((e) => e.visibility === 'public').map((e): IcsEvent => ({
       uid: e.slug, title: tr(lang, e.title), start: e.start, end: e.end, location: tr(lang, e.location), description: tr(lang, e.description), allDay: e.timeUnknown,
-      url: new URL(`${pre}/events/${e.slug}`, site).toString(),
+      url: new URL(`${pre}/events/${e.slug}/`, site).toString(),
     })).concat(
       // Дні народження членів клубу: щорічні події на весь день, без року народження
       members.filter((m) => m.birthday).map((m): IcsEvent => ({
@@ -22,7 +22,7 @@ export const GET: APIRoute = ({ site, params }) => {
         // 2024 високосний: 29 лютого лишається датою, а RRULE за RFC 5545 повторює її лише у високосні роки
         start: `2024-${m.birthday}T12:00:00+02:00`, end: `2024-${m.birthday}T12:00:00+02:00`,
         allDay: true, yearly: true,
-        url: new URL(`${pre}/members/${m.slug}`, site).toString(),
+        url: new URL(`${pre}/members/${m.slug}/`, site).toString(),
       })),
     ),
     club.name,

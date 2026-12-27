@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { events, albums } from '../../../data/live';
+import StoryTeaser from '../../../components/StoryTeaser.astro';
+import { events, albums, storyOf } from '../../../data/live';
 import { club } from '../../../data/site';
 import { u } from '../../../lib/url';
 import { dateLong, weekday, time } from '../../../lib/format';
@@ -20,6 +21,7 @@ const description = tr(lang, e.description);
 const ev = { uid: e.slug, title, start: e.start, end: e.end, location, description, allDay: e.timeUnknown };
 const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsCalendar([ev], club.name))}`;
 const album = albums.find((a) => a.eventSlug === e.slug);
+const story = storyOf(e.slug);
 const isPast = new Date(e.start) < new Date();
 const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, startDate: e.start, endDate: e.end, inLanguage: lang, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: location, address: s('Lviv, Ukraine', 'Львів, Україна') }, eventStatus: 'https://schema.org/EventScheduled', image: new URL(u('/og.png'), Astro.site).toString(), organizer: { '@type': 'NGO', name: club.name, url: Astro.site?.toString() }, description };
 ---
@@ -43,7 +45,10 @@ const ld = { '@context': 'https://schema.org', '@type': 'Event', name: title, st
     {!isPast && <a href={ics} download={`${e.slug}.ics`} class="btn btn-quiet">{s('Download .ics (Apple, Outlook)', 'Завантажити .ics (Apple, Outlook)')}</a>}
     {!isPast && <button type="button" class="btn btn-gold" data-rsvp={e.slug} hidden>{s('I’m going', 'Я буду')}</button>}
     {album && <a href={lp(lang, `/gallery/${album.slug}`)} class="btn btn-quiet">{s('Event photos', 'Фото з події')}</a>}
+    {!isPast && <a href={lp(lang, '/join')} class="btn btn-quiet">{s('How to join', 'Як долучитися')}</a>}
+    {!isPast && <a href={lp(lang, '/contacts')} class="btn btn-quiet">{s('Write to us', 'Написати нам', 'Skriv til os')}</a>}
   </section>
+  {story && <section class="wrap"><StoryTeaser post={story} /></section>}
   <section class="wrap-narrow pb-24">
     <p class="t-small" data-rsvp-note></p>
   </section>

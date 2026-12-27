@@ -57,10 +57,10 @@ const switchLabel = (name: string) => pick(lang, `Switch to ${name}`, `Пере�
     const T = ct();
     const pre = cprefix();
     document.querySelectorAll<HTMLAnchorElement>('[data-auth-chip]').forEach((a) => {
-      if (!user) { a.textContent = T.signIn; a.href = `${pre}/login`; a.removeAttribute('title'); return; }
+      if (!user) { a.textContent = T.signIn; a.href = `${pre}/login/`; a.removeAttribute('title'); return; }
       a.textContent = can.admin(user) ? T.admin : T.account;
       // Адмінка лише англійською й українською: з данської версії ведемо в англійську
-      a.href = can.admin(user) ? `${clang() === 'da' ? base : pre}/admin` : `${pre}/account`;
+      a.href = can.admin(user) ? `${clang() === 'da' ? base : pre}/admin/` : `${pre}/account/`;
       a.title = `${displayName(user)}: ${T.roles[user.role]}`;
     });
   }
@@ -87,7 +87,7 @@ const switchLabel = (name: string) => pick(lang, `Switch to ${name}`, `Пере�
     document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
       const to = a.dataset.langSwitch === 'uk' || a.dataset.langSwitch === 'da' ? `/${a.dataset.langSwitch}` : '';
       const q = to === '/da' && /^\/admin(\/|$)/.test(p) ? '/' : p; // адмінки данською немає
-      const target = to ? `${base}${to}${q === '/' ? '' : q}` : `${base}${q}`;
+      const target = to ? `${base}${to}${q}` : `${base}${q}`;
       a.href = (target + location.search) || '/';
     });
     try { localStorage.setItem('llp.lang', cur === 'uk' || cur === 'da' ? cur : 'en'); } catch { /* ignore */ }

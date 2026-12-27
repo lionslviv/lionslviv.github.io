@@ -10,7 +10,7 @@ const T = t(lang);
 const year = new Date().getFullYear();
 // Посилання на форму побажань передає сторінку, з якої прийшла людина
 const here = Astro.url.pathname;
-const feedbackHref = `${lp(lang, '/feedback')}/${/\/feedback\/?$/.test(here) ? '' : `?page=${encodeURIComponent(here)}`}`;
+const feedbackHref = `${lp(lang, '/feedback')}${/\/feedback\/?$/.test(here) ? '' : `?page=${encodeURIComponent(here)}`}`;
 ---
 <footer class="bg-[var(--color-lions-deep)] text-white">
   <div class="wrap grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr_1fr]">

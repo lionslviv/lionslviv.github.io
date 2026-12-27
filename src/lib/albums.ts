@@ -3,8 +3,8 @@
 import type { Album, Art } from '../data/content';
 import type { L } from '../i18n';
 
-export type DbAlbumRow = { slug: string; title_en: string; title_uk: string; album_date: string | null; event_slug: string | null; cover_path: string | null };
-export type DbPhotoRow = { album_slug: string; storage_path: string; caption_en?: string | null; caption_uk?: string | null };
+export type DbAlbumRow = { slug: string; title_en: string; title_uk: string; album_date: string | null; event_slug: string | null; cover_path: string | null; updated_at?: string };
+export type DbPhotoRow = { album_slug: string; storage_path: string; caption_en?: string | null; caption_uk?: string | null; created_at?: string };
 type EventRef = { slug: string; title: L; start: string };
 
 const both = (en: string | null | undefined, uk: string | null | undefined): L => ({ en: en || uk || '', uk: uk || en || '' });
@@ -40,7 +40,9 @@ export function buildAlbums(o: {
     if (!list.length) { empty.push({ slug, title, date }); continue; }
     // Обкладинка лише з фото цього альбому: якщо фото видалили, береться перше
     const cover = db?.cover_path ? list.find((p) => p.seed === db.cover_path || p.src === db.cover_path) : undefined;
-    albums.push({ slug, title, date, eventSlug: ev?.slug, photos: list, note: st?.note, cover });
+    // Остання зміна альбому: рядок альбому в адмінці або найновіше фото з бази
+    const updated = [db?.updated_at, ...photos.filter((p) => p.album_slug === slug).map((p) => p.created_at)].filter((d): d is string => !!d).sort().at(-1);
+    albums.push({ slug, title, date, eventSlug: ev?.slug, photos: list, note: st?.note, cover, updated });
   }
   const byDate = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
   return { albums: albums.sort(byDate), empty: empty.sort(byDate) };

@@ -4,7 +4,8 @@ import PageHead from '../../../components/PageHead.astro';
 import Photo from '../../../components/Photo.astro';
 import Comments from '../../../components/Comments.astro';
 import Lightbox from '../../../components/Lightbox.astro';
-import { albums, events } from '../../../data/live';
+import StoryTeaser from '../../../components/StoryTeaser.astro';
+import { albums, events, storyOf } from '../../../data/live';
 import { dateLong } from '../../../lib/format';
 import { langOf, lp, tr, photoCount, pick, LANG_PARAMS } from '../../../i18n';
 export function getStaticPaths() {
@@ -15,10 +16,13 @@ const lang = langOf(Astro.params.lang);
 const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
 const title = tr(lang, a.title);
 const ev = events.find((e) => e.slug === a.eventSlug);
+const about = ev ? tr(lang, ev.description) : '';
+const story = storyOf(a.eventSlug);
 const ratios = ['4 / 3', '3 / 4', '1 / 1', '4 / 3', '3 / 2', '4 / 5'];
 ---
-<Base title={`${s('Photos', 'Фото', 'Billeder')}: ${title}`} description={`${s('Photo album', 'Фотоальбом', 'Fotoalbum')}: ${title}, ${dateLong(a.date, lang)}, ${photoCount(lang, a.photos.length)}.`}>
+<Base title={`${s('Photos', 'Фото', 'Billeder')}: ${title}`} description={`${s('Photo album', 'Фотоальбом', 'Fotoalbum')}: ${title}, ${dateLong(a.date, lang)}, ${photoCount(lang, a.photos.length)}.${about ? ` ${about}` : ''}`}>
   <PageHead title={title} lead={`${dateLong(a.date, lang)}, ${photoCount(lang, a.photos.length)}`} back={{ href: '/gallery', label: s('All albums', 'Усі альбоми') }}>
+    {about && <p class="mt-5 max-w-[62ch] text-[17px] text-soft">{about}</p>}
     {ev && <a class="link mt-4 inline-block" href={lp(lang, `/events/${ev.slug}`)}>{s('About the event', 'Про подію')}</a>}
   </PageHead>
   <section class="wrap pb-16">
@@ -33,6 +37,7 @@ const ratios = ['4 / 3', '3 / 4', '1 / 1', '4 / 3', '3 / 2', '4 / 5'];
         </figure>
       ))}
     </div>
+    {story && <StoryTeaser post={story} class="mt-8" />}
     <p class="t-small mt-6">{s('Photos are published with the consent of the people in them. Want a photo of yourself removed? Write to us via the Contact page.', 'Фото публікуються зі згоди людей у кадрі. Хочете прибрати фото, на якому ви є? Напишіть нам через сторінку «Контакти».')}</p>
   </section>
   <Comments target={`album-${a.slug}`} />

@@ -251,6 +251,12 @@ async def main():
         bad_urls += [u for u in re.findall(r'(?:<loc>|href=")(https?://[^<"]+)', sitemap) if not u.endswith('/')]
         check('SEO: canonical, hreflang і sitemap зі скісною рискою', not bad_urls, str(bad_urls[:3]))
         check('SEO: опис сторінки є і не довший за 160 символів', not long_desc, str(long_desc[:3]))
+        no_slash = sorted({(os.path.relpath(f, ROOT), h) for f in glob.glob(ROOT + '/**/*.html', recursive=True) for h in re.findall(r'<a\b[^>]* href="(/[^"?#]*)', open(f, encoding='utf-8').read()) if not h.endswith('/') and not re.search(r'\.[a-z0-9]+$', h)})
+        check('SEO: внутрішні посилання зі скісною рискою (без зайвих 301)', not no_slash, str(no_slash[:3]))
+        robots = open(os.path.join(ROOT, 'robots.txt'), encoding='utf-8').read().splitlines()
+        check('SEO: robots.txt закриває лише /news/post, а не новини на «post»', all(f'Disallow: {l}/news/post/$' in robots and f'Disallow: {l}/news/post' not in robots for l in ('', '/uk', '/da')))
+        mods = re.findall(r'<lastmod>([^<]*)</lastmod>', sitemap)
+        check('SEO: lastmod у sitemap коректні', all(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', m) for m in mods), str(mods[:3]))
         dup_titles = {t: v for t, v in titles.items() if len(v) > 1}
         check('SEO: заголовки сторінок не повторюються в межах мови', not dup_titles, str(list(dup_titles.items())[:2]))
         # безпека збірки: CSP на кожній сторінці без 'unsafe-inline' для скриптів; JSON-LD без "<"

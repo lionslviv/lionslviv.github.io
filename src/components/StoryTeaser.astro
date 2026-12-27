@@ -1,0 +1,13 @@
+---
+// Вступ новини про подію з посиланням: на сторінках події й альбому
+import type { Post } from '../data/content';
+import { langFromUrl, lp, pick, tr } from '../i18n';
+interface Props { post: Post; class?: string }
+const { post, class: cls = '' } = Astro.props;
+const lang = langFromUrl(Astro.url);
+---
+<div class={`panel max-w-[70ch] p-6 ${cls}`}>
+  <p class="t-small">{pick(lang, 'From our news', 'З наших новин', 'Fra vores nyheder')}</p>
+  <h2 class="mt-2 text-[21px] font-[640]"><a class="link" href={lp(lang, `/news/${post.slug}`)}>{tr(lang, post.title)}</a></h2>
+  <p class="mt-2 text-[17px] text-soft">{tr(lang, post.excerpt)}</p>
+</div>
