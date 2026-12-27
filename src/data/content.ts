@@ -465,6 +465,7 @@ export const members: Member[] = [
       uk: 'Данський підприємець, який живе у Львові й працює в Україні з 2003 року. Засновник і президент Danish Business Association з 2010 року: допомагає данським компаніям знаходити бізнес-можливості в Україні. Започаткував представництво European Business Association на заході України і очолював його регіональне правління, зокрема у 2005-2009 роках. 22 роки (2003-2025) був генеральним директором Sika Footwear в Україні, данського виробника захисного і професійного взуття. Близько восьми років працював інвестиційним радником Danish Investment Fund і підтримував данські інвестиції в Україні. З 2023 року співвласник компанії Service Ukraine, створеної, щоб допомагати Україні під час війни: вона підтримує Міністерство охорони здоров’я та армію. Входив до консультативних рад компаній, що інвестують в Україну.',
     },
     country: 'DK',
+    linkedin: 'https://www.linkedin.com/in/sikafootwear/',
     board: true, real: true, photo: '/members/lars-vestbjerg.jpg', birthday: '01-31',
   },
   {
@@ -501,6 +502,7 @@ export const members: Member[] = [
       en: 'Senior Innovation Implementation Manager at Raiffeisen Bank Ukraine, where he leads the bank’s AI transformation and founded an AI community of more than 250 colleagues. Holds a PhD and an MBA with distinction. Volunteers as an AI instructor for children at the Academy for Heroes, runs a student AI club at IT Step University and gives guest lectures at Ukrainian universities.',
       uk: 'Senior Innovation Implementation Manager у Райффайзен Банку, де очолює AI-трансформацію банку і заснував AI-спільноту з понад 250 колег. Має ступінь PhD і MBA з відзнакою. Волонтерить як AI-інструктор для дітей в Академії для Героїв, веде студентський AI-клуб в IT Step University і читає гостьові лекції в українських університетах.',
     },
+    linkedin: 'https://www.linkedin.com/in/viktorkloba/',
     board: false, real: true, photo: '/members/viktor-kloba.jpg', birthday: '06-14',
   },
   // Члени клубу з анкет вступу (05.12.2026)
@@ -610,11 +612,11 @@ export const members: Member[] = [
     name: { en: 'Orest Vachkov', uk: 'Орест Вачков' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/vachkov), погоджено Віктором; 16.12.2026 додано посаду зі staff.lpnu.ua і фото від Віктора
+    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/vachkov), погоджено Віктором; 16.12.2026 додано посаду зі staff.lpnu.ua і фото від Віктора; 27.12.2026 опис FRESHPR з freshpr.ua/pro-nas
     field: { en: 'FRESHPR, Lviv Polytechnic National University', uk: 'FRESHPR, Національний університет «Львівська політехніка»' },
     bio: {
-      en: 'CEO of FRESHPR. Assistant lecturer at the Department of Marketing and Logistics, Institute of Economics and Management, Lviv Polytechnic National University. Graduate of Ivan Franko National University of Lviv.',
-      uk: 'CEO FRESHPR. Асистент кафедри маркетингу і логістики Інституту економіки і менеджменту Національного університету «Львівська політехніка». Випускник Львівського національного університету імені Івана Франка.',
+      en: 'Head of FRESHPR, a strategic communications and reputation management company that has worked across Ukraine since 2008, with offices in Kyiv and Lviv: PR for business, personal PR, crisis communications and analytics. Assistant lecturer at the Department of Marketing and Logistics, Institute of Economics and Management, Lviv Polytechnic National University. Graduate of Ivan Franko National University of Lviv.',
+      uk: 'Керівник FRESHPR, стратегічної компанії з управління комунікаціями та репутацією, яка з 2008 року працює по всій Україні й має офіси в Києві та Львові: PR для бізнесу, особистий PR, антикризові комунікації й аналітика. Асистент кафедри маркетингу і логістики Інституту економіки і менеджменту Національного університету «Львівська політехніка». Випускник Львівського національного університету імені Івана Франка.',
     },
     linkedin: 'https://www.linkedin.com/in/vachkov/',
     board: false, real: true, photo: '/members/orest-vachkov.jpg', birthday: '03-27',
