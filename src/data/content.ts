@@ -546,10 +546,11 @@ export const members: Member[] = [
     since: 2026,
     field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
     bio: {
-      en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University. His research covers startup ecosystems, venture investment and technology transfer.',
-      uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка». Досліджує стартап-екосистеми, венчурне інвестування і трансфер технологій.',
+      en: 'Charter member of the club. PhD, Associate Professor at Lviv Polytechnic National University, where he has taught since 2013: startup development technologies and strategic marketing. He heads the faculty’s Young Scientists Council, coordinates teams in the EU co-funded projects EUSLink and UniTECH and is a certified startup mentor (Kingston University, London). Investment Validation Director at Northern Defence Investment Horizon since 2025 and managing partner of Lighthouse Consulting Ukraine, an export consultancy, since 2014. His research covers startup ecosystems, venture investment and technology transfer.',
+      uk: 'Член-засновник клубу. PhD, доцент Національного університету «Львівська політехніка», де викладає з 2013 року: технології розвитку стартапів і стратегічний маркетинг. Очолює Раду молодих учених факультету, координує команди у проєктах EUSLink та UniTECH, які співфінансує ЄС, сертифікований ментор стартапів (Kingston University, Лондон). З 2025 року директор з валідації інвестицій у Northern Defence Investment Horizon, з 2014 року керівний партнер Lighthouse Consulting Ukraine, що консультує з експорту. Досліджує стартап-екосистеми, венчурне інвестування і трансфер технологій.',
     },
     // Фото 16.12.2026 зі staff.lpnu.ua (посилання надав Віктор)
+    linkedin: 'https://www.linkedin.com/in/oleh-duma-256b44100/',
     board: false, real: true, photo: '/members/oleh-duma.jpg', birthday: '03-16',
   },
   {
@@ -559,10 +560,11 @@ export const members: Member[] = [
     since: 2026,
     field: { en: 'CodeGeeks Solutions', uk: 'CodeGeeks Solutions' },
     bio: {
-      en: 'Charter member of the club. CEO of CodeGeeks Solutions, a software company that builds SaaS platforms and MVPs for startups and is a member of Lviv IT Cluster.',
-      uk: 'Член-засновник клубу. CEO CodeGeeks Solutions, IT-компанії, яка створює SaaS-платформи і MVP для стартапів і входить до Lviv IT Cluster.',
+      en: 'Charter member of the club. Co-founder and CEO of CodeGeeks Solutions since 2021, a software company that builds SaaS platforms and MVPs for startups and is a member of Lviv IT Cluster. Has worked in IT since 2011: from QA engineer to project manager at ELEKS, then project manager at b-next group, programme manager at SoftServe and Director of Product & Accounts at TAP Network.',
+      uk: 'Член-засновник клубу. Співзасновник і CEO CodeGeeks Solutions з 2021 року: IT-компанія створює SaaS-платформи і MVP для стартапів і входить до Lviv IT Cluster. В IT працює з 2011 року: пройшов шлях від QA-інженера до менеджера проєктів в ELEKS, далі був менеджером проєктів у b-next group, програмним менеджером у SoftServe і директором з продукту та роботи з клієнтами в TAP Network.',
     },
     // Фото 16.12.2026 з обкладинки подкасту Громадського радіо (посилання надав Віктор)
+    linkedin: 'https://www.linkedin.com/in/oleh-tarasiuk-2400273b/',
     board: false, real: true, photo: '/members/oleg-tarasiuk.jpg', birthday: '03-03',
   },
   {
@@ -586,12 +588,13 @@ export const members: Member[] = [
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
     field: { en: 'World4Ukraine', uk: 'World4Ukraine' },
-    // Біо 27.12.2026: посада з реєстру (YouControl), про компанію з world4ukraine.com
+    // Біо 27.12.2026: посада з реєстру (YouControl), про компанію з world4ukraine.com; наукова робота з її LinkedIn (посилання дав Віктор)
     bio: {
-      en: 'Director of World4Ukraine LLC, a Lviv company that sells premium embroidered T-shirts made in Ukraine, with designs that pair Ukraine with other countries, and ships them worldwide.',
-      uk: 'Директорка ТОВ «World4Ukraine», львівської компанії, яка продає преміальні футболки з вишивкою, виготовлені в Україні: їхній дизайн поєднує Україну з іншими країнами, а доставка працює по всьому світу.',
+      en: 'PhD, senior researcher at the Ukrainian Institute for Public Health Policy since 2008 and at the European Institute of Public Health Policy since 2016. She manages projects, coordinates professional development and training programmes for healthcare professionals and conducts qualitative research: focus groups and in-depth interviews. Director of World4Ukraine LLC, a Lviv company that sells premium embroidered T-shirts made in Ukraine and ships them worldwide.',
+      uk: 'PhD, старша наукова співробітниця Українського інституту політики громадського здоров’я з 2008 року і Європейського інституту політики громадського здоров’я з 2016 року. Керує проєктами, координує програми безперервного професійного розвитку й навчання для медичних працівників, проводить якісні дослідження: фокус-групи і глибинні інтерв’ю. Директорка ТОВ «World4Ukraine», львівської компанії, яка продає преміальні футболки з вишивкою, виготовлені в Україні, з доставкою по всьому світу.',
     },
     // Фото надав Віктор 16.12.2026
+    linkedin: 'https://www.linkedin.com/in/olena-makarenko-48261b14b/',
     board: false, real: true, photo: '/members/olena-makarenko.jpg', birthday: '11-26',
   },
   {
