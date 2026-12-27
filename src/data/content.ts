@@ -445,8 +445,9 @@ export const storyByEvent: Record<string, string> = {
 
 // birthday: 'MM-DD' без року; публічно в календарі подій і в ICS-фіді (рішення Віктора 05.12.2026).
 // Країна походження для прапора біля імені; якщо не вказано, Україна.
+// linkedin: публічне посилання на профіль (рішення Віктора 27.12.2026); лише профілі, які надав Віктор або сам учасник.
 export type Country = 'UA' | 'DK' | 'PL' | 'US';
-export type Member = { slug: string; name: L; role: L; since: number; country?: Country; field?: L; bio?: L; bioLinks?: { text: string; href: string }[]; board: boolean; real?: boolean; photo?: string; birthday?: string };
+export type Member = { slug: string; name: L; role: L; since: number; country?: Country; field?: L; bio?: L; bioLinks?: { text: string; href: string }[]; board: boolean; real?: boolean; photo?: string; birthday?: string; linkedin?: string };
 
 
 // Реальні профілі: відкриті професійні дані з Facebook (26.11.2026), фото надав клуб.
@@ -531,6 +532,7 @@ export const members: Member[] = [
       en: 'Rector of Lviv Polytechnic National University since 2025, the first woman to lead the university. Doctor of Sciences in Information Technology, Professor and Corresponding Member of the National Academy of Sciences of Ukraine. Previously headed the university’s Department of Artificial Intelligence Systems and its Institute of Computer Science and Information Technologies. Also Principal Scientist in artificial intelligence at Blackthorn.ai and a member of the Coordinating Council on Artificial Intelligence of the Ministry of Digital Transformation of Ukraine.',
       uk: 'Ректорка Національного університету «Львівська політехніка» з 2025 року, перша жінка на цій посаді. Докторка наук з інформаційних технологій, професорка, членкиня-кореспондентка Національної академії наук України. До того очолювала в Політехніці кафедру систем штучного інтелекту та Інститут комп’ютерних наук та інформаційних технологій. Також головна наукова співробітниця зі штучного інтелекту в Blackthorn.ai і членкиня Координаційної ради з питань штучного інтелекту Міністерства цифрової трансформації України.',
     },
+    linkedin: 'https://www.linkedin.com/in/natalya-shakhovska-69677a20/',
     board: false, real: true, photo: '/members/nataliya-shakhovska.jpg', birthday: '12-02',
   },
   {
@@ -571,6 +573,7 @@ export const members: Member[] = [
       uk: 'З 2022 року співвласник TEC3, львівської швейної компанії, яка виготовляє військове і спеціальне спорядження від задуму до готового виробу. З 2022 року проєктний менеджер у «Карітас України», з 2020 року директор Dy-Vo. Раніше понад 15 років був заступником керівника Митрополичого паломницького центру «Рафаїл».',
     },
     // Фото надав Віктор 16.12.2026
+    linkedin: 'https://www.linkedin.com/in/mvasyl/',
     board: false, real: true, photo: '/members/vasyl-mikula.jpg', birthday: '09-17',
   },
   {
@@ -599,6 +602,7 @@ export const members: Member[] = [
       uk: 'Директорка з партнерств і розвитку в AVR Development, працює над проєктами відбудови і розвитку України. Має 20 років досвіду на керівних посадах в інвестиційному банкінгу, управлінні проєктами, фінансах і комунікаціях.',
     },
     // Фото надав Віктор 16.12.2026
+    linkedin: 'https://www.linkedin.com/in/olga-syvak/',
     board: false, real: true, photo: '/members/olha-syvak.jpg', birthday: '06-01',
   },
   {
@@ -612,6 +616,7 @@ export const members: Member[] = [
       en: 'CEO of FRESHPR. Assistant lecturer at the Department of Marketing and Logistics, Institute of Economics and Management, Lviv Polytechnic National University. Graduate of Ivan Franko National University of Lviv.',
       uk: 'CEO FRESHPR. Асистент кафедри маркетингу і логістики Інституту економіки і менеджменту Національного університету «Львівська політехніка». Випускник Львівського національного університету імені Івана Франка.',
     },
+    linkedin: 'https://www.linkedin.com/in/vachkov/',
     board: false, real: true, photo: '/members/orest-vachkov.jpg', birthday: '03-27',
   },
   // Члени клубу зі списку клубу (16.12.2026). Біо лише з відкритих джерел, де людину вдалося впізнати напевно;
@@ -655,6 +660,7 @@ export const members: Member[] = [
       en: 'Financial and Legal Director at Mobile Clinics since 2022. Graduate of Ivan Franko National University of Lviv. In 2011-2016 he worked at Advice Group in Lviv, rising from junior to senior lawyer, on mergers and acquisitions, corporate law, intellectual property, real estate and construction. In 2013-2015 he was also director of Terra-Agronova LLC.',
       uk: 'З 2022 року фінансовий і юридичний директор Mobile Clinics. Випускник Львівського національного університету імені Івана Франка. У 2011-2016 роках працював в Advice Group у Львові, пройшов шлях від молодшого до старшого юриста: злиття і поглинання, корпоративне право, інтелектуальна власність, нерухомість і будівництво. У 2013-2015 роках також був директором ТОВ «Терра-Агронова».',
     },
+    linkedin: 'https://www.linkedin.com/in/maksym-ivanyshyn-b79b7853/',
     board: false, real: true, birthday: '08-11',
   },
   {
@@ -668,6 +674,7 @@ export const members: Member[] = [
       en: 'Area Sales Manager in Ukraine at Linka Group (Linka Energy A/S), a Danish maker of biomass and waste-to-energy heating solutions, since January 2026. Helps Ukrainian businesses and communities produce heat and power from straw, wood chips and other local biomass. Previously headed the Ukrainian office and customer service of IPL A/S (2020-2025) and worked in import and export at NG Metal and Eney.',
       uk: 'З січня 2026 року регіональна менеджерка з продажу в Україні в Linka Group (Linka Energy A/S), данському виробникові обладнання, що дає тепло й енергію з біомаси та відходів. Допомагає українським підприємствам і громадам виробляти тепло й електроенергію із соломи, деревної тріски та іншої місцевої біомаси. До того очолювала український офіс і службу підтримки клієнтів IPL A/S (2020-2025), працювала з імпортом та експортом у NG Metal і Eney.',
     },
+    linkedin: 'https://www.linkedin.com/in/lidiya-sydun-473879261/',
     board: false, real: true, birthday: '08-16',
   },
   {
@@ -696,6 +703,7 @@ export const members: Member[] = [
     },
     country: 'DK',
     // Фото надав Віктор 27.12.2026
+    linkedin: 'https://www.linkedin.com/in/oivindholtermann/',
     board: false, real: true, photo: '/members/oivind-holtermann.jpg', birthday: '03-03',
   },
   {

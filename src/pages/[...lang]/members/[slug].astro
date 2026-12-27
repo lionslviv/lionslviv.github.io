@@ -33,6 +33,7 @@ const role = tr(lang, m.role);
       <p class="flex flex-wrap gap-2"><span class="badge badge-blue">{role}</span><span class="badge">{s('member since', 'у клубі з')} {m.since}</span></p>
       {m.field && m.real && <p class="text-[19px] font-[560]">{tr(lang, m.field)}</p>}
       {m.bio ? <p class="max-w-[58ch] text-[19px] leading-[1.6]">{bioParts(tr(lang, m.bio), m.bioLinks).map((p) => p.href ? <a href={p.href} class="link" target="_blank" rel="noopener">{p.text}</a> : p.text)}</p> : <p class="max-w-[52ch] text-soft">{s('A short bio of up to 300 characters, field of work and a LinkedIn link will appear here. Members edit their profile in their account and decide whether to show it publicly.', 'Тут буде коротке біо до 300 символів, сфера діяльності та посилання на LinkedIn. Член клубу редагує профіль у кабінеті і сам вирішує, чи показувати його публічно.')}</p>}
+      {m.real && m.linkedin && <p class="text-[16px]"><a href={m.linkedin} class="link" target="_blank" rel="noopener">{s('LinkedIn profile', 'Профіль у LinkedIn', 'LinkedIn-profil')}</a></p>}
       {m.real && (
         <div class="max-w-[58ch] space-y-4 border-l-4 border-[var(--color-lions-sky)] pl-5" data-bio-more={m.slug} hidden>
           <h2 class="text-[21px] font-[640]">{s(`More about ${name}`, `Більше про ${name}`, `Mere om ${name}`)}</h2>
