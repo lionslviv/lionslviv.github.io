@@ -682,12 +682,13 @@ export const members: Member[] = [
     name: { en: 'Pavlo Fishchuk', uk: 'Павло Фіщук' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з реєстру YouControl (керівник ХК «Укрбуд-1»; збігається з поштою office.ukrbud); 27.12.2026 доповнено за zaxid.net (лише професійна діяльність)
-    field: { en: 'Ukrbud-1', uk: '«Укрбуд-1»' },
+    // Біо 27.12.2026: YouControl (ХК «Укрбуд-1»), zaxid.net і його LinkedIn (linkedin.com/in/pavlo-f-4161222bb, посилання дав Віктор); фото з LinkedIn
+    field: { en: 'Ukrbud-1, UA Biogas Energy', uk: '«Укрбуд-1», UA Biogas Energy' },
     bio: {
-      en: 'Founder and director of the Ukrbud-1 holding company in the Lviv region. His companies build housing in the region, including residential complexes in Vynnyky, and are developing biogas plant projects in Velyki Mosty and near Belz.',
-      uk: 'Засновник і директор холдингової компанії «Укрбуд-1» на Львівщині. Його компанії будують житло в області, зокрема житлові комплекси у Винниках, і розвивають проєкти біогазових заводів у Великих Мостах та біля Белза.',
+      en: 'Founder and director of the Ukrbud-1 holding company in the Lviv region, whose companies build housing in the region, including residential complexes in Vynnyky. Founder of UA Biogas Energy, which develops biogas plants, the drone maker FlyFish, the farming business Li-tay and a tower crane research and development business. Co-founder and member of the Ukrainian Business Brotherhood.',
+      uk: 'Засновник і директор холдингової компанії «Укрбуд-1» на Львівщині: її компанії будують житло в області, зокрема житлові комплекси у Винниках. Засновник UA Biogas Energy, яка розвиває біогазові заводи, виробника дронів FlyFish, агрокомпанії Li-tay і бізнесу з розробки баштових кранів. Співзасновник і член Ukrainian Business Brotherhood.',
     },
+    linkedin: 'https://www.linkedin.com/in/pavlo-f-4161222bb/',
     board: false, real: true, birthday: '09-07',
   },
   {
@@ -711,6 +712,13 @@ export const members: Member[] = [
     name: { en: 'Yuliia Boiko', uk: 'Юлія Бойко' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 27.12.2026 з її LinkedIn (linkedin.com/in/yuliia-boiko-5b6113231, посилання дав Віктор); фото з того ж профілю
+    field: { en: 'Compass Real Estate Agency', uk: 'Агенція нерухомості Compass' },
+    bio: {
+      en: 'Founder and CEO of Compass Real Estate Agency in Lviv, which she set up in 2020. With her team she helps Ukrainian and foreign clients find commercial premises and long-term residential rentals in Lviv and buy property. Has worked in real estate since 2015, earlier as an agent at Novyydim and Duokom. Graduate of Ivan Franko National University of Lviv.',
+      uk: 'Засновниця і CEO агенції нерухомості Compass у Львові, яку створила у 2020 році. Разом із командою допомагає українським та іноземним клієнтам знаходити комерційні приміщення і житло для довгострокової оренди у Львові, а також купувати нерухомість. У нерухомості з 2015 року, раніше працювала агенткою в Novyydim і Duokom. Випускниця Львівського національного університету імені Івана Франка.',
+    },
+    linkedin: 'https://www.linkedin.com/in/yuliia-boiko-5b6113231/',
     board: false, real: true, birthday: '09-19',
   },
   {
@@ -732,13 +740,14 @@ export const members: Member[] = [
     name: { en: 'Vickie Hishmeh', uk: 'Vickie Hishmeh' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 27.12.2026 з getstartupfunding.com/vickie і theorg.com (Varyence)
-    field: { en: 'Varyence, Get Startup Funding', uk: 'Varyence, Get Startup Funding' },
+    // Біо 27.12.2026 з її LinkedIn (linkedin.com/in/vickiehny, посилання дав Віктор), getstartupfunding.com/vickie і theorg.com (Varyence)
+    field: { en: 'Equet, Varyence', uk: 'Equet, Varyence' },
     bio: {
-      en: 'Co-founder of Varyence, and partner and investment director at Varyence and Get Startup Funding. Has guided numerous companies through the investment process and mentors startup founders on market validation.',
-      uk: 'Співзасновниця Varyence, партнерка та інвестиційна директорка у Varyence і Get Startup Funding. Супроводжувала багато компаній у залученні інвестицій, менторить засновників стартапів з перевірки ринку.',
+      en: 'Partner at Equet since 2012 and co-founder and partner at Varyence since 2014, based in New York. Equet helps companies get from an idea to a working business with capital, execution and AI. Also a partner at Invellis and Hedgehog AI Ventures, an investor in early-stage startups and a limited partner in a gener8tor fund in Luxembourg. Mentors startup founders on market validation and investment.',
+      uk: 'Партнерка Equet з 2012 року, співзасновниця і партнерка Varyence з 2014 року, працює в Нью-Йорку. Equet допомагає компаніям пройти шлях від ідеї до робочого бізнесу: капітал, втілення і AI. Також партнерка Invellis і Hedgehog AI Ventures, інвесторка в стартапи на ранніх стадіях і партнерка з обмеженою відповідальністю у фонді gener8tor у Люксембурзі. Менторить засновників стартапів з перевірки ринку та інвестицій.',
     },
     country: 'US',
+    linkedin: 'https://www.linkedin.com/in/vickiehny/',
     board: false, real: true, birthday: '12-30',
   },
 ];
