@@ -14,7 +14,7 @@ import { clipText, withSlash } from '../lib/seo';
 interface Props {
   title?: string;
   description?: string;
-  noindex?: boolean;
+  noindex?: boolean | 'follow'; // 'follow': публічна сторінка-дублікат, не для Google, але в базі знань помічника лишається
   jsonLd?: Record<string, unknown>;
   bare?: boolean;
 }
@@ -80,7 +80,7 @@ const org = {
     <meta property="og:locale" content={ogLocale[lang]} />
     {(['en', 'uk', 'da'] as const).filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     <meta name="twitter:card" content="summary_large_image" />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="robots" content={noindex === 'follow' ? 'noindex, follow' : 'noindex'} />}
     <script type="application/ld+json" set:html={jsonForScript(jsonLd ?? org)} />
     <ClientRouter />
     {import.meta.env.PROD && analytics.endpoint && (

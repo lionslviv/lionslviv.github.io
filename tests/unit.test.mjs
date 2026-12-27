@@ -645,6 +645,10 @@ test('bioParts: фрази з bioLinks стають посиланнями, ли
   assert.ok(j.bioLinks.every((l) => j.bio.en.includes(l.text) && j.bio.uk.includes(l.text)));
 });
 
+test('база знань помічника: шаблонні зустрічі (noindex, follow) лишаються', () => {
+  assert.ok(pageFromHtml('<head><meta name="robots" content="noindex, follow"></head><main><p>Club meeting</p></main>', '/events/x/', 'https://lions.lviv-international.com/', 'X'));
+});
+
 test('база знань помічника: сторінки з noindex (прихована «Відгуки») не потрапляють', () => {
   assert.equal(pageFromHtml('<head><meta name="robots" content="noindex"></head><main><p>Відгуки</p></main>', '/reviews/', 'https://lions.lviv-international.com/', 'X'), null);
   assert.ok(pageFromHtml('<head></head><main><p>Про клуб</p></main>', '/about/', 'https://lions.lviv-international.com/', 'X'));

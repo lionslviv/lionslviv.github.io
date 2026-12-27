@@ -255,6 +255,10 @@ async def main():
         check('SEO: внутрішні посилання зі скісною рискою (без зайвих 301)', not no_slash, str(no_slash[:3]))
         robots = open(os.path.join(ROOT, 'robots.txt'), encoding='utf-8').read().splitlines()
         check('SEO: robots.txt закриває лише /news/post, а не новини на «post»', all(f'Disallow: {l}/news/post/$' in robots and f'Disallow: {l}/news/post' not in robots for l in ('', '/uk', '/da')))
+        gen = [f for f in glob.glob(ROOT + '/**/events/*/index.html', recursive=True) if 'content="noindex, follow"' in open(f, encoding='utf-8').read()]
+        gen_urls = ['/' + os.path.relpath(os.path.dirname(f), ROOT).replace(os.sep, '/') + '/' for f in gen]
+        check('SEO: шаблонні зустрічі noindex і не в sitemap, але в розкладі', all('/events/zustrich-20' in u for u in gen_urls) and not [u for u in gen_urls if f'{u}</loc>' in sitemap]
+              and all(u in open(os.path.join(ROOT, *u.split('/')[1:-2], 'index.html'), encoding='utf-8').read() for u in gen_urls), str(gen_urls[:3]))
         mods = re.findall(r'<lastmod>([^<]*)</lastmod>', sitemap)
         check('SEO: lastmod у sitemap коректні', all(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', m) for m in mods), str(mods[:3]))
         dup_titles = {t: v for t, v in titles.items() if len(v) > 1}

@@ -341,6 +341,8 @@ export type Event = {
   timeUnknown?: boolean;
   // Регулярна зустріч із розкладу в коді: показується завжди, навіть коли події беруться з бази
   regular?: boolean;
+  // Шаблонний опис без власного змісту: сторінка не для Google (noindex, немає в sitemap), щоб не було десятків однакових
+  generic?: boolean;
 };
 
 // Усі зустрічі клубу відбуваються в готелі Leopolis
@@ -376,6 +378,7 @@ function regularMeetings(from: string, until: string): Event[] {
       kind: 'meeting',
       description: { en: 'Regular club meeting at 18:30, held on the first and third Thursday of each month. Guests interested in joining are welcome: write to us for the details.', uk: 'Регулярна зустріч клубу о 18:30, яка відбувається в перший і третій четвер кожного місяця. Запрошуємо гостей, які думають долучитися: напишіть нам, щоб дізнатися деталі.' },
       regular: true,
+      generic: true,
     });
   }
   return out;
@@ -383,6 +386,7 @@ function regularMeetings(from: string, until: string): Event[] {
 
 // Зустріч 17.12.2026 перенесено з готелю Leopolis до Львівської політехніки (повідомив Віктор 16.12.2026)
 const meeting20261217: Partial<Event> = {
+  generic: false,
   location: { en: 'Lviv Polytechnic National University, Zachariewicz Hall, main building, 12 Stepana Bandery St, Lviv', uk: 'Національний університет «Львівська політехніка», зала Захарієвича, головний корпус, вул. Степана Бандери, 12, Львів' },
   // 21.12.2026: зустріч відбулась, короткий підсумок з допису клубу в LinkedIn (новина zustrich-u-politekhnitsi)
   title: { en: 'Club meeting at Lviv Polytechnic', uk: 'Зустріч клубу у Львівській політехніці' },

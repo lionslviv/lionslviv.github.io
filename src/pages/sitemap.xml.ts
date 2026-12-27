@@ -11,7 +11,7 @@ export const GET: APIRoute = ({ site }) => {
     '/', '/about', '/projects', '/news', '/events', '/gallery', '/members', '/support', '/join', ...(showReviews ? ['/reviews'] : []), '/contacts', '/privacy', '/brand', '/lions', '/feedback',
     ...projects.map((p) => `/projects/${p.slug}`),
     ...news.map((p) => `/news/${p.slug}`),
-    ...events.filter((e) => e.visibility === 'public').map((e) => `/events/${e.slug}`),
+    ...events.filter((e) => e.visibility === 'public' && !e.generic).map((e) => `/events/${e.slug}`),
     ...albums.map((a) => `/gallery/${a.slug}`),
     ...members.filter((m) => m.real).map((m) => `/members/${m.slug}`),
   ];
