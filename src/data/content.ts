@@ -578,9 +578,10 @@ export const members: Member[] = [
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
     field: { en: 'World4Ukraine', uk: 'World4Ukraine' },
+    // Біо 27.12.2026: посада з реєстру (YouControl), про компанію з world4ukraine.com
     bio: {
-      en: 'Director of World4Ukraine LLC.',
-      uk: 'Директорка ТОВ «World4Ukraine».',
+      en: 'Director of World4Ukraine LLC, a Lviv company that sells premium embroidered T-shirts made in Ukraine, with designs that pair Ukraine with other countries, and ships them worldwide.',
+      uk: 'Директорка ТОВ «World4Ukraine», львівської компанії, яка продає преміальні футболки з вишивкою, виготовлені в Україні: їхній дизайн поєднує Україну з іншими країнами, а доставка працює по всьому світу.',
     },
     // Фото надав Віктор 16.12.2026
     board: false, real: true, photo: '/members/olena-makarenko.jpg', birthday: '11-26',
@@ -667,11 +668,11 @@ export const members: Member[] = [
     name: { en: 'Pavlo Fishchuk', uk: 'Павло Фіщук' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 16.12.2026 з реєстру YouControl (керівник ХК «Укрбуд-1»; збігається з поштою office.ukrbud)
+    // Біо 16.12.2026 з реєстру YouControl (керівник ХК «Укрбуд-1»; збігається з поштою office.ukrbud); 27.12.2026 доповнено за zaxid.net (лише професійна діяльність)
     field: { en: 'Ukrbud-1', uk: '«Укрбуд-1»' },
     bio: {
-      en: 'Director of the Ukrbud-1 holding company in the Lviv region.',
-      uk: 'Директор холдингової компанії «Укрбуд-1» на Львівщині.',
+      en: 'Founder and director of the Ukrbud-1 holding company in the Lviv region. His companies build housing in the region, including residential complexes in Vynnyky, and are developing biogas plant projects in Velyki Mosty and near Belz.',
+      uk: 'Засновник і директор холдингової компанії «Укрбуд-1» на Львівщині. Його компанії будують житло в області, зокрема житлові комплекси у Винниках, і розвивають проєкти біогазових заводів у Великих Мостах та біля Белза.',
     },
     board: false, real: true, birthday: '09-07',
   },
@@ -709,6 +710,12 @@ export const members: Member[] = [
     name: { en: 'Vickie Hishmeh', uk: 'Vickie Hishmeh' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // Біо 27.12.2026 з getstartupfunding.com/vickie і theorg.com (Varyence)
+    field: { en: 'Varyence, Get Startup Funding', uk: 'Varyence, Get Startup Funding' },
+    bio: {
+      en: 'Co-founder of Varyence, and partner and investment director at Varyence and Get Startup Funding. Has guided numerous companies through the investment process and mentors startup founders on market validation.',
+      uk: 'Співзасновниця Varyence, партнерка та інвестиційна директорка у Varyence і Get Startup Funding. Супроводжувала багато компаній у залученні інвестицій, менторить засновників стартапів з перевірки ринку.',
+    },
     country: 'US',
     board: false, real: true, birthday: '12-30',
   },
