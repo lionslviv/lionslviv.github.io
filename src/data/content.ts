@@ -475,9 +475,10 @@ export const members: Member[] = [
     since: 2026,
     field: { en: 'Academy for Heroes, Lviv Polytechnic', uk: 'Академія для Героїв, Львівська політехніка' },
     bio: {
-      en: 'CEO of the Academy for Heroes in Lviv and a member of staff at Lviv Polytechnic National University. Vice-rector of the University of Banking from 2001 to 2019.',
-      uk: 'CEO Академії для Героїв у Львові, працює в Національному університеті «Львівська політехніка». У 2001-2019 роках проректор Університету банківської справи.',
+      en: 'CEO of the Academy for Heroes in Lviv since 2024 and Professor of Business at Lviv Polytechnic National University since 2019. In 2019-2022 he was vice head of Tech StartUp School at Lviv Polytechnic, and in 2022-2024 he led the NGO Ambassadors of Education. Visiting professor at Cracow University of Economics from 2016 to 2024. Vice-rector of the University of Banking from 2001 to 2019.',
+      uk: 'CEO Академії для Героїв у Львові з 2024 року, з 2019 року професор Національного університету «Львівська політехніка». У 2019-2022 роках заступник керівника Tech StartUp School Львівської політехніки, у 2022-2024 роках очолював ГО «Амбасадори освіти». У 2016-2024 роках запрошений професор Краківського економічного університету. У 2001-2019 роках проректор Університету банківської справи.',
     },
+    linkedin: 'https://www.linkedin.com/in/oleksiy-druhov-b3015a195/',
     board: true, real: true, photo: '/members/oleksiy-druhov.jpg', birthday: '01-04',
   },
   {
@@ -521,6 +522,7 @@ export const members: Member[] = [
     // 18.12.2026: Якоб попросив зробити назву компанії посиланням
     bioLinks: [{ text: 'MatchOffice.com', href: 'https://www.matchoffice.com/' }],
     country: 'DK',
+    linkedin: 'https://www.linkedin.com/in/jakobdalhoff/',
     board: false, real: true, photo: '/members/jakob-dalhoff.jpg', birthday: '05-01',
   },
   {
@@ -628,13 +630,15 @@ export const members: Member[] = [
     name: { en: 'Vira Druhova', uk: 'Віра Другова' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
+    // 27.12.2026 доповнено з її LinkedIn (linkedin.com/in/vira-druhova, посилання дав Віктор)
     // Біо 16.12.2026 зі статей у Banks and Bank Systems (businessperspectives.org) і Bezpieczny Bank (ojs.bfg.pl, пошта збігається)
-    field: { en: 'Banking and finance research', uk: 'Дослідження банківської справи і фінансів' },
+    field: { en: 'Junior Achievement Ukraine, IT school SoVA', uk: 'Junior Achievement Ukraine, IT-школа SoVA' },
     bio: {
-      en: 'Researcher in banking and finance. Co-author of studies of the Ukrainian banking system published in Banks and Bank Systems and the Polish journal Bezpieczny Bank, including joint work with Polish colleagues.',
-      uk: 'Досліджує банківську справу і фінанси. Співавторка праць про банківську систему України, опублікованих у журналах Banks and Bank Systems і польському Bezpieczny Bank, зокрема спільних із польськими колегами.',
+      en: 'Programme Director at Junior Achievement Ukraine, where she has worked since 2022, and co-founder of IT school SoVA in Vynnyky, which has run computer courses for teenagers since 2019. Taught as an associate professor at Ivan Franko National University of Lviv (2022-2026) and the University of Banking (2010-2023). Co-author of studies of the Ukrainian banking system published in Banks and Bank Systems and the Polish journal Bezpieczny Bank.',
+      uk: 'Програмна директорка Junior Achievement Ukraine, де працює з 2022 року, і співзасновниця IT-школи SoVA у Винниках, яка з 2019 року проводить комп’ютерні курси для підлітків. Викладала як доцентка у Львівському національному університеті імені Івана Франка (2022-2026) та Університеті банківської справи (2010-2023). Співавторка праць про банківську систему України, опублікованих у журналах Banks and Bank Systems і польському Bezpieczny Bank.',
     },
     // Фото надав Віктор 16.12.2026
+    linkedin: 'https://www.linkedin.com/in/vira-druhova/',
     board: false, real: true, photo: '/members/vira-druhova.jpg', birthday: '09-08',
   },
   {
@@ -649,6 +653,7 @@ export const members: Member[] = [
       uk: 'Співзасновник, партнер і CTO компаній Varyence та Equet. Varyence допомагає нетехнічним засновникам запускати й масштабувати SaaS-продукти, більшість її команди працює у Львові. Має понад 20 років досвіду керування технологічними командами, розробки застосунків, кібербезпеки і хмарної інфраструктури. Родом із Нью-Йорка, значну частину часу проводить у львівському офісі компанії.',
     },
     country: 'US',
+    linkedin: 'https://www.linkedin.com/in/jasoncto/',
     board: false, real: true, photo: '/members/jason-hishmeh.jpg', birthday: '05-31',
   },
   {
