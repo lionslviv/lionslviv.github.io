@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import ChatWidget from '../components/ChatWidget.astro';
 import { club } from '../data/site';
 import { u } from '../lib/url';
-import { langFromUrl, switchPath, tr, pick } from '../i18n';
+import { langFromUrl, lp, switchPath, tr, pick } from '../i18n';
 import { jsonForScript } from '../lib/safe';
 import { clipText, withSlash } from '../lib/seo';
 
@@ -51,6 +51,17 @@ const org = {
   areaServed: pick(lang, 'Lviv, Ukraine', 'Львів, Україна', 'Lviv, Ukraine'),
   memberOf: { '@type': 'Organization', name: 'Lions Clubs International' },
 };
+// Назва сайту в Google. Без WebSite на головній Google підписує піддомен назвою основного домену,
+// а lviv-international.com належить Rotary (https://developers.google.com/search/docs/appearance/site-names).
+// Однакові дані на головних усіх мов: назва одна на весь піддомен.
+const isHome = canonical.pathname === abs(lp(lang, '/')).pathname;
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: club.name,
+  alternateName: Astro.site?.hostname,
+  url: abs(u('/')).toString(),
+};
 ---
 <!doctype html>
 <html lang={lang}>
@@ -82,6 +93,7 @@ const org = {
     <meta name="twitter:card" content="summary_large_image" />
     {noindex && <meta name="robots" content={noindex === 'follow' ? 'noindex, follow' : 'noindex'} />}
     <script type="application/ld+json" set:html={jsonForScript(jsonLd ?? org)} />
+    {isHome && <script type="application/ld+json" set:html={jsonForScript(website)} />}
     <ClientRouter />
     {import.meta.env.PROD && analytics.endpoint && (
       <script is:inline async data-goatcounter={analytics.endpoint} data-goatcounter-settings='{"no_onload":true}' src="https://gc.zgo.at/count.js"></script>

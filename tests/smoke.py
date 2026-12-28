@@ -259,6 +259,9 @@ async def main():
         gen_urls = ['/' + os.path.relpath(os.path.dirname(f), ROOT).replace(os.sep, '/') + '/' for f in gen]
         check('SEO: шаблонні зустрічі noindex і не в sitemap, але в розкладі', all('/events/zustrich-20' in u for u in gen_urls) and not [u for u in gen_urls if f'{u}</loc>' in sitemap]
               and all(u in open(os.path.join(ROOT, *u.split('/')[1:-2], 'index.html'), encoding='utf-8').read() for u in gen_urls), str(gen_urls[:3]))
+        site_ld = lambda *p: [x for x in map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(os.path.join(ROOT, *p, 'index.html'), encoding='utf-8').read(), re.S)) if x.get('@type') == 'WebSite']
+        homes = [site_ld(*p) for p in ([], ['uk'], ['da'])]
+        check('SEO: назва сайту (WebSite) на головних, а не на внутрішніх сторінках', all(len(h) == 1 and h == homes[0] and 'Lions Club' in h[0]['name'] and h[0]['url'].endswith('.com/') for h in homes) and not site_ld('about'), str(homes))
         mods = re.findall(r'<lastmod>([^<]*)</lastmod>', sitemap)
         check('SEO: lastmod у sitemap коректні', all(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', m) for m in mods), str(mods[:3]))
         dup_titles = {t: v for t, v in titles.items() if len(v) > 1}
