@@ -19,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Залежності: `overrides` у `package.json` піднімає css-select і css-what для svgo (npm audit); прибрати, коли svgo оновить їх сам. Dependabot (`.github/dependabot.yml`) пропонує PR для GitHub Actions щомісяця і для npm щотижня (minor і patch одним PR, мажорні окремо); зливати після зеленого CI. `@types/node` тримаємо на мажорній версії Node з workflow (зараз 26 LTS, мажорні Dependabot не пропонує): оновлювати разом із `node-version`. TypeScript 7 не ставити, доки `@astrojs/check` не підтримує його в peerDependencies (0.9.12 приймає лише 5 і 6, `npm ci` падає).
 - Ролі видаються через `role_invites` (адмінка → Учасники). Секретні ключі Supabase в репозиторій не додавати.
 - Вхід: посилання на email або Google (провайдер у Supabase; кнопка на `/login` з'являється, лише якщо `/auth/v1/settings` каже, що Google увімкнено). Налаштування в `docs/google-login.md`.
-- У `main` регулярно пушать інші: деплой за cron і нічне завдання Claude (01:35 Київ, виправляє очевидне і пише звіт у `docs/nightly-report.md`, `docs/site.md` розділ 10). Перед змінами роби `git pull`.
+- У `main` регулярно пушать інші: деплой за cron і сесії Claude (нічна перевірка зі звітом у `docs/nightly-report.md` працювала до 31.12.2026). Перед змінами роби `git pull`.
 
 ## Команди
 - `npm run dev` (localhost:4321), `npm run build` (у `dist/`), `npm run preview`.
