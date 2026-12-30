@@ -1,0 +1,38 @@
+name: Database migration
+
+# Застосовує одну міграцію з supabase/migrations до живої бази. Лише вручну і лише з main.
+# Спершу mode = check (виконує і відкочує), потім apply. Логіка і запобіжники: scripts/migrate.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: 'File name from supabase/migrations'
+        required: true
+        type: string
+      mode:
+        description: 'check: run and roll back; apply: run and keep'
+        required: true
+        default: check
+        type: choice
+        options: [check, apply]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run migration
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MIGRATION: ${{ inputs.migration }}
+          MODE: ${{ inputs.mode }}
+        run: bash scripts/migrate.sh

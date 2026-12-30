@@ -135,7 +135,7 @@
 
 - `.github/workflows/deploy-pages.yml`: збірка і публікація на GitHub Pages на кожен push у `main` і кожні 30 хвилин. Зі змінною `REQUIRE_LIVE_DATA=1` збірка падає, якщо база недоступна (щоб не опублікувати запасні дані); запуск вручну (Run workflow) цю вимогу знімає.
 - `.github/workflows/ci.yml`: перевірка типів, збірка, тести інтерфейсу на збірці з живими даними бази, тести доступу для аноніма і модульні тести, а також job `sql`: усі міграції і `tests/rls_roles.sql` на порожньому PostgreSQL 16 із заглушкою Supabase (`tests/local-db`). Токен CI лише для читання (`permissions: contents: read`). Дії закріплені за SHA (`.github/dependabot.yml` пропонує оновлення).
-- Нова міграція бази застосовується вручну в Supabase SQL Editor (по черзі, за датою в назві файлу).
+- Нова міграція бази застосовується вручну, по черзі за датою в назві: Actions → Database migration → Run workflow (назва файлу; спершу `check`, що виконує і відкочує, потім `apply`) або Supabase SQL Editor. Workflow (`.github/workflows/migrate.yml`, `scripts/migrate.sh`) бере наявний секрет `SUPABASE_DB_URL`, працює лише з `main`, виконує файл однією транзакцією (без власних `begin`/`commit` у файлі) і відхиляє міграції до `20261223100000` включно, бо їх уже застосовано. Сам не запускається ніколи. Після `apply` прогнати `tests/rls_roles.sql` у SQL Editor.
 - Edge Functions `chat` (адреса `quick-api`) і `join-notify` розгортає `.github/workflows/functions.yml` після змін у `supabase/functions/` і вручну з Actions, якщо задано секрет `SUPABASE_ACCESS_TOKEN`; без нього вручну в панелі Supabase (docs/chat-assistant.md, «Автоматичне розгортання»).
 - Власний домен: `public/CNAME` + змінні `BASE_PATH` і `SITE_URL` у GitHub, адреси в Supabase Auth.
 
