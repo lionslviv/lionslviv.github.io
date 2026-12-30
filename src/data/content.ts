@@ -680,11 +680,11 @@ export const members: Member[] = [
     name: { en: 'Lidiya Sydun', uk: 'Лідія Сидун' },
     role: { en: 'Club member', uk: 'Член клубу' },
     since: 2026,
-    // Біо 27.12.2026 з її LinkedIn (linkedin.com/in/lidiya-sydun-473879261, посилання дав Віктор); фото з того ж профілю
+    // Біо і фото 30.12.2026 з її листа клубу (повний текст лише для членів у member_bios); IPL A/S з її LinkedIn
     field: { en: 'Linka Group', uk: 'Linka Group' },
     bio: {
-      en: 'Area Sales Manager in Ukraine at Linka Group (Linka Energy A/S), a Danish maker of biomass and waste-to-energy heating solutions, since January 2026. Helps Ukrainian businesses and communities produce heat and power from straw, wood chips and other local biomass. Previously headed the Ukrainian office and customer service of IPL A/S (2020-2025) and worked in import and export at NG Metal and Eney.',
-      uk: 'З січня 2026 року регіональна менеджерка з продажу в Україні в Linka Group (Linka Energy A/S), данському виробникові обладнання, що дає тепло й енергію з біомаси та відходів. Допомагає українським підприємствам і громадам виробляти тепло й електроенергію із соломи, деревної тріски та іншої місцевої біомаси. До того очолювала український офіс і службу підтримки клієнтів IPL A/S (2020-2025), працювала з імпортом та експортом у NG Metal і Eney.',
+      en: 'Area Sales Manager at Linka Group, leading the Group’s business activities in Ukraine: business development and strategic partnerships. Linka Group brings together Danish and Swedish companies specialising in sustainable energy solutions. Her background spans international business, sales, customer relations and logistics; in 2020-2025 she headed the Ukrainian office of IPL A/S. She is passionate about contributing to Ukraine’s recovery and strengthening its energy independence.',
+      uk: 'Регіональна менеджерка з продажу в Linka Group, керує діяльністю групи в Україні: розвитком бізнесу і стратегічними партнерствами. Linka Group об’єднує данські та шведські компанії, що спеціалізуються на рішеннях для сталої енергетики. Має досвід у міжнародному бізнесі, продажах, роботі з клієнтами й логістиці, у 2020-2025 роках очолювала український офіс IPL A/S. Прагне долучатися до відбудови України та зміцнення її енергетичної незалежності.',
     },
     linkedin: 'https://www.linkedin.com/in/lidiya-sydun-473879261/',
     board: false, real: true, photo: '/members/lidiya-sydun.jpg', birthday: '08-16',
