@@ -498,7 +498,7 @@ export const members: Member[] = [
   {
     slug: 'viktor-kloba',
     name: { en: 'Viktor Kloba', uk: 'Віктор Кльоба' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     field: { en: 'AI transformation, Raiffeisen Bank Ukraine', uk: 'AI-трансформація, Райффайзен Банк' },
     bio: {
@@ -513,7 +513,7 @@ export const members: Member[] = [
   {
     slug: 'jakob-dalhoff',
     name: { en: 'Jakob Dalhoff', uk: 'Jakob Dalhoff' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 05.12.2026 з відкритих джерел (matchoffice.com, dba-ukraine.com), погоджено Віктором; фото оновлено 16.12.2026 (надав Віктор)
     field: { en: 'MatchOffice.com, Lokalebasen.dk', uk: 'MatchOffice.com, Lokalebasen.dk' },
@@ -530,7 +530,7 @@ export const members: Member[] = [
   {
     slug: 'nataliya-shakhovska',
     name: { en: 'Nataliya Shakhovska', uk: 'Наталія Шаховська' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 20.12.2026 за CV, яке Наталія надіслала клубу 18.12.2026 (детальна версія лише для членів у member_bios); фото з forbes.ua (Forbes University 2026)
     field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
@@ -544,7 +544,7 @@ export const members: Member[] = [
   {
     slug: 'oleh-duma',
     name: { en: 'Oleh Duma', uk: 'Олег Дума' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     field: { en: 'Lviv Polytechnic National University', uk: 'Національний університет «Львівська політехніка»' },
     bio: {
@@ -558,7 +558,7 @@ export const members: Member[] = [
   {
     slug: 'oleg-tarasiuk',
     name: { en: 'Oleg Tarasiuk', uk: 'Олег Тарасюк' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     field: { en: 'CodeGeeks Solutions', uk: 'CodeGeeks Solutions' },
     bio: {
@@ -572,7 +572,7 @@ export const members: Member[] = [
   {
     slug: 'vasyl-mikula',
     name: { en: 'Vasyl Mikula', uk: 'Василь Мікула' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 27.12.2026 з його LinkedIn (linkedin.com/in/mvasyl)
     field: { en: 'TEC3, Caritas Ukraine', uk: 'TEC3, «Карітас України»' },
@@ -587,7 +587,7 @@ export const members: Member[] = [
   {
     slug: 'olena-makarenko',
     name: { en: 'Olena Makarenko', uk: 'Олена Макаренко' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     field: { en: 'World4Ukraine', uk: 'World4Ukraine' },
     // Біо 27.12.2026: посада з реєстру (YouControl), про компанію з world4ukraine.com; наукова робота з її LinkedIn (посилання дав Віктор)
@@ -602,7 +602,7 @@ export const members: Member[] = [
   {
     slug: 'olha-syvak',
     name: { en: 'Olha Syvak', uk: 'Ольга Сивак' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 05.12.2026 з LinkedIn (linkedin.com/in/olga-syvak), погоджено Віктором
     field: { en: 'AVR Development', uk: 'AVR Development' },
@@ -617,7 +617,7 @@ export const members: Member[] = [
   {
     slug: 'orest-vachkov',
     name: { en: 'Orest Vachkov', uk: 'Орест Вачков' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 05.12.2026 з LinkedIn (linkedin.com/in/vachkov), погоджено Віктором; 16.12.2026 додано посаду зі staff.lpnu.ua і фото від Віктора; 27.12.2026 опис FRESHPR з freshpr.ua/pro-nas
     field: { en: 'FRESHPR, Lviv Polytechnic National University', uk: 'FRESHPR, Національний університет «Львівська політехніка»' },
@@ -633,7 +633,7 @@ export const members: Member[] = [
   {
     slug: 'vira-druhova',
     name: { en: 'Vira Druhova', uk: 'Віра Другова' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // 27.12.2026 доповнено з її LinkedIn (linkedin.com/in/vira-druhova, посилання дав Віктор)
     // Біо 16.12.2026 зі статей у Banks and Bank Systems (businessperspectives.org) і Bezpieczny Bank (ojs.bfg.pl, пошта збігається)
@@ -649,7 +649,7 @@ export const members: Member[] = [
   {
     slug: 'jason-hishmeh',
     name: { en: 'Jason Hishmeh', uk: 'Jason Hishmeh' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 16.12.2026 з інтерв'ю TechBullion і Techronicler; фото з профілю на connectively.us
     field: { en: 'Varyence, Equet', uk: 'Varyence, Equet' },
@@ -664,7 +664,7 @@ export const members: Member[] = [
   {
     slug: 'maksym-ivanyshyn',
     name: { en: 'Maksym Ivanyshyn', uk: 'Максим Іванишин' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 27.12.2026 з його LinkedIn (linkedin.com/in/maksym-ivanyshyn-b79b7853, посилання дав Віктор); фото з того ж профілю
     field: { en: 'Mobile Clinics', uk: 'Mobile Clinics' },
@@ -678,7 +678,7 @@ export const members: Member[] = [
   {
     slug: 'lidiya-sydun',
     name: { en: 'Lidiya Sydun', uk: 'Лідія Сидун' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо і фото 30.12.2026 з її листа клубу (повний текст лише для членів у member_bios); IPL A/S з її LinkedIn
     field: { en: 'Linka Group', uk: 'Linka Group' },
@@ -692,7 +692,7 @@ export const members: Member[] = [
   {
     slug: 'pavlo-fishchuk',
     name: { en: 'Pavlo Fishchuk', uk: 'Павло Фіщук' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 27.12.2026: YouControl (ХК «Укрбуд-1»), zaxid.net і його LinkedIn (linkedin.com/in/pavlo-f-4161222bb, посилання дав Віктор); фото з LinkedIn
     field: { en: 'Ukrbud-1, UA Biogas Energy', uk: '«Укрбуд-1», UA Biogas Energy' },
@@ -706,7 +706,7 @@ export const members: Member[] = [
   {
     slug: 'oivind-holtermann',
     name: { en: 'Øivind Holtermann', uk: 'Øivind Holtermann' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 27.12.2026 з його LinkedIn (linkedin.com/in/oivindholtermann, посилання дав Віктор)
     field: { en: 'Communication adviser, former journalist', uk: 'Радник з комунікацій, у минулому журналіст' },
@@ -722,7 +722,7 @@ export const members: Member[] = [
   {
     slug: 'yuliia-boiko',
     name: { en: 'Yuliia Boiko', uk: 'Юлія Бойко' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 27.12.2026 з її LinkedIn (linkedin.com/in/yuliia-boiko-5b6113231, посилання дав Віктор); фото з того ж профілю
     field: { en: 'Compass Real Estate Agency', uk: 'Агенція нерухомості Compass' },
@@ -736,7 +736,7 @@ export const members: Member[] = [
   {
     slug: 'dariusz-wawrzyniak',
     name: { en: 'Dariusz Wawrzyniak', uk: 'Dariusz Wawrzyniak' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо і фото 20.12.2026 з листа, який Dariusz надіслав клубу 18.12.2026 (повний текст лише для членів у member_bios)
     field: { en: 'Wrocław University of Economics and Business, SophScope', uk: 'Вроцлавський економічний університет, SophScope' },
@@ -751,7 +751,7 @@ export const members: Member[] = [
   {
     slug: 'vickie-hishmeh',
     name: { en: 'Vickie Hishmeh', uk: 'Vickie Hishmeh' },
-    role: { en: 'Club member', uk: 'Член клубу' },
+    role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
     // Біо 27.12.2026 з її LinkedIn (linkedin.com/in/vickiehny, посилання дав Віктор), getstartupfunding.com/vickie і theorg.com (Varyence)
     field: { en: 'Equet, Varyence', uk: 'Equet, Varyence' },
