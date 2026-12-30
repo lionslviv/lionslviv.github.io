@@ -604,11 +604,11 @@ export const members: Member[] = [
     name: { en: 'Olha Syvak', uk: 'Ольга Сивак' },
     role: { en: 'Charter member', uk: 'Член-засновник клубу' },
     since: 2026,
-    // Біо 05.12.2026 з LinkedIn (linkedin.com/in/olga-syvak), погоджено Віктором
-    field: { en: 'AVR Development', uk: 'AVR Development' },
+    // Біо 30.12.2026: текст надав Віктор
+    field: { en: 'Artelia', uk: 'Artelia' },
     bio: {
-      en: 'Director of Partnerships and Growth at AVR Development, working on projects for the reconstruction and development of Ukraine. Has 20 years of experience in senior roles in investment banking, project management, finance and communications.',
-      uk: 'Директорка з партнерств і розвитку в AVR Development, працює над проєктами відбудови і розвитку України. Має 20 років досвіду на керівних посадах в інвестиційному банкінгу, управлінні проєктами, фінансах і комунікаціях.',
+      en: 'Ukraine Representative for Artelia, the international engineering and project management group, connecting people, ideas and projects for Ukraine’s reconstruction. Olha has over 20 years of experience in senior private and public roles in large infrastructure projects, investment banking, finance and communications.',
+      uk: 'Представниця в Україні міжнародної групи Artelia, що працює в галузі інжинірингу та управління проєктами. Об’єднує людей, ідеї та проєкти заради відбудови України. Має понад 20 років досвіду на керівних посадах у приватному й державному секторах: великі інфраструктурні проєкти, інвестиційний банкінг, фінанси та комунікації.',
     },
     // Фото надав Віктор 16.12.2026
     linkedin: 'https://www.linkedin.com/in/olga-syvak/',
