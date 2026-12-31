@@ -20,12 +20,13 @@ export type Post = {
   body: LList; // абзаци; "## " = підзаголовок, "> " = цитата
   stats?: { value: string; label: L }[];
   status?: 'active' | 'done';
+  need?: L; // поточна потреба одним реченням, показується на картці проєкту
   source?: string;
   updated?: string; // коли запис востаннє змінено в базі (lastmod у sitemap)
 };
 
-// Проєкти клубу: за презентацією «Lions Club Lviv International: Humanitarian Projects, Ukraine 2026» (передав Віктор 05.12.2026).
-// Факти лише з презентації, фото з неї ж (без EXIF).
+// Проєкти клубу: за презентацією «Lions Club Lviv International: Humanitarian Projects, Ukraine 2026» (передав Віктор 05.12.2026, оновлену 31.12.2026).
+// Факти лише з презентації, фото з неї ж (без EXIF). Назви і номери військових частин на сайті не вказуємо.
 export const projects: Post[] = [
   {
     slug: 'mobile-clinic',
@@ -36,6 +37,7 @@ export const projects: Post[] = [
     cover: { seed: 'mobile-clinic', motif: 'care', src: '/projects/mobile-clinic/01.jpg', w: 1394, h: 929 },
     tags: ['humanitarian'],
     status: 'active',
+    need: { en: 'A Ukrainian military medical team urgently needs a dedicated mobile clinic.', uk: 'Українській військовій медичній команді терміново потрібна власна мобільна клініка.' },
     stats: [{ value: '251,000+', label: { en: 'patients treated across the MEC programme since 2023', uk: 'пацієнтів отримали допомогу в програмі MEC з 2023 року' } }],
     body: {
       en: [
@@ -54,27 +56,24 @@ export const projects: Post[] = [
     slug: 'winter-stoves',
     type: 'project',
     title: { en: 'Stoves for winter: warmth, hot food, dignity', uk: 'Печі на зиму: тепло, гаряча їжа, гідність' },
-    excerpt: { en: 'Practical heating and cooking stoves for soldiers and families in need as temperatures drop.', uk: 'Практичні печі для обігріву і приготування їжі для військових і родин, які потребують допомоги, коли надворі холоднішає.' },
+    excerpt: { en: 'Practical heating and cooking stoves for soldiers and families in need during the cold winter months.', uk: 'Практичні печі для обігріву і приготування їжі для військових і родин, які потребують допомоги в холодні зимові місяці.' },
     date: '2026-12-05',
     cover: { seed: 'winter-stoves', motif: 'care', src: '/projects/winter-stoves/cover.jpg', w: 1200, h: 800 },
     photos: [{ seed: 'winter-stoves-2', motif: 'care', src: '/projects/winter-stoves/02.jpg', w: 1200, h: 1602 }, { seed: 'winter-stoves-3', motif: 'care', src: '/projects/winter-stoves/03.jpg', w: 1200, h: 1600 }],
     tags: ['humanitarian'],
-    status: 'active',
-    stats: [{ value: '250', label: { en: 'stoves needed, plus distribution', uk: 'печей потрібно, а також їх доставка' } }],
+    status: 'done',
     body: {
       en: [
         'Built for heat and hot meals: a practical response to a cold winter.',
-        '## Why it matters',
-        'A stove means more than warmth. It gives people a way to heat their space and prepare a hot meal when electricity or central heating is unavailable. This project will help soldiers and vulnerable households get through the cold winter months.',
-        '## Support needed',
-        '250 stoves and their distribution.',
+        '## Why it mattered',
+        'A stove means more than warmth. It gives people a way to heat their space and prepare a hot meal when electricity or central heating is unavailable. The aim of the project was to help soldiers and vulnerable households get through the cold winter months.',
+        'The project was completed in 2026.',
       ],
       uk: [
         'Печі для обігріву й гарячої їжі: практична відповідь на холодну зиму.',
-        '## Чому це важливо',
-        'Піч дає більше, ніж тепло. З нею люди можуть обігріти приміщення і приготувати гарячу їжу, коли немає електрики чи центрального опалення. Проєкт допоможе військовим і вразливим родинам пережити холодні зимові місяці.',
-        '## Що потрібно',
-        '250 печей та їх доставка тим, хто потребує.',
+        '## Чому це було важливо',
+        'Піч дає більше, ніж тепло. З нею люди можуть обігріти приміщення і приготувати гарячу їжу, коли немає електрики чи центрального опалення. Метою проєкту було допомогти військовим і вразливим родинам пережити холодні зимові місяці.',
+        'Проєкт завершено у 2026 році.',
       ],
     },
   },

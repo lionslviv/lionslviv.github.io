@@ -12,3 +12,5 @@ export const weekday = (iso: string, lang: Lang = 'en') => f(iso, lang, { weekda
 export const time = (iso: string, lang: Lang = 'en') => f(iso, lang, { hour: '2-digit', minute: '2-digit' });
 export const monthTitle = (key: string, lang: Lang = 'en') => new Intl.DateTimeFormat(loc(lang), { month: 'long', year: 'numeric' }).format(new Date(`${key}-15`));
 
+// Число з роздільником тисяч: у даних англійський запис (251,000+)
+export const statValue = (v: string, lang: Lang = 'en') => (lang === 'en' ? v : v.replace(/,/g, lang === 'da' ? '.' : '\u00a0'));

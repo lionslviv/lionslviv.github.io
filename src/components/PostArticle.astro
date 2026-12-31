@@ -7,7 +7,7 @@ import BrandAsset from './BrandAsset.astro';
 import { causeIcon } from '../data/brand-assets';
 import type { Post } from '../data/content';
 import { causeLabel } from '../data/site';
-import { dateLong } from '../lib/format';
+import { dateLong, statValue } from '../lib/format';
 import { langFromUrl, t, lp, tr, pick, trList } from '../i18n';
 interface Props { post: Post; back: { href: string; label: string }; more: Post[] }
 const { post, back, more } = Astro.props;
@@ -48,7 +48,7 @@ const openLabel = (i: number) => pick(lang, `Open photo ${i} of ${total}`, `Ві
       <dl class="grid grid-cols-2 gap-6 sm:grid-cols-3">
         {post.stats.map((s) => (
           <div class="border-t-2 border-[var(--color-gold)] pt-4">
-            <dd class="t-num text-[42px] font-[760] leading-none tracking-[-0.035em]" style="font-stretch:116%">{lang === 'en' ? s.value : lang === 'da' ? s.value.replace(',', '.') : s.value.replace(',', ' ')}</dd>
+            <dd class="t-num text-[42px] font-[760] leading-none tracking-[-0.035em]" style="font-stretch:116%">{statValue(s.value, lang)}</dd>
             <dt class="t-small mt-2">{tr(lang, s.label)}</dt>
           </div>
         ))}
@@ -67,7 +67,7 @@ const openLabel = (i: number) => pick(lang, `Open photo ${i} of ${total}`, `Ві
       </div>
     )}
     {post.source && <p class="t-small mt-8">{T.source}: <a class="link" href={post.source} target="_blank" rel="noopener">{/(^|\.)linkedin\.com$/.test(new URL(post.source).hostname) ? T.sourceLi : T.sourceFb}</a></p>}
-    {post.type === 'project' && (
+    {post.type === 'project' && post.status !== 'done' && (
       <div class="panel mt-12 flex flex-col gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[19px] font-[620]">{T.helpProject}</p>
         <a href={lp(lang, '/support')} class="btn btn-gold">{T.supportProject}</a>

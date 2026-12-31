@@ -3,26 +3,46 @@ import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
 import Photo from '../../../components/Photo.astro';
 import { projects, projectIdeas } from '../../../data/content';
+import { statValue } from '../../../lib/format';
 import { langPaths, langOf, lp, tr, t, pick } from '../../../i18n';
 export const getStaticPaths = langPaths;
 const lang = langOf(Astro.params.lang);
 const T = t(lang);
 const s = (en: string, uk: string, da?: string) => pick(lang, en, uk, da);
+const active = projects.filter((p) => p.status === 'active');
+const done = projects.filter((p) => p.status === 'done');
+const groups = [
+  { items: active, heading: active.length === 1 ? s('Active project', 'Активний проєкт') : s('Active projects', 'Активні проєкти', 'Aktive projekter'), badge: s('Active, 2026', 'Активний, 2026') },
+  { items: done, heading: done.length === 1 ? s('Completed project', 'Завершений проєкт') : s('Completed projects', 'Завершені проєкти', 'Afsluttede projekter'), badge: s('Completed, 2026', 'Завершено, 2026') },
+].filter((g) => g.items.length > 0);
 ---
 <Base title={T.nav.projects} description={s('Humanitarian projects of Lviv International Lions Club in Ukraine: a mobile clinic, stoves for winter and ideas from club members.', 'Гуманітарні проєкти Lviv International Lions Club в Україні: мобільна клініка, печі на зиму та ідеї членів клубу.')}>
   <PageHead title={T.nav.projects} lead={s('The club focuses on healthcare and humanitarian aid in Ukraine. Care, dignity, action.', 'Клуб зосереджується на охороні здоров’я та гуманітарній допомозі в Україні. Турбота, гідність, дія.')} />
   <section class="wrap pb-20">
-    <h2 class="t-h2 mb-8">{s('Active projects', 'Активні проєкти')}</h2>
-    <ul class="grid gap-10 md:grid-cols-2">
-      {projects.map((p) => (
-        <li><a href={lp(lang, `/projects/${p.slug}`)} class="group block space-y-4">
-          <div class="overflow-hidden rounded-[var(--radius-card)]" transition:name={`cover-${p.slug}`}><Photo art={p.cover} alt={tr(lang, p.title)} ratio="3 / 2" class="transition-transform duration-500 group-hover:scale-[1.02]" /></div>
-          {p.status === 'active' && <span class="badge badge-blue">{s('Active, 2026', 'Активний, 2026')}</span>}
-          <h3 class="t-h3 group-hover:text-[var(--accent)]" transition:name={`title-${p.slug}`}>{tr(lang, p.title)}</h3>
-          <p class="text-[17px] leading-[1.6] text-soft">{tr(lang, p.excerpt)}</p>
-        </a></li>
-      ))}
-    </ul>
+    {groups.map((g, i) => (
+      <div class:list={[i > 0 && 'mt-16']}>
+        <h2 class="t-h2 mb-8">{g.heading}</h2>
+        <ul class="grid gap-12">
+          {g.items.map((p) => (
+            <li><a href={lp(lang, `/projects/${p.slug}`)} class="group grid gap-6 md:grid-cols-2 md:items-center md:gap-12">
+              <div class="overflow-hidden rounded-[var(--radius-card)]" transition:name={`cover-${p.slug}`}><Photo art={p.cover} alt={tr(lang, p.title)} ratio="3 / 2" class="transition-transform duration-500 group-hover:scale-[1.02]" /></div>
+              <div class="space-y-4">
+                <span class:list={['badge', p.status === 'active' && 'badge-blue']}>{g.badge}</span>
+                <h3 class="t-h3 group-hover:text-[var(--accent)]" transition:name={`title-${p.slug}`}>{tr(lang, p.title)}</h3>
+                <p class="text-[17px] leading-[1.6] text-soft">{tr(lang, p.excerpt)}</p>
+                {p.need && <p class="text-[17px] font-[620] leading-[1.6]">{tr(lang, p.need)}</p>}
+                {p.stats?.map((x) => (
+                  <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t-2 border-[var(--color-gold)] pt-4">
+                    <span class="t-num text-[28px] font-[760] leading-none" style="font-stretch:116%">{statValue(x.value, lang)}</span>
+                    <span class="t-small">{tr(lang, x.label)}</span>
+                  </p>
+                ))}
+              </div>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
     <div class="mt-10 flex flex-wrap gap-3">
       <a href={lp(lang, '/support')} class="btn btn-gold">{s('Support our projects', 'Підтримати проєкти')}</a>
       <a href={lp(lang, '/contacts')} class="btn btn-quiet">{s('Partner with us', 'Стати партнером')}</a>
