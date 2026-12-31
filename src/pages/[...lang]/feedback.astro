@@ -70,8 +70,6 @@ const kinds = [
     if (!f || f.dataset.bound) return; f.dataset.bound = '1';
     const L = ct().fb;
     const q = new URLSearchParams(location.search);
-    const page = f.elements.namedItem('page') as HTMLInputElement;
-    if (q.get('page') && !page.value) page.value = q.get('page')!.slice(0, 300);
     const kind = f.elements.namedItem('kind') as HTMLSelectElement;
     if (q.get('kind') && [...kind.options].some((o) => o.value === q.get('kind'))) kind.value = q.get('kind')!;
     const loginLink = f.querySelector<HTMLAnchorElement>('[data-login-link]')!;
@@ -143,11 +141,6 @@ const kinds = [
     const p = await getProfile().catch(() => null);
     f.querySelector<HTMLElement>('[data-files-guest]')!.hidden = !!p;
     f.querySelector<HTMLElement>('[data-files-user]')!.hidden = !p;
-    if (p) {
-      const nm = f.elements.namedItem('name') as HTMLInputElement; const em = f.elements.namedItem('email') as HTMLInputElement;
-      if (!nm.value) nm.value = p.full_name || '';
-      if (!em.value) em.value = p.email || '';
-    }
-
+    // «Сторінка», ім’я та email навмисно лишаються порожніми: нічого не підставляємо (рішення від 31.12.2026).
   });
 </script>

@@ -104,6 +104,10 @@ async def main():
         await pg.focus('label.btn > input[type=file]')
         on = await pg.evaluate("getComputedStyle(document.querySelector('label.btn:has(> input[type=file])')).outlineStyle")
         check('побажання: видимий фокус на «Обрати файли»', off == 'none' and on == 'solid', f'{off} -> {on}')
+        # форма побажань відкривається порожньою, навіть зі старим посиланням ?page=
+        await pg.goto(B + '/feedback/?page=%2Fabout%2F'); await pg.wait_for_timeout(500)
+        vals = [await pg.input_value(f'[data-feedback-form] [name={n}]') for n in ('page', 'message', 'name', 'email')]
+        check('побажання: поля порожні', vals == ['', '', '', ''], str(vals))
         # вхід: форма є, без пароля
         await pg.goto(B + '/login/'); await pg.wait_for_timeout(500)
         check('вхід: форма email', await pg.is_visible('[data-login] input[type=email]') and await pg.locator('input[type=password]').count() == 0)

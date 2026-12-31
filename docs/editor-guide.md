@@ -75,7 +75,7 @@ Open **/admin**. Tabs:
 
 ### Website feedback
 
-- Anyone can send an idea, report an error or offer photos via **/feedback** (the link “Suggest a website improvement” is in the footer of every page and remembers the page). Files can be attached after signing in.
+- Anyone can send an idea, report an error or offer photos via **/feedback** (the link “Suggest a website improvement” is in the footer of every page; the form opens empty). Files can be attached after signing in.
 - Admin → **Feedback**. New messages are counted on the tab. Press **Take on**, then **Mark as done** once the website is updated, or **Decline**. Add a note on what was done. The line “Updated ... by” shows who changed the status last and when.
 - Files open via temporary links. Publish photos only if the sender confirmed rights and consent (“rights and consent confirmed”).
 - **Copy as task** copies the whole message with file links (valid for 7 days): paste it into a chat with Claude or a task list.
@@ -176,7 +176,7 @@ Open **/admin**. Tabs:
 
 ### Побажання до сайту
 
-- Будь-хто може надіслати ідею, повідомити про помилку чи запропонувати фото через **/feedback** (посилання «Запропонувати зміни до сайту» є у футері кожної сторінки і запам’ятовує сторінку). Файли можна додати після входу.
+- Будь-хто може надіслати ідею, повідомити про помилку чи запропонувати фото через **/feedback** (посилання «Запропонувати зміни до сайту» є у футері кожної сторінки; форма відкривається порожньою). Файли можна додати після входу.
 - Адмінка → **Побажання**. Кількість нових видно на вкладці. Натисни **Взяти в роботу**, а коли сайт оновлено, **Позначити виконаним**, або **Відхилити**. У нотатці запиши, що зроблено. Рядок «Оновлено ... ким» показує, хто і коли останнім змінив статус.
 - Файли відкриваються за тимчасовими посиланнями. Фото публікуй лише тоді, коли автор підтвердив права і згоду («права і згоду підтверджено»).
 - **Скопіювати як завдання** копіює звернення з посиланнями на файли (діють 7 днів): встав у чат із Claude або в список завдань.
